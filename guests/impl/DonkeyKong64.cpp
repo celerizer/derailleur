@@ -89,30 +89,30 @@ const dr_value_t DK64_SWIMMING_MOVE[3] = {
 };
 
 static const dr_mp_minigame_t DK64_MINIGAMES[] = {
-  { "Mad Maze Maul", DR_MINIGAME_1P, 0x01, 0x45, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Speedy Swing Sortie", DR_MINIGAME_1P, 0x02, 0x87, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Splish-Splash Salvage", DR_MINIGAME_1P, 0x03, 0x60, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Minecart Mayhem", DR_MINIGAME_1P, 0x04, 0x81, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Stealthy Snoop", DR_MINIGAME_1P, 0x05, 0x7F, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Big Bug Bash", DR_MINIGAME_1P, 0x06, 0x95, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Teetering Turtle Trouble", DR_MINIGAME_1P, 0x07, 0x78, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Kremling Kosh", DR_MINIGAME_1P, 0x08, 0x75, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Busy Barrel Barrage", DR_MINIGAME_1P, 0x09, 0x4F, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Beaver Bother", DR_MINIGAME_1P, 0x0A, 0x88, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Peril Path Panic", DR_MINIGAME_1P, 0x0B, 0x92, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Batty Barrel Bandit", DR_MINIGAME_1P, 0x0C, 0x7A, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Stash Snatch", DR_MINIGAME_1P, 0x0D, 0x43, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Searchlight Seek", DR_MINIGAME_1P, 0x0E, 0x8B, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Krazy Kong Klamour", DR_MINIGAME_1P, 0x0F, 0x65, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "DONKEY KONG: 25m", DR_MINIGAME_1P, 0x10, 0x02, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "DONKEY KONG: 50m", DR_MINIGAME_1P, 0x11, 0x02, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "DONKEY KONG: 75m", DR_MINIGAME_1P, 0x12, 0x02, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "DONKEY KONG: 100m", DR_MINIGAME_1P, 0x13, 0x02, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Jetpac", DR_MINIGAME_1P, 0x14, 0x09, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Monkey Smash: Time", DR_MINIGAME_4P, 0x15, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Battle Arena: Time", DR_MINIGAME_4P, 0x16, 0x6B, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Monkey Smash: Survival", DR_MINIGAME_DUEL, 0x15, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Battle Arena: Survival", DR_MINIGAME_DUEL, 0x16, 0x6B, DR_NO_QUIRKS, DR_NO_FLAGS },
+  { "Mad Maze Maul", DR_MINIGAME_1P, 0x01, 0x45, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Speedy Swing Sortie", DR_MINIGAME_1P, 0x02, 0x87, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Splish-Splash Salvage", DR_MINIGAME_1P, 0x03, 0x60, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Minecart Mayhem", DR_MINIGAME_1P, 0x04, 0x81, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Stealthy Snoop", DR_MINIGAME_1P, 0x05, 0x7F, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Big Bug Bash", DR_MINIGAME_1P, 0x06, 0x95, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Teetering Turtle Trouble", DR_MINIGAME_1P, 0x07, 0x78, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Kremling Kosh", DR_MINIGAME_1P, 0x08, 0x75, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Busy Barrel Barrage", DR_MINIGAME_1P, 0x09, 0x4F, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Beaver Bother", DR_MINIGAME_1P, 0x0A, 0x88, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Peril Path Panic", DR_MINIGAME_1P, 0x0B, 0x92, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Batty Barrel Bandit", DR_MINIGAME_1P, 0x0C, 0x7A, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Stash Snatch", DR_MINIGAME_1P, 0x0D, 0x43, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Searchlight Seek", DR_MINIGAME_1P, 0x0E, 0x8B, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Krazy Kong Klamour", DR_MINIGAME_1P, 0x0F, 0x65, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "DONKEY KONG: 25m", DR_MINIGAME_1P, 0x10, 0x02, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "DONKEY KONG: 50m", DR_MINIGAME_1P, 0x11, 0x02, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "DONKEY KONG: 75m", DR_MINIGAME_1P, 0x12, 0x02, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "DONKEY KONG: 100m", DR_MINIGAME_1P, 0x13, 0x02, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Jetpac", DR_MINIGAME_1P, 0x14, 0x09, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Monkey Smash: Time", DR_MINIGAME_4P, 0x15, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Battle Arena: Time", DR_MINIGAME_4P, 0x16, 0x6B, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Monkey Smash: Survival", DR_MINIGAME_DUEL, 0x15, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Battle Arena: Survival", DR_MINIGAME_DUEL, 0x16, 0x6B, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
 
   { nullptr, DR_MINIGAME_INVALID, 0xFF, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
   };
@@ -124,10 +124,12 @@ DonkeyKong64::DonkeyKong64(QObject *parent)
   m_retro->init(coreId(), rom());
 
   /* Reduces slowdowns */
-  core()->options()->setOptionValue("mupen64plus-CountPerOp", "1");
+  m_retro->core()->options()->setOptionValue("mupen64plus-CountPerOp", "1");
 
   /* Disable the weird blurry textures on the characters that is dependant on how far the camera is away from the player */
-  core()->options()->setOptionValue("mupen64plus-EnableLODEmulation", "False");
+  m_retro->core()->options()->setOptionValue("mupen64plus-EnableLODEmulation", "False");
+
+  m_retro->core()->input()->clearPortRoutes();
 }
 
 const dr_mp_minigame_t *DonkeyKong64::minigames(void) const
@@ -139,6 +141,11 @@ void DonkeyKong64::onBeforeBoot(const DrGameData &data) {
   m_guestState = -1;
   m_winnerIndex = -1;
   m_minigameState = 0;
+
+  for (unsigned i = 0; i < 4; i++)
+  {
+    m_slotToIndex[i] = i;
+  }
 }
 
 signed DonkeyKong64::computeWinners() {
@@ -232,14 +239,14 @@ void DonkeyKong64::setupMultiplayer(const int8_t playerCount) {
 }
 
 void DonkeyKong64::doApplyGameData(const DrGameData &data) {
-  uint32_t playercount = 0;
 
   m_retro->loadState(state());
-  core()->input()->clearPortRoutes();
 
   /* Replace SB (Store Byte) with NOP to prevent the game from overwriting the character ID set from P1 to other players */
   const dr_value_t DK64_INST_SB_CHARACTER = { 0x806C8560, DR_VALUE_TYPE_U32 };
   m_retro->writeValueForFrames(0, DK64_INST_SB_CHARACTER, 70);
+
+  uint32_t playercount = 0;
 
   unsigned slot = 0;
 
@@ -298,6 +305,7 @@ void DonkeyKong64::doApplyGameData(const DrGameData &data) {
 
     /* Route the ports to their respective character from the board context's turn order, this also works for singleplayer */
     core()->input()->setPortRoute(slot, static_cast<int>(m_players[i].control_port));
+
     log(DR_LOG_WARN, qPrintable(QString("[DK64] Port %1 routed to Port %2").arg(m_players[i].control_port).arg(slot)));
 
     m_retro->writeValue(character, DK64_CHARACTER[slot]);
@@ -334,7 +342,7 @@ void DonkeyKong64::run(void)
   /* If the map is loading start it right away */
   if (mapstate == 0x0D && !m_minigameActive && (currentmap == m_minigame->scene_id || m_minigame->minigame_id >= 0x15)) {
     log(DR_LOG_INFO, qPrintable(QString("[DK64] Loaded map: %1").arg(currentmap)));
-    muteForFrames(35); // Silence you transition!
+    muteForFrames(25); // Silence you transition!
     startMinigame();
     m_guestState = 0;
   }
@@ -419,7 +427,6 @@ void DonkeyKong64::run(void)
         m_minigameState = 2;
 
       finishMinigameInFrames(80);
-      core()->setBilinearFilter(true);
     }
 
     break;
