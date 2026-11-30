@@ -176,6 +176,9 @@ typedef enum
   /// Snes9x, Super Nintendo Entertainment System emulator
   DR_CORE_SNES9X,
 
+  /// Genesis Plus GX, Sega SG-1000, Master System, Mega Drive/Genesis, Sega/Mega CD emulator
+  DR_CORE_GENESISPLUSGX,
+
   /// melonDS DS, Nintendo DS emulator
   DR_CORE_MELONDSDS,
 
@@ -199,6 +202,8 @@ static inline const char *dr_core_name(dr_core core)
     return "FCEUmm";
   case DR_CORE_SNES9X:
     return "Snes9x";
+  case DR_CORE_GENESISPLUSGX:
+    return "Genesis Plus GX";
   case DR_CORE_MELONDSDS:
     return "melonDS DS";
   default:
@@ -316,6 +321,7 @@ typedef enum
   DR_GUEST_MARYKATEANDASHLEYSWEET16LICENSEDTODRIVE,
   DR_GUEST_SONICSECRETRINGS,
   DR_GUEST_DONKEYKONG64,
+  DR_GUEST_DRROBOTNIKSMEANBEANMACHINE,
 
   DR_GUEST_SIZE
 } dr_guest;
