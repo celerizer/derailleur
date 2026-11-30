@@ -27,7 +27,6 @@
 #include "impl/StarFox64.h"
 #include "impl/SuperMarioBros3.h"
 #include "impl/WiiParty.h"
-#include "impl/DonkeyKong64.h"
 #include "impl/DrRobotniksMeanBeanMachine.h"
 #include "impl/YoshisIsland.h"
 
@@ -75,6 +74,5 @@ void dr_create_guests(DrGuestList *list)
 
   dr_add(list, new YoshisIsland());
 
-  dr_add(list, new DonkeyKong64());
   dr_add(list, new DrRobotniksMeanBeanMachine());
 }
