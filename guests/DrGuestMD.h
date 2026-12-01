@@ -4,7 +4,7 @@
 #include "DrGuestRetro.h"
 #include "../DrRetroMD.h"
 
-/// Base for a guest running an MD/GENESIS game, held in a DrRetroMD.
+/// Base for a guest running an MD/GENESIS, 32x, CD Master System, SG-1000 game, held in a DrRetroMD.
 class DrGuestMD : public DrGuestRetro
 {
   Q_OBJECT

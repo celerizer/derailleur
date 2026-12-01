@@ -42,6 +42,8 @@ void dr_create_guests(DrGuestList *list)
 {
   dr_add(list, new BanjoTooie());
 
+  dr_add(list, new DrRobotniksMeanBeanMachine());
+
   dr_add(list, new Kirby64());
 
   dr_add(list, new MarioGolf());
@@ -73,6 +75,4 @@ void dr_create_guests(DrGuestList *list)
   dr_add(list, new WiiParty());
 
   dr_add(list, new YoshisIsland());
-
-  dr_add(list, new DrRobotniksMeanBeanMachine());
 }

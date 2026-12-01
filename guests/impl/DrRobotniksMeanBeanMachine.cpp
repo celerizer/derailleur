@@ -4,8 +4,7 @@
 
 
 // u8 1P Vs. 2P menu selections
-static const dr_value_t DRMBM_MENUSELECTION[2] =
-{
+static const dr_value_t DRMBM_LEVELINDEX[2] = {
   { 0xE1E6, DR_VALUE_TYPE_U8 },
   { 0xE366, DR_VALUE_TYPE_U8 }
 };
@@ -22,7 +21,7 @@ static const dr_value_t DRMBM_SELECT[2] = {
 static const dr_value_t DRMBM_TIMER[2] = {
   { 0xE1E8, DR_VALUE_TYPE_U16 },
   { 0xE368, DR_VALUE_TYPE_U16 },
-};
+  };
 
 // u8 State
 static const dr_value_t DRMBM_STATE = {0xA5B, DR_VALUE_TYPE_U8};
@@ -31,20 +30,30 @@ static const dr_value_t DRMBM_STATE = {0xA5B, DR_VALUE_TYPE_U8};
 static const dr_value_t DRMBM_RESULTS = {0xA54, DR_VALUE_TYPE_U8};
 
 // u8 Scores
-static const dr_value_t DRMBM_SCORES[2] = {
+static const dr_value_t DRMBM_WINS[2] = {
   {0x129, DR_VALUE_TYPE_U8},
   {0x128, DR_VALUE_TYPE_U8}
 };
 
+// u8 Restart match
+static const dr_value_t DRMBM_RESTART = {0xA3A, DR_VALUE_TYPE_U8};
+
+// u8 End Match Screen
+static const dr_value_t DRMBM_ENDSCREEN = {0xA3B, DR_VALUE_TYPE_U8};
+
+
 // u16 RNG seed
 static const dr_value_t DRMBM_SEED = {0x1116, DR_VALUE_TYPE_U16};
 
-static const dr_mp_minigame_t DRROBOTNIKSMEANBEANMACHINE_MINIGAMES[] =
-{
-  { "Mean Bean: First to 2.5K", DR_MINIGAME_DUEL, 0x00, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Mean Bean: Last Stand", DR_MINIGAME_DUEL, 0x01, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+static const dr_mp_minigame_t DRROBOTNIKSMEANBEANMACHINE_MINIGAMES[] = {
+  { "Mean Bean: 3 Wins (Easiest)", DR_MINIGAME_DUEL, 0x00, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Mean Bean: 3 Wins (Easy)", DR_MINIGAME_DUEL, 0x01, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Mean Bean: 3 Wins (Normal)", DR_MINIGAME_DUEL, 0x02, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Mean Bean: 3 Wins (Hard)", DR_MINIGAME_DUEL, 0x03, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Mean Bean: 3 Wins (Hardest)", DR_MINIGAME_DUEL, 0x04, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Mean Bean: 5 Wins (Random)", DR_MINIGAME_DUEL, 0x05, 0xEE, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
   { nullptr, DR_MINIGAME_INVALID, 0xFF, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
-};
+  };
 
 DrRobotniksMeanBeanMachine::DrRobotniksMeanBeanMachine(QObject *parent)
   : DrGuestMD(parent)
@@ -113,17 +122,28 @@ void DrRobotniksMeanBeanMachine::run(void)
   if (state == 0x04 && !m_minigameActive)
     startMinigame();
 
+  /* Set difficulty by minigame id */
+  int8_t difficulty = m_minigame->minigame_id;
+  int16_t wintarget = 3;
+
+  if (m_minigame->scene_id == 0xEE)
+    wintarget = 5;
 
   if (levelselect_val == 0x01 && m_guestState != 1) {
+
     for (unsigned i = 0; i < 2; i++) {
-      /* Set index to Easy */
-      m_retro->writeValueForFrames(1, DRMBM_MENUSELECTION[i], 40);
+      /* Randomize difficulty */
+      if (m_minigame->scene_id == 0xEE) {
+        difficulty = static_cast<int8_t>(DrRandom::instance().next() % 0x5);
+      }
+
+      m_retro->writeValueForFrames(difficulty, DRMBM_LEVELINDEX[i], 40);
 
       /* Assign this as selected */
       m_retro->writeValue(0x2E41, DRMBM_SELECT[i]);
 
-      /* Mean Bean Machine uses a timer before it can actually begin
-      reduce it but not too much to give the player a little time to react */
+      /* Mean Bean Machine uses a timer before it can begin the match,
+      reduce it, but not too much to give the player a chance to see what difficulty they have */
       m_retro->writeValue(0x5000, DRMBM_TIMER[i]);
     }
     m_guestState = 1;
@@ -132,16 +152,28 @@ void DrRobotniksMeanBeanMachine::run(void)
 
   if (results == 0x56 && !finishPending()) {
     int64_t score[2] = {};
+    int16_t best = -1;
 
     for (unsigned i = 0; i < 2; i++) {
-      m_retro->readValue(&score[i], DRMBM_SCORES[i]);
+      m_retro->readValue(&score[i], DRMBM_WINS[i]);
 
-      if (score[i] > 0) {
-        m_winnerIndex = m_slottoIndex[i];
-      }
+      if (score[i] > best)
+        best = score[i];
     }
 
-    finishMinigameInFrames(130);
+    for (unsigned i = 0; i < 2; i++) {
+      if (score[i] == best)
+        m_winnerIndex = m_slottoIndex[i];
+    }
+
+    if (best >= wintarget) {
+      finishMinigameInFrames(150);
+    } else {
+      /* Restart the match until the win condition is matched with wintarget */
+      m_retro->writeValue(0, DRMBM_ENDSCREEN);
+      m_retro->writeValue(0, DRMBM_RESTART);
+      m_guestState = 0;
+    }
   }
 }
 
