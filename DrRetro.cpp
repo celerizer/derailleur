@@ -94,15 +94,17 @@ void dr_apply_global_core_options(QRetro *core, dr_core which)
   for (option = options; option->key; option++)
     core->options()->setOptionValue(option->key, option->value);
 
-  /* Internal resolution. Dolphin and mupen take the multiplier as a number;
-   * melonDS takes the entry it shows, so that string has to be rebuilt here. */
+  /* Internal resolution, per core */
   switch (which)
   {
   case DR_CORE_MUPEN64PLUSNEXT:
   {
-    const QByteArray scale = QByteArray::number(DrSettings::instance().resScaleN64());
+    const unsigned n = qBound(1u, DrSettings::instance().resScaleN64(), 12u);
+    const QByteArray scale = QByteArray::number(n);
+    const QByteArray size = QString("%1x%2").arg(n * 320).arg(n * 240).toUtf8();
 
     core->options()->setOptionValue("mupen64plus-EnableNativeResFactor", scale.constData());
+    core->options()->setOptionValue("mupen64plus-43screensize", size.constData());
     break;
   }
   case DR_CORE_DOLPHIN:
