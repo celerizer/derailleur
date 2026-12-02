@@ -521,9 +521,15 @@ const dr_mp_minigame_t *StarFox64::minigames() const
   return SF64_MINIGAMES;
 }
 
-/* Create the radio chatter sprites */
 void StarFox64::onBeforeBoot(const DrGameData &data)
 {
+  /* Crop flashing garbage */
+  core()->options()->setOptionValue("mupen64plus-OverscanLeft", "8");
+  core()->options()->setOptionValue("mupen64plus-OverscanRight", "8");
+  core()->options()->setOptionValue("mupen64plus-OverscanTop", "7");
+  core()->options()->setOptionValue("mupen64plus-OverscanBottom", "7");
+
+  /* Create the radio chatter sprites */
   for (unsigned i = 0; i < 4; i++)
     writePlayerIcon(m_players[i].control_port, data.players[i].character);
 }
