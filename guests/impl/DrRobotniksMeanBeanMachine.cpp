@@ -46,12 +46,12 @@ static const dr_value_t DRMBM_ENDSCREEN = {0xA3B, DR_VALUE_TYPE_U8};
 static const dr_value_t DRMBM_SEED = {0x1116, DR_VALUE_TYPE_U16};
 
 static const dr_mp_minigame_t DRROBOTNIKSMEANBEANMACHINE_MINIGAMES[] = {
-  { "Mean Bean: 3 Wins (Easiest)", DR_MINIGAME_DUEL, 0x00, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Mean Bean: 3 Wins (Easy)", DR_MINIGAME_DUEL, 0x01, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Mean Bean: 3 Wins (Normal)", DR_MINIGAME_DUEL, 0x02, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Mean Bean: 3 Wins (Hard)", DR_MINIGAME_DUEL, 0x03, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Mean Bean: 3 Wins (Hardest)", DR_MINIGAME_DUEL, 0x04, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Mean Bean: 5 Wins (Random)", DR_MINIGAME_DUEL, 0x05, 0xEE, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Mean Bean: 2 Wins (Easiest)", DR_MINIGAME_DUEL, 0x00, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Mean Bean: 2 Wins (Easy)", DR_MINIGAME_DUEL, 0x01, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Mean Bean: 2 Wins (Normal)", DR_MINIGAME_DUEL, 0x02, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Mean Bean: 2 Wins (Hard)", DR_MINIGAME_DUEL, 0x03, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Mean Bean: 2 Wins (Hardest)", DR_MINIGAME_DUEL, 0x04, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Mean Bean: 2 Wins (Random)", DR_MINIGAME_DUEL, 0x05, 0xEE, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
   { nullptr, DR_MINIGAME_INVALID, 0xFF, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
   };
 
@@ -59,8 +59,6 @@ DrRobotniksMeanBeanMachine::DrRobotniksMeanBeanMachine(QObject *parent)
   : DrGuestMD(parent)
 {
   m_retro->init(coreId(), rom());
-  core()->setBilinearFilter(false);
-  core()->setIntegerScaling(true);
 }
 
 
@@ -91,7 +89,7 @@ void DrRobotniksMeanBeanMachine::doApplyGameData(const DrGameData &data)
   core()->input()->clearPortRoutes();
   for (unsigned i = 0; i < 4 && slot < 2; i++)
   {
-    if (!dr_team_type_participates(m_players[i].team_type))
+    if (m_players->team_type == DR_TEAM_TYPE_NONPARTICIPANT)
       continue;
     m_slottoIndex[slot] = static_cast<int>(i);
 
@@ -124,10 +122,7 @@ void DrRobotniksMeanBeanMachine::run(void)
 
   /* Set difficulty by minigame id */
   int8_t difficulty = m_minigame->minigame_id;
-  int16_t wintarget = 3;
-
-  if (m_minigame->scene_id == 0xEE)
-    wintarget = 5;
+  int16_t wintarget = 2;
 
   if (levelselect_val == 0x01 && m_guestState != 1) {
 

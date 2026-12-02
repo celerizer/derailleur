@@ -13,6 +13,9 @@ public:
     : DrRetro(parent)
   {
     m_endianness = DR_ENDIANNESS_BIG;
+
+    m_core->setBilinearFilter(false);
+    m_core->setIntegerScaling(true);
   }
 };
 
