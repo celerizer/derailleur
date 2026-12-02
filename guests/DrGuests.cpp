@@ -27,6 +27,7 @@
 #include "impl/StarFox64.h"
 #include "impl/SuperMarioBros3.h"
 #include "impl/WiiParty.h"
+#include "impl/DrRobotniksMeanBeanMachine.h"
 #include "impl/YoshisIsland.h"
 
 static void dr_add(DrGuestList *list, DrGuest *guest)
@@ -40,6 +41,8 @@ static void dr_add(DrGuestList *list, DrGuest *guest)
 void dr_create_guests(DrGuestList *list)
 {
   dr_add(list, new BanjoTooie());
+
+  dr_add(list, new DrRobotniksMeanBeanMachine());
 
   dr_add(list, new Kirby64());
 
