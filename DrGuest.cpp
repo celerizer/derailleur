@@ -96,6 +96,11 @@ void DrGuest::applyGameData(const DrGameData &in)
       data.players[i].control_port = i;
   }
 
+  for (i = 0; i < 4; i++)
+    if (data.players[i].team_type == DR_TEAM_TYPE_INVALID)
+      log(DR_LOG_ERROR, qPrintable(QString("player %1 has invalid team type")
+        .arg(i)));
+
   cancelMinigame();
   m_finishCountdown = 0;
 

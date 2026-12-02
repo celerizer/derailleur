@@ -1150,7 +1150,7 @@ void SmashRemix::applyPlayers()
       continue;
 
     /* Bystanders (unfilled slots, or duel nonparticipants) don't spawn. */
-    if (!dr_team_type_participates(p.team_type))
+    if (p.team_type == DR_TEAM_TYPE_NONPARTICIPANT)
       continue;
 
     unsigned slot = p.control_port;

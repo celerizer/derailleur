@@ -593,12 +593,6 @@ typedef enum
   DR_TEAM_TYPE_SIZE
 } dr_team_type;
 
-/// Whether a given team type is a mini-game participant
-static inline bool dr_team_type_participates(dr_team_type type)
-{
-  return type != DR_TEAM_TYPE_INVALID && type != DR_TEAM_TYPE_NONPARTICIPANT;
-}
-
 typedef enum
 {
   DR_VALUE_TYPE_INVALID = 0,
