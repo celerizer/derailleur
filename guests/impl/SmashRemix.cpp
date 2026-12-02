@@ -1019,6 +1019,13 @@ const dr_mp_minigame_t *SmashRemix::minigames() const
 void SmashRemix::onBeforeBoot(const DrGameData &data)
 {
   (void)data;
+
+  /* Crop flashing garbage */
+  core()->options()->setOptionValue("mupen64plus-OverscanLeft", "9");
+  core()->options()->setOptionValue("mupen64plus-OverscanRight", "9");
+  core()->options()->setOptionValue("mupen64plus-OverscanTop", "9");
+  core()->options()->setOptionValue("mupen64plus-OverscanBottom", "11");
+
   writeCharacterIcons();
 }
 
