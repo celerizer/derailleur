@@ -13,10 +13,18 @@ public:
     : DrRetro(parent)
   {
     m_endianness = DR_ENDIANNESS_BIG;
+  }
+
+  void setCore(QRetro *core) override
+  {
+    DrRetro::setCore(core);
+    if (!m_core)
+      return;
 
     m_core->setBilinearFilter(false);
     m_core->setIntegerScaling(true);
   }
+
 };
 
 #endif
