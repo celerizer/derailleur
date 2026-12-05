@@ -7,6 +7,8 @@
 #include <QPointer>
 #include <QWidget>
 
+#include <cstring>
+
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -92,15 +94,17 @@ void dr_apply_global_core_options(QRetro *core, dr_core which)
   for (option = options; option->key; option++)
     core->options()->setOptionValue(option->key, option->value);
 
-  /* Internal resolution. Dolphin and mupen take the multiplier as a number;
-   * melonDS takes the entry it shows, so that string has to be rebuilt here. */
+  /* Internal resolution, per core */
   switch (which)
   {
   case DR_CORE_MUPEN64PLUSNEXT:
   {
-    const QByteArray scale = QByteArray::number(DrSettings::instance().resScaleN64());
+    const unsigned n = qBound(1u, DrSettings::instance().resScaleN64(), 12u);
+    const QByteArray scale = QByteArray::number(n);
+    const QByteArray size = QString("%1x%2").arg(n * 320).arg(n * 240).toUtf8();
 
     core->options()->setOptionValue("mupen64plus-EnableNativeResFactor", scale.constData());
+    core->options()->setOptionValue("mupen64plus-43screensize", size.constData());
     break;
   }
   case DR_CORE_DOLPHIN:
@@ -221,11 +225,9 @@ void dr_apply_wii_control(QRetro *core, unsigned port, dr_wii_control control)
   {
   case DR_WII_CONTROL_INVALID:
   case DR_WII_CONTROL_UPRIGHT:
-    /* Held Wii Remote: the stick drives the d-pad. (Invalid falls back here.) */
     jp.setAnalogStickToDigitalPad(true);
     break;
   case DR_WII_CONTROL_SIDEWAYS_BUTTONS:
-    /* 2 = A, 1 = B, flip dpad 90 degrees left */
     jp.setAnalogStickToDigitalPad(true);
     buttons[RETRO_DEVICE_ID_JOYPAD_A] = RETRO_DEVICE_ID_JOYPAD_Y;
     buttons[RETRO_DEVICE_ID_JOYPAD_B] = RETRO_DEVICE_ID_JOYPAD_X;
@@ -238,7 +240,6 @@ void dr_apply_wii_control(QRetro *core, unsigned port, dr_wii_control control)
     break;
   case DR_WII_CONTROL_SIDEWAYS_MOTION:
     jp.setAnalogStickToDigitalPad(false);
-    /* Motion tilt is twitchy at full range; halve the stick. */
     jp.setAnalogSensitivity(0.5f);
     buttons[RETRO_DEVICE_ID_JOYPAD_A] = RETRO_DEVICE_ID_JOYPAD_Y;
     buttons[RETRO_DEVICE_ID_JOYPAD_B] = RETRO_DEVICE_ID_JOYPAD_X;
@@ -248,22 +249,16 @@ void dr_apply_wii_control(QRetro *core, unsigned port, dr_wii_control control)
     buttons[RETRO_DEVICE_ID_JOYPAD_DOWN] = RETRO_DEVICE_ID_JOYPAD_LEFT;
     buttons[RETRO_DEVICE_ID_JOYPAD_RIGHT] = RETRO_DEVICE_ID_JOYPAD_DOWN;
     buttons[RETRO_DEVICE_ID_JOYPAD_UP] = RETRO_DEVICE_ID_JOYPAD_RIGHT;
-    /* Held sideways: rotate the left stick (tilt) 90 degrees to match.
-     * X <- -Y, Y <- X. */
     tilt_x.id = RETRO_DEVICE_ID_ANALOG_Y;
     tilt_x.sign = -1;
     tilt_y.id = RETRO_DEVICE_ID_ANALOG_X;
     tilt_y.sign = 1;
     break;
   case DR_WII_CONTROL_POINTER:
-    /* Pointer aiming: keep the sticks analog and swap them both ways, so the
-     * core's left stick (the pointer) reads the physical right stick and the
-     * core's right stick reads the physical left. A is A and B is B. */
     jp.setAnalogStickToDigitalPad(false);
     swap_sticks = true;
     break;
   case DR_WII_CONTROL_WAGGLE:
-    /* Shake: the stick drives the d-pad and A stands in for the shake (R2). */
     jp.setAnalogStickToDigitalPad(true);
     buttons[RETRO_DEVICE_ID_JOYPAD_A] = RETRO_DEVICE_ID_JOYPAD_R2;
     break;
@@ -554,6 +549,52 @@ dr_error DrRetro::reads32(int32_t *out, size_t addr, dr_endianness endianness)
   return readu32(reinterpret_cast<uint32_t *>(out), addr, endianness);
 }
 
+dr_error DrRetro::readu64(uint64_t *out, size_t addr, dr_endianness endianness)
+{
+  uint32_t first = 0, second = 0;
+  dr_error err;
+
+  endianness = resolveEndianness(endianness);
+  if ((err = readu32(&first, addr, endianness)) != DR_OK ||
+      (err = readu32(&second, addr + 4, endianness)) != DR_OK)
+    return err;
+
+  /* Flip order of the u32 pair if needed */
+  if (!(endianness == DR_ENDIANNESS_BIG || endianness == DR_ENDIANNESS_WORDFLIPPED))
+    *out = (static_cast<uint64_t>(second) << 32) | first;
+  else
+    *out = (static_cast<uint64_t>(first) << 32) | second;
+
+  return DR_OK;
+}
+
+dr_error DrRetro::reads64(int64_t *out, size_t addr, dr_endianness endianness)
+{
+  return readu64(reinterpret_cast<uint64_t *>(out), addr, endianness);
+}
+
+dr_error DrRetro::readf32(float *out, size_t addr, dr_endianness endianness)
+{
+  uint32_t bits = 0;
+  dr_error err = readu32(&bits, addr, endianness);
+
+  if (err == DR_OK)
+    std::memcpy(out, &bits, sizeof(*out));
+
+  return err;
+}
+
+dr_error DrRetro::readf64(double *out, size_t addr, dr_endianness endianness)
+{
+  uint64_t bits = 0;
+  dr_error err = readu64(&bits, addr, endianness);
+
+  if (err == DR_OK)
+    std::memcpy(out, &bits, sizeof(*out));
+
+  return err;
+}
+
 dr_error DrRetro::writeu8(uint8_t val, size_t addr, dr_endianness endianness)
 {
   if (!m_core)
@@ -601,36 +642,46 @@ dr_error DrRetro::writes32(int32_t val, size_t addr, dr_endianness endianness)
   return writeu32(static_cast<uint32_t>(val), addr, endianness);
 }
 
-dr_error DrRetro::readValue(int64_t *out, const dr_value_t &value, dr_endianness endianness)
+dr_error DrRetro::writeu64(uint64_t val, size_t addr, dr_endianness endianness)
 {
-  dr_error err = DR_OK;
-  switch (value.type)
+  uint32_t high = static_cast<uint32_t>(val >> 32);
+  uint32_t low = static_cast<uint32_t>(val);
+  dr_error err;
+
+  /* Big-endian and word-flipped memory keep the high word first */
+  endianness = resolveEndianness(endianness);
+  if (endianness == DR_ENDIANNESS_LITTLE)
   {
-  case DR_VALUE_TYPE_S8:  { int8_t   v = 0; err = reads8(&v, value.address, endianness);  *out = v; break; }
-  case DR_VALUE_TYPE_U8:  { uint8_t  v = 0; err = readu8(&v, value.address, endianness);  *out = v; break; }
-  case DR_VALUE_TYPE_S16: { int16_t  v = 0; err = reads16(&v, value.address, endianness); *out = v; break; }
-  case DR_VALUE_TYPE_U16: { uint16_t v = 0; err = readu16(&v, value.address, endianness); *out = v; break; }
-  case DR_VALUE_TYPE_S32: { int32_t  v = 0; err = reads32(&v, value.address, endianness); *out = v; break; }
-  case DR_VALUE_TYPE_U32:
-  case DR_VALUE_TYPE_POINTER: { uint32_t v = 0; err = readu32(&v, value.address, endianness); *out = v; break; }
-  default: return DR_ERR_INVALID_PARAMETER;
+    if ((err = writeu32(low, addr, endianness)) != DR_OK)
+      return err;
+    return writeu32(high, addr + 4, endianness);
   }
-  return err;
+  if ((err = writeu32(high, addr, endianness)) != DR_OK)
+    return err;
+  return writeu32(low, addr + 4, endianness);
 }
 
-dr_error DrRetro::writeValue(int64_t val, const dr_value_t &value, dr_endianness endianness)
+dr_error DrRetro::writes64(int64_t val, size_t addr, dr_endianness endianness)
 {
-  switch (value.type)
-  {
-  case DR_VALUE_TYPE_S8:  return writes8(static_cast<int8_t>(val), value.address, endianness);
-  case DR_VALUE_TYPE_U8:  return writeu8(static_cast<uint8_t>(val), value.address, endianness);
-  case DR_VALUE_TYPE_S16: return writes16(static_cast<int16_t>(val), value.address, endianness);
-  case DR_VALUE_TYPE_U16: return writeu16(static_cast<uint16_t>(val), value.address, endianness);
-  case DR_VALUE_TYPE_S32: return writes32(static_cast<int32_t>(val), value.address, endianness);
-  case DR_VALUE_TYPE_U32:
-  case DR_VALUE_TYPE_POINTER: return writeu32(static_cast<uint32_t>(val), value.address, endianness);
-  default: return DR_ERR_INVALID_PARAMETER;
-  }
+  return writeu64(static_cast<uint64_t>(val), addr, endianness);
+}
+
+dr_error DrRetro::writef32(float val, size_t addr, dr_endianness endianness)
+{
+  uint32_t bits;
+
+  std::memcpy(&bits, &val, sizeof(bits));
+
+  return writeu32(bits, addr, endianness);
+}
+
+dr_error DrRetro::writef64(double val, size_t addr, dr_endianness endianness)
+{
+  uint64_t bits;
+
+  std::memcpy(&bits, &val, sizeof(bits));
+
+  return writeu64(bits, addr, endianness);
 }
 
 void DrRetro::writeForFrames(

@@ -131,7 +131,7 @@ void SuperMarioBros3::doApplyGameData(const DrGameData &data)
   unsigned slot = 0;
   for (unsigned i = 0; i < 4 && slot < 2; i++)
   {
-    if (!dr_team_type_participates(m_players[i].team_type))
+    if (m_players[i].team_type == DR_TEAM_TYPE_NONPARTICIPANT)
       continue;
     smb3_player_colors_t colors = smb3_color(m_players[i].character);
     m_retro->writeForFrames(ppuAddr[slot], &colors, sizeof(colors), 30);

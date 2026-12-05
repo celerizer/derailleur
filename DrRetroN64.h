@@ -23,6 +23,13 @@ public:
 
     m_core->options()->setOptionValue("mupen64plus-EnableTexCoordBounds", "True");
 
+    m_core->options()->setOptionValue("mupen64plus-EnableCopyColorFromRDRAM", "False");
+    m_core->options()->setOptionValue("mupen64plus-EnableOverscan", "Enabled");
+    m_core->options()->setOptionValue("mupen64plus-OverscanLeft", "0");
+    m_core->options()->setOptionValue("mupen64plus-OverscanRight", "0");
+    m_core->options()->setOptionValue("mupen64plus-OverscanTop", "0");
+    m_core->options()->setOptionValue("mupen64plus-OverscanBottom", "0");
+
     /* Assign C-Buttons to individual libretro buttons */
     m_core->options()->setOptionValue("mupen64plus-alt-map", "True");
 

@@ -4,6 +4,7 @@
 #include "DrCommon.h"
 #include <functional>
 #include <string>
+#include <type_traits>
 #include <QByteArray>
 #include <QList>
 #include <QObject>
@@ -135,15 +136,157 @@ public:
   dr_error reads16(int16_t *out, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
   dr_error readu32(uint32_t *out, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
   dr_error reads32(int32_t *out, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
+  dr_error readu64(uint64_t *out, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
+  dr_error reads64(int64_t *out, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
+  dr_error readf32(float *out, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
+  dr_error readf64(double *out, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
   dr_error writeu8(uint8_t val, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
   dr_error writes8(int8_t val, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
   dr_error writeu16(uint16_t val, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
   dr_error writes16(int16_t val, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
   dr_error writeu32(uint32_t val, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
   dr_error writes32(int32_t val, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
+  dr_error writeu64(uint64_t val, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
+  dr_error writes64(int64_t val, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
+  dr_error writef32(float val, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
+  dr_error writef64(double val, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
 
-  dr_error readValue(int64_t *out, const dr_value_t &value, dr_endianness endianness = DR_ENDIANNESS_INVALID);
-  dr_error writeValue(int64_t val, const dr_value_t &value, dr_endianness endianness = DR_ENDIANNESS_INVALID);
+  /**
+   * Reads a value from emulated memory into a sized buffer
+   * @param out A pointer to the buffer, which should match the `dr_value_type` of `value`,
+   *   ie. a `uint32_t` for `DR_VALUE_TYPE_U32`
+   * @param value The value information that details where to read from
+   * @param endianness The endianness, if different from the core's default
+   */
+  template <typename T>
+  dr_error readValue(T *out, const dr_value_t &value, dr_endianness endianness = DR_ENDIANNESS_INVALID)
+  {
+    static_assert(std::is_arithmetic<T>::value, "Invalid type to read into");
+    dr_error err = DR_OK;
+
+    switch (value.type)
+    {
+    case DR_VALUE_TYPE_S8:
+    {
+      int8_t v = 0;
+      err = reads8(&v, value.address, endianness);
+      *out = static_cast<T>(v);
+      break;
+    }
+    case DR_VALUE_TYPE_U8:
+    {
+      uint8_t v = 0;
+      err = readu8(&v, value.address, endianness);
+      *out = static_cast<T>(v);
+      break;
+    }
+    case DR_VALUE_TYPE_S16:
+    {
+      int16_t v = 0;
+      err = reads16(&v, value.address, endianness);
+      *out = static_cast<T>(v);
+      break;
+    }
+    case DR_VALUE_TYPE_U16:
+    {
+      uint16_t v = 0;
+      err = readu16(&v, value.address, endianness);
+      *out = static_cast<T>(v);
+      break;
+    }
+    case DR_VALUE_TYPE_S32:
+    {
+      int32_t v = 0;
+      err = reads32(&v, value.address, endianness);
+      *out = static_cast<T>(v);
+      break;
+    }
+    case DR_VALUE_TYPE_U32:
+    case DR_VALUE_TYPE_POINTER:
+    {
+      uint32_t v = 0;
+      err = readu32(&v, value.address, endianness);
+      *out = static_cast<T>(v);
+      break;
+    }
+    case DR_VALUE_TYPE_S64:
+    {
+      int64_t v = 0;
+      err = reads64(&v, value.address, endianness);
+      *out = static_cast<T>(v);
+      break;
+    }
+    case DR_VALUE_TYPE_U64:
+    {
+      uint64_t v = 0;
+      err = readu64(&v, value.address, endianness);
+      *out = static_cast<T>(v);
+      break;
+    }
+    case DR_VALUE_TYPE_FLOAT:
+    {
+      float v = 0;
+      err = readf32(&v, value.address, endianness);
+      *out = static_cast<T>(v);
+      break;
+    }
+    case DR_VALUE_TYPE_DOUBLE:
+    {
+      double v = 0;
+      err = readf64(&v, value.address, endianness);
+      *out = static_cast<T>(v);
+      break;
+    }
+    default:
+      return DR_ERR_INVALID_PARAMETER;
+    }
+    return err;
+  }
+
+  /**
+   * Writes a value into emulated memory, converting it to the size of `value`
+   * @param val The value to write, which should match the `dr_value_type` of `value`,
+   *   ie. a `uint32_t` for `DR_VALUE_TYPE_U32`
+   * @param value The value information that details where to write to
+   * @param endianness The endianness, if different from the core's default
+   */
+  template <typename T>
+  dr_error writeValue(T val, const dr_value_t &value, dr_endianness endianness = DR_ENDIANNESS_INVALID)
+  {
+    if constexpr (std::is_enum<T>::value)
+      return writeValue(static_cast<std::underlying_type_t<T>>(val), value, endianness);
+    else
+    {
+      static_assert(std::is_arithmetic<T>::value, "Invalid type to write");
+
+      switch (value.type)
+      {
+      case DR_VALUE_TYPE_S8:
+        return writes8(static_cast<int8_t>(val), value.address, endianness);
+      case DR_VALUE_TYPE_U8:
+        return writeu8(static_cast<uint8_t>(val), value.address, endianness);
+      case DR_VALUE_TYPE_S16:
+        return writes16(static_cast<int16_t>(val), value.address, endianness);
+      case DR_VALUE_TYPE_U16:
+        return writeu16(static_cast<uint16_t>(val), value.address, endianness);
+      case DR_VALUE_TYPE_S32:
+        return writes32(static_cast<int32_t>(val), value.address, endianness);
+      case DR_VALUE_TYPE_U32:
+      case DR_VALUE_TYPE_POINTER:
+        return writeu32(static_cast<uint32_t>(val), value.address, endianness);
+      case DR_VALUE_TYPE_S64:
+        return writes64(static_cast<int64_t>(val), value.address, endianness);
+      case DR_VALUE_TYPE_U64:
+        return writeu64(static_cast<uint64_t>(val), value.address, endianness);
+      case DR_VALUE_TYPE_FLOAT:
+        return writef32(static_cast<float>(val), value.address, endianness);
+      case DR_VALUE_TYPE_DOUBLE:
+        return writef64(static_cast<double>(val), value.address, endianness);
+      default:
+        return DR_ERR_INVALID_PARAMETER;
+      }
+    }
+  }
 
   void log(unsigned level, const char *message);
   void writeForFrames(
@@ -166,7 +309,6 @@ protected:
   {
     return e == DR_ENDIANNESS_INVALID ? m_endianness : e;
   }
-
 private:
   struct FrameWrite
   {

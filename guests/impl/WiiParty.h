@@ -47,10 +47,16 @@ private:
   void disableBackButton(void);
   void logResults(void);
 
+  /// Writes WP_RESULT_UNSET to every slot's result.
+  void writeUnsetResults(void);
+
+  /// Finishes once a result changes from WP_RESULT_UNSET; all zeroes (practice) rearms instead.
+  void checkResults(void);
+
   int m_minigameFrames = 0;
   bool m_finishScheduled = false;
-  /// True once the mini-game's REL has been seen loaded; it unloading means it's over.
-  bool m_moduleSeen = false;
+  /// Whether the mini-game's REL was loaded last frame; controls remap when it loads
+  bool m_moduleLoaded = false;
   /// Frames left before the deferred netplay hard resync; 0 = none pending.
   int m_resyncCountdown = 0;
   /// Game slot and team for each board player, from assignSlots()
