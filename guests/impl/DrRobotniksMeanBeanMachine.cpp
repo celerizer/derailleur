@@ -1,7 +1,7 @@
 #include "DrRobotniksMeanBeanMachine.h"
 #include "DrRandom.h"
+#include <QString>
 #include <QRetro.h>
-
 
 // u8 1P Vs. 2P menu selections
 static const dr_value_t DRMBM_LEVELINDEX[2] = {
@@ -16,6 +16,12 @@ static const dr_value_t DRMBM_SELECT[2] = {
   { 0xE1C4, DR_VALUE_TYPE_U16 },
   { 0xE344, DR_VALUE_TYPE_U16 }
 };
+
+// u8 Bot
+// 0x02: No CPUs
+// 0x01: Second player is controlled by CPU
+// 0x00: Both players are controlled by CPUs
+static const dr_value_t DRMBM_COM = { 0x1959, DR_VALUE_TYPE_U8 };
 
 // u8 Timers
 static const dr_value_t DRMBM_TIMER[2] = {
@@ -41,17 +47,38 @@ static const dr_value_t DRMBM_RESTART = {0xA3A, DR_VALUE_TYPE_U8};
 // u8 End Match Screen
 static const dr_value_t DRMBM_ENDSCREEN = {0xA3B, DR_VALUE_TYPE_U8};
 
-
 // u16 RNG seed
 static const dr_value_t DRMBM_SEED = {0x1116, DR_VALUE_TYPE_U16};
 
+/* The following is a bit of a mess so feel free to see this crap. */
+
+/* Goes over from 0xFED40 to 0xFED6A (ex. 50,52,54 & 5A,5C,5E) to build the data load for 1P and 2P along with the "NEXT" sprite */
+static const char DRMBM_PATCH_BUILDER[] = {
+  "0FED40:0003"
+  "+0FED42:C124"
+  "+0FED44:C500"
+  "+0FED46:301E"
+  "+0FED48:443C"
+  "+0FED4A:FF00"
+  "+0FED4C:C21C"
+  "+0FED4E:8500"
+  "+0FED56:C22A"
+  "+0FED58:A500"
+  "+0FED60:CA20"
+  "+0FED62:C500"
+  "+0FED64:3A1A"
+  "+0FED66:3238"
+  "+0FED68:1EFF"
+  "+0FED6A:00FF",
+};
+
 static const dr_mp_minigame_t DRROBOTNIKSMEANBEANMACHINE_MINIGAMES[] = {
-  { "Mean Bean: 2 Wins (Easiest)", DR_MINIGAME_DUEL, 0x00, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Mean Bean: 2 Wins (Easy)", DR_MINIGAME_DUEL, 0x01, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Mean Bean: 2 Wins (Normal)", DR_MINIGAME_DUEL, 0x02, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Mean Bean: 2 Wins (Hard)", DR_MINIGAME_DUEL, 0x03, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Mean Bean: 2 Wins (Hardest)", DR_MINIGAME_DUEL, 0x04, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Mean Bean: 2 Wins (Random)", DR_MINIGAME_DUEL, 0x05, 0xEE, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Mean Bean: 2 Wins (Easiest)", DR_MINIGAME_DUEL, 0x00, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
+  { "Mean Bean: 2 Wins (Easy)", DR_MINIGAME_DUEL, 0x01, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
+  { "Mean Bean: 2 Wins (Normal)", DR_MINIGAME_DUEL, 0x02, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
+  { "Mean Bean: 2 Wins (Hard)", DR_MINIGAME_DUEL, 0x03, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
+  { "Mean Bean: 2 Wins (Hardest)", DR_MINIGAME_DUEL, 0x04, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
+  { "Mean Bean: 2 Wins (Random)", DR_MINIGAME_DUEL, 0x05, 0xEE, DR_NO_QUIRKS, DR_NO_FLAGS },
   { nullptr, DR_MINIGAME_INVALID, 0xFF, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
   };
 
@@ -67,46 +94,135 @@ const dr_mp_minigame_t *DrRobotniksMeanBeanMachine::minigames(void) const
   return DRROBOTNIKSMEANBEANMACHINE_MINIGAMES;
 }
 
+
 void DrRobotniksMeanBeanMachine::onBeforeBoot(const DrGameData &data)
 {
   m_guestState = -1;
-  for (unsigned i = 0; i < 2; i++)
-  {
-    m_slottoIndex[i] = i;
-  }
 }
 
 void DrRobotniksMeanBeanMachine::doApplyGameData(const DrGameData &data)
 {
   m_retro->loadState(state());
+  core()->cheatReset();
+
+  /* Build the load data on 0xFED40 */
+  core()->cheatSet(0, true, DRMBM_PATCH_BUILDER);
+
+  int32_t PLAYER_STRADR[2] = {0x0FED50, 0x0FED5A};
+
+  /* Build patch code for the game to use as character names in the 1P and 2P slot */
+  for (unsigned i = 0; i < 2; i++) {
+    QString code = "";
+
+    /// ALPHABET REFERENCE:
+    // 0x80-0xB2 "A" - "Z"
+    // Those with short names can have their strings end prematurely by putting 0xFF.
+
+    // TODO: make this a little better, than just hard coding it
+    switch (m_players[i].character)
+    {
+    case DR_CHARACTER_MARIO: // MARIO
+      code = ":9880+:A290+:9CFF";
+      break;
+    case DR_CHARACTER_LUIGI: // LUIGI
+      code = ":96A8+:908C+:90FF";
+      break;
+    case DR_CHARACTER_PEACH: // PEACH
+      code = ":9E88+:8084+:8EFF";
+      break;
+    case DR_CHARACTER_YOSHI: // YOSHI
+      code = ":B09C+:A48E+:90FF";
+      break;
+    case DR_CHARACTER_WARIO: // WARIO
+      code = ":AC80+:A290+:9CFF";
+      break;
+    case DR_CHARACTER_DONKEY_KONG: // DK
+      code = ":0086+:9400+:FF00";
+      break;
+    case DR_CHARACTER_WALUIGI: // WALUI
+      code = ":AC80+:96A8+:90FF";
+      break;
+    case DR_CHARACTER_DAISY: // DAISY
+      code = ":8680+:90A4+:B0FF";
+      break;
+    case DR_CHARACTER_TOAD: // TOAD
+      code = ":A69C+:8086+:FF00";
+      break;
+    case DR_CHARACTER_TOADETTE: // TODET
+      code = ":A69C+:8688+:A6FF";
+      break;
+    case DR_CHARACTER_KOOPA_KID: // K KID
+      code = ":9400+:9490+:86FF";
+      break;
+    case DR_CHARACTER_BOO: // BOO
+      code = ":0082+:9C9C+:FF00";
+      break;
+    case DR_CHARACTER_BIRDO: // BIRDO
+      code = ":8290+:A286+:9CFF";
+      break;
+    case DR_CHARACTER_DRY_BONES: // DRY B
+      code = ":86A2+:B000+:82FF";
+      break;
+    default:
+      code = ":00A8+:9A94+:FF00";
+      break;
+    }
+
+    code.prepend(QString::number(PLAYER_STRADR[i], 16).rightJustified(6, '0'));
+    code.insert(code.indexOf("+")+1, QString::number(PLAYER_STRADR[i]+2, 16).rightJustified(6, '0'));
+    code.insert(code.indexOf("+", code.indexOf("+") + 1)+1, QString::number(PLAYER_STRADR[i]+4, 16).rightJustified(6, '0'));
+
+    code = code.toUpper();
+
+    core()->cheatSet(1+i, true, code.toLocal8Bit());
+  }
+
+  /* Change the pointer in 0x19CDA point to 0x0FED40 */
+  core()->cheatSet(3, true, "019CDA:000F+019CDC:ED40");
 
   /* Write a random shared seed into the game's seed table */
   const uint16_t seed = static_cast<uint16_t>(DrRandom::instance().next() % 0xFFFF);
   m_retro->writeValue(seed, DRMBM_SEED);
 
   unsigned slot = 0;
+  unsigned bots = 2;
 
+  m_slotToIndex[0] = m_slotToIndex[1] = -1;
   core()->input()->clearPortRoutes();
   for (unsigned i = 0; i < 4 && slot < 2; i++)
   {
-    if (m_players->team_type == DR_TEAM_TYPE_NONPARTICIPANT)
+    if (m_players[i].team_type == DR_TEAM_TYPE_NONPARTICIPANT)
       continue;
-    m_slottoIndex[slot] = static_cast<int>(i);
 
-    if (m_players[i].control_port < DR_CONTROL_PORT_SIZE)
-      core()->input()->setPortRoute(slot,
-        static_cast<int>(m_players[i].control_port));
+    if (m_players[i].control_type == DR_CONTROL_TYPE_CPU)
+      bots--;
+
+    /* If the CPU happens to be gotten first in the loop put them in the second slot.
+     The game doesn't handle Player 1 as CPU, only Player 2. */
+
+    if (slot == 0 && m_players[i].control_port == DR_CONTROL_TYPE_CPU) {
+      m_slotToIndex[1] = static_cast<int>(i);
+      core()->input()->setPortRoute(1, static_cast<int>(m_players[i].control_port));
+      slot++;
+      continue;
+    }
+
+    if (m_slotToIndex[1] > -1) {
+      m_slotToIndex[0] = static_cast<int>(i);
+      core()->input()->setPortRoute(0, static_cast<int>(m_players[i].control_port));
+      break;
+    }
+
+    m_slotToIndex[slot] = static_cast<int>(i);
+    core()->input()->setPortRoute(slot, static_cast<int>(m_players[i].control_port));
 
     slot++;
   }
-
+  m_retro->writeValue(bots, DRMBM_COM);
 }
-
-
 
 void DrRobotniksMeanBeanMachine::run(void)
 {
-
   /* Don't read the values until the game is loaded, so it reads the values properly */
   if (m_retro->booting())
     return;
@@ -158,7 +274,7 @@ void DrRobotniksMeanBeanMachine::run(void)
 
     for (unsigned i = 0; i < 2; i++) {
       if (score[i] == best)
-        m_winnerIndex = m_slottoIndex[i];
+        m_winnerIndex = m_slotToIndex[i];
     }
 
     if (best >= wintarget) {

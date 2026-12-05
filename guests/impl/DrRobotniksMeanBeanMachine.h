@@ -25,7 +25,7 @@ protected:
   void run() override;
 
 private:
-  int m_slottoIndex[2] = {-1, -1};
+  int m_slotToIndex[2] = {-1, -1};
   int m_winnerIndex = -1;
   int m_guestState = -1;
 };
