@@ -50,8 +50,6 @@ static const dr_value_t DRMBM_ENDSCREEN = {0xA3B, DR_VALUE_TYPE_U8};
 // u16 RNG seed
 static const dr_value_t DRMBM_SEED = {0x1116, DR_VALUE_TYPE_U16};
 
-/* The following is a bit of a mess so feel free to see this crap. */
-
 /* Goes over from 0xFED40 to 0xFED6A (ex. 50,52,54 & 5A,5C,5E) to build the data load for 1P and 2P along with the "NEXT" sprite */
 static const char DRMBM_PATCH_BUILDER[] = {
   "0FED40:0003"
@@ -108,10 +106,27 @@ void DrRobotniksMeanBeanMachine::doApplyGameData(const DrGameData &data)
   /* Build the load data on 0xFED40 */
   core()->cheatSet(0, true, DRMBM_PATCH_BUILDER);
 
-  int32_t PLAYER_STRADR[2] = {0x0FED50, 0x0FED5A};
+  /* Change the pointer in 0x19CDA point to 0x0FED40 */
+  core()->cheatSet(1, true, "019CDA:000F+019CDC:ED40");
 
-  /* Build patch code for the game to use as character names in the 1P and 2P slot */
-  for (unsigned i = 0; i < 2; i++) {
+  /* Write a random shared seed into the game's seed table */
+  const uint16_t seed = static_cast<uint16_t>(DrRandom::instance().next() % 0xFFFF);
+  m_retro->writeValue(seed, DRMBM_SEED);
+
+  unsigned slot = 0;
+  unsigned bots = 2;
+
+  m_slotToIndex[0] = m_slotToIndex[1] = -1;
+  core()->input()->clearPortRoutes();
+  for (unsigned i = 0; i < 4 && slot < 2; i++)
+  {
+    if (m_players[i].team_type == DR_TEAM_TYPE_NONPARTICIPANT)
+      continue;
+
+    if (m_players[i].control_type == DR_CONTROL_TYPE_CPU)
+      bots--;
+
+    /* Build patch code for the game to use as character names in the 1P and 2P slot */
     QString code = "";
 
     /// ALPHABET REFERENCE:
@@ -164,38 +179,19 @@ void DrRobotniksMeanBeanMachine::doApplyGameData(const DrGameData &data)
       code = ":86A2+:B000+:82FF";
       break;
     default:
-      code = ":00A8+:9A94+:FF00";
+      code = ":A89A+:949A+:FF00";
       break;
     }
 
-    code.prepend(QString::number(PLAYER_STRADR[i], 16).rightJustified(6, '0'));
-    code.insert(code.indexOf("+")+1, QString::number(PLAYER_STRADR[i]+2, 16).rightJustified(6, '0'));
-    code.insert(code.indexOf("+", code.indexOf("+") + 1)+1, QString::number(PLAYER_STRADR[i]+4, 16).rightJustified(6, '0'));
+    int32_t PLAYER_STRADR[2] = {0x0FED50, 0x0FED5A};
+
+    code.prepend(QString::number(PLAYER_STRADR[slot], 16).rightJustified(6, '0'));
+    code.insert(code.indexOf("+")+1, QString::number(PLAYER_STRADR[slot]+2, 16).rightJustified(6, '0'));
+    code.insert(code.indexOf("+", code.indexOf("+") + 1)+1, QString::number(PLAYER_STRADR[slot]+4, 16).rightJustified(6, '0'));
 
     code = code.toUpper();
 
-    core()->cheatSet(1+i, true, code.toLocal8Bit());
-  }
-
-  /* Change the pointer in 0x19CDA point to 0x0FED40 */
-  core()->cheatSet(3, true, "019CDA:000F+019CDC:ED40");
-
-  /* Write a random shared seed into the game's seed table */
-  const uint16_t seed = static_cast<uint16_t>(DrRandom::instance().next() % 0xFFFF);
-  m_retro->writeValue(seed, DRMBM_SEED);
-
-  unsigned slot = 0;
-  unsigned bots = 2;
-
-  m_slotToIndex[0] = m_slotToIndex[1] = -1;
-  core()->input()->clearPortRoutes();
-  for (unsigned i = 0; i < 4 && slot < 2; i++)
-  {
-    if (m_players[i].team_type == DR_TEAM_TYPE_NONPARTICIPANT)
-      continue;
-
-    if (m_players[i].control_type == DR_CONTROL_TYPE_CPU)
-      bots--;
+    core()->cheatSet(2+slot, true, code.toLocal8Bit());
 
     /* If the CPU happens to be gotten first in the loop put them in the second slot.
      The game doesn't handle Player 1 as CPU, only Player 2. */
