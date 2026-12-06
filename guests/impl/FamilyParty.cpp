@@ -46,7 +46,7 @@ static const dr_value_t FP30_MINIGAME_HAS_STARTED = { 0x80990694, DR_VALUE_TYPE_
 /* All these adresses are for the minigame "The Bombardment Bridge", as quite a few adresses need to be written to/read in order to make it a 1v3 */
 static const dr_value_t FP30_BRIDGE_READY = { 0x80384888, DR_VALUE_TYPE_S32 };
 static const dr_value_t FP30_BRIDGE_FINISH = { 0x8099621C, DR_VALUE_TYPE_S32 };
-static const dr_value_t FP30_BRIDGE_TIME = { 0x802B7A3C, DR_VALUE_TYPE_S32 };
+static const dr_value_t FP30_BRIDGE_TIME = { 0x802B7A3C, DR_VALUE_TYPE_FLOAT};
 static const dr_value_t FP30_BRIDGE_SCENE = { 0x8078CF64, DR_VALUE_TYPE_S32 };
 
 
@@ -311,11 +311,6 @@ static const uint16_t MINIGAME_END = 0x03;
 
 void FamilyParty::run(void)
 {
-  if (!memCopied)
-  {
-    std::memcpy(&timeOutBytes, &endFloat, sizeof(endFloat));
-    memCopied = true;
-  }
   if (!m_controlsApplied)
   {
     if (m_retro->readValue(&started, FP30_MINIGAME_HAS_STARTED) == DR_OK && started == 0x01)
@@ -332,19 +327,17 @@ void FamilyParty::run(void)
     /* This sets the time when the announcer says "Ready". CPUs get more time since they suck at mashing */
     if (m_retro->readValue(&bridgeReady, FP30_BRIDGE_READY) == DR_OK && bridgeReady == 16842752) {
       if (m_retro->readValue(&bot, FP30_IS_BOT[0]) == DR_OK && bot == 0x04)
-        timeFloat = 3000.00f;
+        m_retro->writeValue(3000.00f, FP30_BRIDGE_TIME);
       else
-        timeFloat = 1800.00f;
-      std::memcpy(&changedTimeBytes, &timeFloat, sizeof(timeFloat));
-      m_retro->writeValue(changedTimeBytes, FP30_BRIDGE_TIME);
+        m_retro->writeValue(1800.00f, FP30_BRIDGE_TIME);
     }
 
     /* Assigns the corrects scores for all players when the bridge minigame finishes */
     if (m_retro->readValue(&finished, FP30_BRIDGE_FINISH) == DR_OK && finished == 0x03)
     {
       for (unsigned i = 0; i < 4; i++)
-        if ((static_cast<int>(i) == 0 && m_retro->readValue(&timeOutBytes, FP30_BRIDGE_TIME) == DR_OK && timeOutBytes > 0)
-            || (static_cast<int>(i) != 0 && m_retro->readValue(&timeOutBytes, FP30_BRIDGE_TIME) == DR_OK && timeOutBytes == 0))
+        if ((static_cast<int>(i) == 0 && m_retro->readValue(&endTime, FP30_BRIDGE_TIME) == DR_OK && endTime > 0)
+            || (static_cast<int>(i) != 0 && m_retro->readValue(&endTime, FP30_BRIDGE_TIME) == DR_OK && endTime == 0))
           m_retro->writeValueForFrames(10000, FP30_SCORE[i],500);
         else
           m_retro->writeValueForFrames(1000, FP30_SCORE[i],500);
