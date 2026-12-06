@@ -543,6 +543,12 @@ static inline const char *dr_minigame_type_name(dr_minigame_type t)
 /// Multiplayer DK games instead return a variable coin count.
 #define DR_MINIGAME_RESULT_DK_SUCCESS 10
 
+/// Result coin count for a generic mini-game success
+#define DR_MINIGAME_RESULT_SUCCESS 10
+
+/// Result coin count for player failing a `DR_MINIGAME_1P`
+#define DR_MINIGAME_RESULT_1P_FAILURE -5
+
 typedef enum
 {
   DR_TEAM_COLOR_INVALID = 0,
