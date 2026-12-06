@@ -375,7 +375,7 @@ dr_minigame_result_t FamilyParty::minigameResult(unsigned index)
     for (unsigned i = 0; i < 4; i++)
       if (m_retro->readValue(&score, FP30_SCORE[i]) == DR_OK && score > best)
         best = score;
-    if (m_retro->readValue(&score, FP30_SCORE[slot]) == DR_OK && score == best)
+    if (m_retro->readValue(&score, FP30_SCORE[slot]) == DR_OK && score == best && best > 4500)
       result.coins = 10;
   }
   return result;
