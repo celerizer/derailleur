@@ -15,12 +15,12 @@ public:
   const char *state(void) const override { return "sweet16"; }
 
   const dr_mp_minigame_t *minigames(void) const override;
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
 
 protected:
-  void run(void) override;
-  void onBeforeBoot(const DrGameData &data) override;
-  void doApplyGameData(const DrGameData &data) override;
+  void onFrame(void) override;
+  void onPrepare(const DrGameData &data) override;
+  void onLoad(const DrGameData &data) override;
 
 private:
   /// Writes `character`'s portrait texture with `player_character`'s face in the

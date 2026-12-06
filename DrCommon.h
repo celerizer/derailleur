@@ -320,6 +320,8 @@ typedef enum
   DR_GUEST_WIIPARTY,
   DR_GUEST_MARYKATEANDASHLEYSWEET16LICENSEDTODRIVE,
   DR_GUEST_SONICSECRETRINGS,
+  DR_GUEST_DONKEYKONG64,
+  DR_GUEST_FAMILYPARTY,
   DR_GUEST_DRROBOTNIKSMEANBEANMACHINE,
 
   DR_GUEST_SIZE
@@ -547,6 +549,12 @@ static inline const char *dr_minigame_type_name(dr_minigame_type t)
 /// Multiplayer DK games instead return a variable coin count.
 #define DR_MINIGAME_RESULT_DK_SUCCESS 10
 
+/// Result coin count for a generic mini-game success
+#define DR_MINIGAME_RESULT_SUCCESS 10
+
+/// Result coin count for player failing a `DR_MINIGAME_1P`
+#define DR_MINIGAME_RESULT_1P_FAILURE -5
+
 typedef enum
 {
   DR_TEAM_COLOR_INVALID = 0,
@@ -598,12 +606,6 @@ typedef enum
 
   DR_TEAM_TYPE_SIZE
 } dr_team_type;
-
-/// Whether a given team type is a mini-game participant
-static inline bool dr_team_type_participates(dr_team_type type)
-{
-  return type != DR_TEAM_TYPE_INVALID && type != DR_TEAM_TYPE_NONPARTICIPANT;
-}
 
 typedef enum
 {

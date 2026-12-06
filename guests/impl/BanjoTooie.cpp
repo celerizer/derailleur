@@ -162,11 +162,11 @@ BanjoTooie::BanjoTooie(QObject *parent)
   : DrGuestN64(parent)
 {
   /* Content is loaded on the first launch so the per-character hires icons can be
-   * laid down (onBeforeBoot) before GLideN64 scans them. */
+   * laid down (onPrepare) before GLideN64 scans them. */
   m_retro->init(coreId(), rom());
 }
 
-void BanjoTooie::run()
+void BanjoTooie::onFrame()
 {
   /* A few frames after the write, force a P1 A press to confirm the menu, then
    * release it shortly after so it reads as a discrete press. */
@@ -188,7 +188,7 @@ void BanjoTooie::run()
 
   /* The mini-game allocates a pair of heap objects when it actually starts. Keep
    * the loading overlay up and the core muted until both are populated, then start
-   * the mini-game -- startMinigame() drops the overlay and unmutes. When they clear
+   * the mini-game -- start() drops the overlay and unmutes. When they clear
    * again, the mini-game is over. */
   int64_t ptr[2] = {};
   bool ok = m_retro->readValue(&ptr[0], BT_HEAP_PTR[0]) == DR_OK
@@ -201,7 +201,7 @@ void BanjoTooie::run()
     if (ptr[0] && ptr[1])
     {
       m_pointersSeen = true;
-      startMinigame();
+      start();
     }
   }
   else if (!ptr[0] && !ptr[1])
@@ -211,7 +211,7 @@ void BanjoTooie::run()
       m_retro->readValue(&score[i], BT_SCORE[i]);
     log(DR_LOG_INFO, qPrintable(QString("BT final scores (by port): %1, %2, %3, %4")
                        .arg(score[0]).arg(score[1]).arg(score[2]).arg(score[3])));
-    finishMinigame();
+    finish();
   }
 }
 
@@ -295,7 +295,7 @@ void BanjoTooie::writePlayerIcon(unsigned slot, dr_character character)
 
 /* Pre-boot (every launch): reset per-game state, cache players, and lay down each
  * slot's kickball icon texture before the core (re)scans it. */
-void BanjoTooie::onBeforeBoot(const DrGameData &data)
+void BanjoTooie::onPrepare(const DrGameData &data)
 {
   m_minigameFrames = 0;
   m_pointersSeen = false;
@@ -316,11 +316,11 @@ void BanjoTooie::onBeforeBoot(const DrGameData &data)
 }
 
 /* Post-boot (bootFrames after the first launch): load the state and poke the
- * selected mini-game; startMinigame() is deferred to run() once the mini-game's
+ * selected mini-game; start() is deferred to onFrame() once the mini-game's
  * heap objects are populated (keeps the overlay up and the audio muted until then). */
-void BanjoTooie::doApplyGameData(const DrGameData &data)
+void BanjoTooie::onLoad(const DrGameData &data)
 {
-  (void)data; /* players cached in onBeforeBoot; m_minigame set by base */
+  (void)data; /* players cached in onPrepare; m_minigame set by base */
 
   m_retro->loadState(state());
 
@@ -330,7 +330,7 @@ void BanjoTooie::doApplyGameData(const DrGameData &data)
   m_stateLoaded = true;
 }
 
-dr_minigame_result_t BanjoTooie::minigameResult(unsigned index)
+dr_minigame_result_t BanjoTooie::result(unsigned index)
 {
   const unsigned winners = computeWinners();
   return { (winners & (1u << index)) ? 10 : 0, 0 };

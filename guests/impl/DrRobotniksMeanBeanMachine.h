@@ -17,12 +17,12 @@ public:
   const char *state() const override { return "drrobotniksmeanbeanmachine"; }
 
   const dr_mp_minigame_t *minigames() const override;
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
 
 protected:
-  void onBeforeBoot(const DrGameData &data) override;
-  void doApplyGameData(const DrGameData &data) override;
-  void run() override;
+  void onPrepare(const DrGameData &data) override;
+  void onLoad(const DrGameData &data) override;
+  void onFrame() override;
 
   void nameBuilder(int slot);
 

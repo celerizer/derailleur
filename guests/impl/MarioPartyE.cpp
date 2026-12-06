@@ -44,7 +44,7 @@ void MarioPartyE::runTimeBombTicks()
     int64_t p1Won = 0;
     m_retro->readValue(&p1Won, TBT_P1_WON);
     m_winners |= p1Won ? (1u << 0) : (1u << 1);
-    finishMinigame();
+    finish();
     return;
   }
 
@@ -59,7 +59,7 @@ void MarioPartyE::runTimeBombTicks()
   }
 }
 
-void MarioPartyE::run()
+void MarioPartyE::onFrame()
 {
   if (!m_minigame || !m_minigameActive)
     return;
@@ -77,7 +77,7 @@ const dr_mp_minigame_t *MarioPartyE::minigames() const
   return MPE_MINIGAMES;
 }
 
-void MarioPartyE::doApplyGameData(const DrGameData &data)
+void MarioPartyE::onLoad(const DrGameData &data)
 {
   const dr_mp_minigame_t *minigame = data.minigame;
 
@@ -86,10 +86,10 @@ void MarioPartyE::doApplyGameData(const DrGameData &data)
     + QString("/mpe/mpe-%1.state.zip").arg(minigame->minigame_id, 2, 10, QChar('0'));
   core()->unserializeFromFile(stateFile);
   log(DR_LOG_INFO, qPrintable(QString("loading %1 from %2").arg(minigame->name).arg(stateFile)));
-  startMinigame();
+  start();
 }
 
-dr_minigame_result_t MarioPartyE::minigameResult(unsigned index)
+dr_minigame_result_t MarioPartyE::result(unsigned index)
 {
   return { (m_winners & (1u << index)) ? 10 : 0, 0 };
 }

@@ -17,11 +17,11 @@ public:
   const char *state(void) const override { return "wiiparty"; }
 
   const dr_mp_minigame_t *minigames() const override;
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
 
 protected:
-  void run() override;
-  void doApplyGameData(const DrGameData &data) override;
+  void onFrame() override;
+  void onLoad(const DrGameData &data) override;
 
 private:
   /// Address of the mini-game's REL in the OS module list, or 0 if not loaded.
@@ -47,10 +47,16 @@ private:
   void disableBackButton(void);
   void logResults(void);
 
+  /// Writes WP_RESULT_UNSET to every slot's result.
+  void writeUnsetResults(void);
+
+  /// Finishes once a result changes from WP_RESULT_UNSET; all zeroes (practice) rearms instead.
+  void checkResults(void);
+
   int m_minigameFrames = 0;
   bool m_finishScheduled = false;
-  /// True once the mini-game's REL has been seen loaded; it unloading means it's over.
-  bool m_moduleSeen = false;
+  /// Whether the mini-game's REL was loaded last frame; controls remap when it loads
+  bool m_moduleLoaded = false;
   /// Frames left before the deferred netplay hard resync; 0 = none pending.
   int m_resyncCountdown = 0;
   /// Game slot and team for each board player, from assignSlots()

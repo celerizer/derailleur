@@ -142,7 +142,7 @@ bool PokemonStadium::allCpu(void) const
   return true;
 }
 
-void PokemonStadium::run()
+void PokemonStadium::onFrame()
 {
   int64_t results = 0;
 
@@ -187,7 +187,7 @@ void PokemonStadium::run()
   if (results >= PS1_RESULTS_DIALOG || m_resultsFrames >= PS1_RESULTS_HOLD_FRAMES)
   {
     m_finishArmed = true;
-    finishMinigameInFrames(120); /* linger 2 seconds on the result */
+    finish(120); /* linger 2 seconds on the result */
   }
 }
 
@@ -197,7 +197,7 @@ const dr_mp_minigame_t *PokemonStadium::minigames() const
 }
 
 /* Pre-boot (every launch): reset per-game state and lay down icon textures */
-void PokemonStadium::onBeforeBoot(const DrGameData &data)
+void PokemonStadium::onPrepare(const DrGameData &data)
 {
   unsigned i;
 
@@ -214,7 +214,7 @@ void PokemonStadium::onBeforeBoot(const DrGameData &data)
 }
 
 /* Post-boot: load the menu state, write players and the minigame, and start it */
-void PokemonStadium::doApplyGameData(const DrGameData &data)
+void PokemonStadium::onLoad(const DrGameData &data)
 {
   int16_t difficulty = 0;
   int16_t cursor = static_cast<int16_t>(m_minigame ? m_minigame->minigame_id : 0);
@@ -243,7 +243,7 @@ void PokemonStadium::doApplyGameData(const DrGameData &data)
   m_retro->writeValueForFrames(difficulty, ps1_value(PS1_FRAG2_BASE, PS1_CPU_DIFFICULTY), 120);
   m_retro->writeValueForFrames(1, ps1_value(PS1_FRAG2_BASE, PS1_WINS_NEEDED), 120);
 
-  startMinigame();
+  start();
   m_resultsWatchDelay = 120; // don't watch for results until settled
   m_resultsFrames = 0;
   m_finishArmed = false;
@@ -268,7 +268,7 @@ unsigned PokemonStadium::computeWinners(void)
   return winners;
 }
 
-dr_minigame_result_t PokemonStadium::minigameResult(unsigned index)
+dr_minigame_result_t PokemonStadium::result(unsigned index)
 {
   const unsigned winners = computeWinners();
   return { (winners & (1u << index)) ? 10 : 0, 0 };

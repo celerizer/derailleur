@@ -110,7 +110,7 @@ const dr_mp_minigame_t *ExampleGuest::minigames(void) const
  * Any code that gets run before the emulator core loads
  * For example, moving save files around, putting custom assets in place, etc.
  */
-void ExampleGuest::onBeforeBoot(const DrGameData &data)
+void ExampleGuest::onPrepare(const DrGameData &data)
 {
 }
 
@@ -118,7 +118,7 @@ void ExampleGuest::onBeforeBoot(const DrGameData &data)
  * Any code that gets run after the emulator core loads, but before the mini-game starts
  * For example, injecting player character status, bot/human status, controller ports, etc.
  */
-void ExampleGuest::doApplyGameData(const DrGameData &data)
+void ExampleGuest::onLoad(const DrGameData &data)
 {
   /* Typically the first thing to do is load a provided savestate */
   m_retro->loadState(state());
@@ -145,10 +145,10 @@ void ExampleGuest::doApplyGameData(const DrGameData &data)
 
   /**
    * You can start the mini-game immediately if you like, or wait until
-   * something happens in-game by checking in `run` below: loading screen finishes, etc.
+   * something happens in-game by checking in `onFrame` below: loading screen finishes, etc.
    * In this example, we'll start the mini-game immediately.
    */
-  startMinigame();
+  start();
 }
 
 /**
@@ -156,15 +156,15 @@ void ExampleGuest::doApplyGameData(const DrGameData &data)
  * Typically here, you will watch for the mini-game to end, and cache results
  * data is the game runs if needed.
  */
-void ExampleGuest::run(void)
+void ExampleGuest::onFrame(void)
 {
   /* Watch any relevant values here to determine if the mini-game has ended */
   int64_t val;
   m_retro->readValue(&val, EXAMPLE_MINIGAME_HAS_ENDED);
 
-  /* When you've determined the mini-game has ended, call `finishMinigame` */
+  /* When you've determined the mini-game has ended, call `finish` */
   if (val)
-    finishMinigame();
+    finish();
 }
 
 /**
@@ -192,7 +192,7 @@ void ExampleGuest::run(void)
  *   result will contain 
  * @see dr_minigame_type
  */
-dr_minigame_result_t ExampleGuest::minigameResult(unsigned index)
+dr_minigame_result_t ExampleGuest::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   int64_t val;

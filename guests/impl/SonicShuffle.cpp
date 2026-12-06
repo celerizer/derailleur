@@ -251,7 +251,7 @@ SonicShuffle::SonicShuffle(QObject *parent)
   m_retro->init(coreId(), rom());
 }
 
-void SonicShuffle::run(void)
+void SonicShuffle::onFrame(void)
 {
   /* A second after boot, switch to accurate per-pixel alpha sorting; set late so
    * the renderer is already up. */
@@ -272,7 +272,7 @@ void SonicShuffle::run(void)
       m_endDelay = 0;
       m_lastEndFlag = 0;
       m_retro->readu8(&m_lastEndFlag, SS_PLAYER_ADDR(0, flags));
-      startMinigame(); /* emits minigameStarted -> overlay fades, end detection on */
+      start(); /* emits minigameStarted -> overlay fades, end detection on */
     }
     return;
   }
@@ -286,7 +286,7 @@ void SonicShuffle::run(void)
   if (m_endDelay > 0)
   {
     if (--m_endDelay == 0)
-      finishMinigame();
+      finish();
     return;
   }
 
@@ -317,7 +317,7 @@ const dr_mp_minigame_t *SonicShuffle::minigames(void) const
 }
 
 /* Called by the base's deferred-boot hook once the core has booted (bootFrames). */
-void SonicShuffle::doApplyGameData(const DrGameData &data)
+void SonicShuffle::onLoad(const DrGameData &data)
 {
   const dr_minigame_type type = m_minigame ? m_minigame->type : DR_MINIGAME_INVALID;
   unsigned i, slot;
@@ -440,7 +440,7 @@ void SonicShuffle::doApplyGameData(const DrGameData &data)
     m_retro->writeValueForFrames(arrangement, SS_MINIGAME_ARRANGEMENT, 120);
   }
 
-  /* Data is injected; wait for the game to load and signal ready (see run) before
+  /* Data is injected; wait for the game to load and signal ready (see onFrame) before
    * starting — this keeps the loading overlay up until the mini-game is live. */
   m_waitingForReady = true;
 
@@ -453,7 +453,7 @@ void SonicShuffle::doApplyGameData(const DrGameData &data)
   }
 }
 
-dr_minigame_result_t SonicShuffle::minigameResult(unsigned index)
+dr_minigame_result_t SonicShuffle::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   unsigned slot;

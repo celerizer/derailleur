@@ -15,11 +15,11 @@ public:
   const char *state(void) const override { return "sonicsecretrings"; }
 
   const dr_mp_minigame_t *minigames() const override;
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
 
 protected:
-  void run() override;
-  void doApplyGameData(const DrGameData &data) override;
+  void onFrame() override;
+  void onLoad(const DrGameData &data) override;
 
 private:
   int m_minigameFrames = 0;

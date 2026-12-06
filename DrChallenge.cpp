@@ -513,7 +513,7 @@ void DrChallenge::recordResult(DrGuest *guest)
 
   /* The challenger is always player 0. Battle mini-games report a placement
    * (0 = first) instead of a payout, so they are scored the other way round. */
-  const dr_minigame_result_t result = guest->minigameResult(0);
+  const dr_minigame_result_t result = guest->result(0);
   bool won;
 
   if (pending.minigame->type == DR_MINIGAME_BATTLE)
@@ -526,7 +526,7 @@ void DrChallenge::recordResult(DrGuest *guest)
     bool anyScored = result.coins != 0;
     for (unsigned i = 1; i < 4; i++)
     {
-      const signed opponent = guest->minigameResult(i).coins;
+      const signed opponent = guest->result(i).coins;
       if (result.coins < opponent)
         won = false;
       if (opponent != 0)
@@ -547,7 +547,7 @@ void DrChallenge::recordResult(DrGuest *guest)
     bool anyScored = result.coins != 0;
     for (unsigned i = 1; i < 4; i++)
     {
-      const signed coins = guest->minigameResult(i).coins;
+      const signed coins = guest->result(i).coins;
       if (coins != 0)
         anyScored = true;
       if (pending.players[i].team_id != myTeam)
@@ -572,7 +572,7 @@ void DrChallenge::recordResult(DrGuest *guest)
       .arg(won ? QStringLiteral("SUCCESS") : QStringLiteral("FAILURE")));
   for (unsigned i = 0; i < 4; i++)
   {
-    const dr_minigame_result_t r = guest->minigameResult(i);
+    const dr_minigame_result_t r = guest->result(i);
     emit logMessage(DR_LOG_INFO,
       QString("  p%1%2: coins=%3 bonus=%4")
         .arg(i)

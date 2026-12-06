@@ -6,7 +6,7 @@ MarioPartyGcn::MarioPartyGcn(const MpGcnConfig &config, const QString &subdir, Q
 {
 }
 
-void MarioPartyGcn::run()
+void MarioPartyGcn::onFrame()
 {
   /* Nothing to drive until the state is loaded */
   if (m_retro->booting())
@@ -21,13 +21,13 @@ void MarioPartyGcn::run()
     log(DR_LOG_INFO, qPrintable(QString("%1 scene: 0x%2").arg(name()).arg(val, 4, 16, QChar('0'))));
     m_lastScene = val;
     if (!m_minigameActive && val == m_config.scene_miniexplain)
-      startMinigame();
+      start();
     if (m_minigameActive && m_minigameFrames >= 60 &&
         val != m_config.scene_miniexplain && val != m_minigame->scene_id &&
         val != -1)
     {
       log(DR_LOG_INFO, qPrintable(QString("finishing minigame on scene 0x%1").arg(val, 4, 16, QChar('0'))));
-      finishMinigame();
+      finish();
     }
   }
 }
@@ -37,7 +37,7 @@ const dr_mp_minigame_t *MarioPartyGcn::minigames() const
   return m_config.minigames;
 }
 
-void MarioPartyGcn::doApplyGameData(const DrGameData &data)
+void MarioPartyGcn::onLoad(const DrGameData &data)
 {
   m_retro->loadState(state());
 
@@ -63,7 +63,7 @@ dr_sync_validator_t MarioPartyGcn::syncValidator(void)
   return sync;
 }
 
-dr_minigame_result_t MarioPartyGcn::minigameResult(unsigned index)
+dr_minigame_result_t MarioPartyGcn::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   if (index < 4)
@@ -78,7 +78,7 @@ dr_minigame_result_t MarioPartyGcn::minigameResult(unsigned index)
   return result;
 }
 
-/* doApplyGameData records all four players at once, then calls this so the duel
+/* onLoad records all four players at once, then calls this so the duel
  * slot remap can see every player's team type together. */
 void MarioPartyGcn::applyPlayers()
 {
@@ -92,10 +92,10 @@ void MarioPartyGcn::applyPlayers()
   {
     int slot = 0;
     for (unsigned i = 0; i < 4; i++)
-      if (dr_team_type_participates(m_players[i].team_type))
+      if (m_players[i].team_type != DR_TEAM_TYPE_NONPARTICIPANT)
         m_slotOf[i] = slot++;
     for (unsigned i = 0; i < 4; i++)
-      if (!dr_team_type_participates(m_players[i].team_type))
+      if (m_players[i].team_type == DR_TEAM_TYPE_NONPARTICIPANT)
         m_slotOf[i] = slot++;
   }
 

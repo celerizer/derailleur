@@ -19,7 +19,7 @@ public:
   bool isValid() const override { return m_valid && (!m_retro || m_retro->isValid()); }
 
   /// Frames to let the core boot after its first content load before the base
-  /// invokes doApplyGameData(). Override per core as needed.
+  /// invokes onLoad(). Override per core as needed.
   virtual unsigned bootFrames() const { return 30; }
 
   void pause() override { if (m_retro) m_retro->pause(); }
@@ -35,7 +35,7 @@ public:
 protected:
   /// Called after unload(), for guests that remember first-boot work done in
   /// the core (it's gone now, so the next launch must redo it).
-  virtual void onUnloaded() {}
+  virtual void onUnload() {}
 
   /// Applies the mini-game's quirks, then boots the core and applies `data`
   /// once it has run bootFrames().
@@ -45,7 +45,7 @@ protected:
    * Any  behavior that gets done before loading the game itself,
    * ie. putting custom assets in place
    */
-  virtual void onBeforeBoot(const DrGameData &data) { (void)data; }
+  virtual void onPrepare(const DrGameData &data) { (void)data; }
 
   /// Keeps the core muted for the next `frames` frames, e.g. to hide a boot or
   /// transition blip, then unmutes it if the mini-game is running.

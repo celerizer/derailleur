@@ -549,7 +549,7 @@ void MainWindow::launchMinigame(
     data.host_platform = m_Host ? m_Host->platform() : DR_HOST_PLATFORM_INVALID;
     for (unsigned i = 0; i < 4; i++)
       data.players[i] = launchPlayers[i];
-    guest->applyGameData(data);
+    guest->load(data);
     guest->unpause();
   });
 }

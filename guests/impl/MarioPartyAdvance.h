@@ -16,14 +16,14 @@ public:
   const char *state() const override { return "mpadvance"; }
 
 
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
   const dr_mp_minigame_t *minigames() const override;
-  void doApplyGameData(const DrGameData &data) override;
+  void onLoad(const DrGameData &data) override;
 
 
 private:
   void run4pPinball();
-  void run() override;
+  void onFrame() override;
 
   bool m_gameStarted = false;
   unsigned m_winners = 0;

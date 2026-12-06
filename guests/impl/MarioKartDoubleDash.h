@@ -16,11 +16,11 @@ public:
   const char *state(void) const override { return "mariokartdoubledash"; }
 
   const dr_mp_minigame_t *minigames() const override;
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
 
 protected:
-  void run() override;
-  void doApplyGameData(const DrGameData &data) override;
+  void onFrame() override;
+  void onLoad(const DrGameData &data) override;
 
 private:
   void applyPlayers();
@@ -34,7 +34,7 @@ private:
   bool m_finishPending = false;
   bool m_botsApplied = false;
 
-  /* Post-load menu sequence (see doApplyGameData/advanceSetup). */
+  /* Post-load menu sequence (see onLoad/advanceSetup). */
   int m_setupStep = 0;
   int m_stepDelay = 0;
   int m_aReleaseDelay = 0;

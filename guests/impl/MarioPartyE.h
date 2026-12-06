@@ -14,13 +14,13 @@ public:
   dr_core coreId() const override { return DR_CORE_MGBA; }
   const char *rom() const override { return "e-Reader (USA).gba"; }
 
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
   const dr_mp_minigame_t *minigames() const override;
 
-  void doApplyGameData(const DrGameData &data) override;
+  void onLoad(const DrGameData &data) override;
 
 protected:
-  void run() override;
+  void onFrame() override;
 
 private:
   void runTimeBombTicks();

@@ -217,9 +217,9 @@ static const dr_value_t MP5_STAR_SPIRIT = { 0x8045CDB8, DR_VALUE_TYPE_U32 };
 #define MP5_STAR_SPIRIT_FIRST 0x0025000A
 #define MP5_STAR_SPIRIT_COUNT 7
 
-void MarioParty5::run()
+void MarioParty5::onFrame()
 {
-  MarioPartyGcn::run();
+  MarioPartyGcn::onFrame();
   rollStarSpirit();
 }
 

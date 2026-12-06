@@ -93,12 +93,12 @@ const dr_mp_minigame_t *DrRobotniksMeanBeanMachine::minigames(void) const
 }
 
 
-void DrRobotniksMeanBeanMachine::onBeforeBoot(const DrGameData &data)
+void DrRobotniksMeanBeanMachine::onPrepare(const DrGameData &data)
 {
   m_guestState = -1;
 }
 
-void DrRobotniksMeanBeanMachine::doApplyGameData(const DrGameData &data)
+void DrRobotniksMeanBeanMachine::onLoad(const DrGameData &data)
 {
   m_retro->loadState(state());
   core()->cheatReset();
@@ -217,7 +217,7 @@ void DrRobotniksMeanBeanMachine::doApplyGameData(const DrGameData &data)
   m_retro->writeValue(bots, DRMBM_COM);
 }
 
-void DrRobotniksMeanBeanMachine::run(void)
+void DrRobotniksMeanBeanMachine::onFrame(void)
 {
   /* Don't read the values until the game is loaded, so it reads the values properly */
   if (m_retro->booting())
@@ -284,7 +284,7 @@ void DrRobotniksMeanBeanMachine::run(void)
   }
 }
 
-dr_minigame_result_t DrRobotniksMeanBeanMachine::minigameResult(unsigned index)
+dr_minigame_result_t DrRobotniksMeanBeanMachine::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
 

@@ -55,15 +55,15 @@ public:
 
   const char *state(void) const override { return m_config.state.c_str(); }
 
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
   dr_sync_validator_t syncValidator(void) override;
   const dr_mp_minigame_t *minigames() const override;
-  void doApplyGameData(const DrGameData &data) override;
+  void onLoad(const DrGameData &data) override;
 
   const MpGcnConfig &config() const { return m_config; }
 
 protected:
-  void run() override;
+  void onFrame() override;
   void applyPlayers();
   MpGcnConfig m_config;
   int32_t m_lastScene = -1;

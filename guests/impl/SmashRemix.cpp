@@ -36,8 +36,14 @@ static const dr_value_t SR_CHARACTER[4] = {
   { 0x800a4e87, DR_VALUE_TYPE_U8 }
 };
 
-/* Player type for this slot: 0 = human, 1 = CPU, 2 = inactive (no player) */
-static const dr_value_t SR_PLAYER_TYPE[4] = {
+typedef enum
+{
+  SR_CONTROL_HUMAN = 0,
+  SR_CONTROL_CPU = 1,
+  SR_CONTROL_NONPARTICIPANT = 2
+} sr_control_type;
+
+static const dr_value_t SR_CONTROL_TYPE[4] = {
   { 0x800a4d2a, DR_VALUE_TYPE_U8 },
   { 0x800a4d9e, DR_VALUE_TYPE_U8 },
   { 0x800a4e12, DR_VALUE_TYPE_U8 },
@@ -778,16 +784,16 @@ static const sr_stage_t *srRandomStage(void)
   return &SR_STAGES[0];
 }
 
-void SmashRemix::run(void)
+void SmashRemix::onFrame(void)
 {
   /* After the ~3s hold, start the minigame — which fades the overlay and unmutes. */
   if (m_startDelay > 0 && --m_startDelay == 0)
-    startMinigame();
+    start();
 
   if (!m_minigame || !m_minigameActive)
     return;
 
-  int64_t stocks[4];
+  signed stocks[4];
   for (unsigned i = 0; i < 4; i++)
   {
     if (m_retro->readValue(&stocks[i], SR_STOCKS[i]) != DR_OK)
@@ -813,7 +819,7 @@ void SmashRemix::run(void)
               qPrintable(QString("%1 wins!").arg(dr_character_name(m_slotCharacters[wslot]))));
           }
         }
-        finishMinigameInFrames(120);
+        finish(120);
         break;
       }
     }
@@ -850,7 +856,7 @@ void SmashRemix::run(void)
               qPrintable(QString("%1 wins!").arg(dr_character_name(m_slotCharacters[slot]))));
           }
         }
-        finishMinigameInFrames(120);
+        finish(120);
       }
     }
     else
@@ -862,7 +868,7 @@ void SmashRemix::run(void)
       if (total_stocks == 0)
       {
         log(DR_LOG_INFO, "It's a draw!");
-        finishMinigameInFrames(120);
+        finish(120);
       }
       else if (m_minigame->type == DR_MINIGAME_4P)
       {
@@ -878,7 +884,7 @@ void SmashRemix::run(void)
               break;
             }
           }
-          finishMinigameInFrames(120);
+          finish(120);
         }
       }
       else
@@ -910,7 +916,7 @@ void SmashRemix::run(void)
                 qPrintable(QString("%1 wins!").arg(dr_character_name(m_slotCharacters[slot]))));
             }
           }
-          finishMinigameInFrames(120);
+          finish(120);
         }
       }
     }
@@ -1010,9 +1016,16 @@ const dr_mp_minigame_t *SmashRemix::minigames() const
   return SR_MINIGAMES;
 }
 
-void SmashRemix::onBeforeBoot(const DrGameData &data)
+void SmashRemix::onPrepare(const DrGameData &data)
 {
   (void)data;
+
+  /* Crop flashing garbage */
+  core()->options()->setOptionValue("mupen64plus-OverscanLeft", "9");
+  core()->options()->setOptionValue("mupen64plus-OverscanRight", "9");
+  core()->options()->setOptionValue("mupen64plus-OverscanTop", "9");
+  core()->options()->setOptionValue("mupen64plus-OverscanBottom", "11");
+
   writeCharacterIcons();
 }
 
@@ -1052,7 +1065,7 @@ void SmashRemix::writeCharacterIcons()
       entry.height * SR_SERIES_ICON_SCALE), entry.file);
 }
 
-void SmashRemix::doApplyGameData(const DrGameData &data)
+void SmashRemix::onLoad(const DrGameData &data)
 {
   const dr_mp_minigame_t *minigame = data.minigame;
 
@@ -1101,12 +1114,12 @@ void SmashRemix::doApplyGameData(const DrGameData &data)
 
   applyPlayers();
 
-  /* Hold the loading overlay up ~48 frames before starting (see run()), giving the
+  /* Hold the loading overlay up ~48 frames before starting (see onFrame()), giving the
    * match time to spin up behind it. The core stays muted until then. */
   m_startDelay = 48;
 }
 
-dr_minigame_result_t SmashRemix::minigameResult(unsigned index)
+dr_minigame_result_t SmashRemix::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
 
@@ -1137,7 +1150,7 @@ void SmashRemix::applyPlayers()
       continue;
 
     /* Bystanders (unfilled slots, or duel nonparticipants) don't spawn. */
-    if (!dr_team_type_participates(p.team_type))
+    if (p.team_type == DR_TEAM_TYPE_NONPARTICIPANT)
       continue;
 
     unsigned slot = p.control_port;
@@ -1145,7 +1158,7 @@ void SmashRemix::applyPlayers()
     m_slotCharacters[slot] = p.character;
 
     bool isBot = (p.control_type == DR_CONTROL_TYPE_CPU);
-    m_retro->writeValue(isBot ? 1 : 0, SR_PLAYER_TYPE[slot]);
+    m_retro->writeValue(isBot ? SR_CONTROL_CPU : SR_CONTROL_HUMAN, SR_CONTROL_TYPE[slot]);
 
     for (const auto &entry : SR_CHARACTER_ID)
     {
@@ -1158,7 +1171,7 @@ void SmashRemix::applyPlayers()
       }
     }
 
-    uint8_t difficulty;
+    unsigned difficulty;
     switch (p.difficulty)
     {
     case DR_DIFFICULTY_VERY_EASY:
@@ -1180,9 +1193,9 @@ void SmashRemix::applyPlayers()
       difficulty = 5;
       break;
     }
-    m_retro->writeValue(static_cast<uint8_t>(difficulty), SR_DIFFICULTY[slot]);
+    m_retro->writeValue(difficulty, SR_DIFFICULTY[slot]);
 
-    uint8_t color, team;
+    unsigned color, team;
     if (m_minigame->type == DR_MINIGAME_1V3 || m_minigame->type == DR_MINIGAME_2V2)
     {
       switch (p.team_id)
@@ -1214,7 +1227,7 @@ void SmashRemix::applyPlayers()
     m_retro->writeValue(team, SR_TEAM_1[slot]);
     m_retro->writeValue(team, SR_TEAM_2[slot]);
 
-    uint8_t size = 0; // normal
+    unsigned size = 0; // normal
     if (m_minigame->minigame_id == 0x02) // Giant Battle: solo is giant
       size = (p.team_type == DR_TEAM_TYPE_1V3_SOLO) ? 1 : 0;
     else if (m_minigame->minigame_id == 0x03) // Tiny Battle: group is tiny
@@ -1249,13 +1262,13 @@ void SmashRemix::applyPlayers()
   if (activeSlots >= expectedPlayers)
   {
     for (unsigned slot = 0; slot < 4; slot++)
+    {
       if (m_slotToIndex[slot] == -1)
       {
-        /* Mark the slot totally inactive (2), not just out of stocks — otherwise
-         * a slot the savestate had populated (e.g. slot 1 when the duelists land
-         * on slots 0 and 2) still spawns a stale player. */
-        m_retro->writeValue(2, SR_PLAYER_TYPE[slot]);
+        /* Not playing */
+        m_retro->writeValue(SR_CONTROL_NONPARTICIPANT, SR_CONTROL_TYPE[slot]);
         m_retro->writeValue(-1, SR_STOCKS[slot]);
       }
+    }
   }
 }

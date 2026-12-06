@@ -51,6 +51,9 @@ static const size_t WP_PLAYER_MII_INDEX = 0x12;
 /// outside mode 0 write placement instead (0 = 1st).
 static const size_t WP_PLAYER_RESULT = 0x28;
 
+/// Written to every result before the mini-game; a change means results are in
+static const int32_t WP_RESULT_UNSET = 123;
+
 /// Head of the OS loaded-module (REL) list; each OSModuleInfo starts with its id
 /// followed by the next link.
 static const dr_value_t WP_OS_MODULE_LIST_HEAD = { 0x800030C8, DR_VALUE_TYPE_POINTER };
@@ -116,6 +119,12 @@ static int32_t wp_mode(const dr_mp_minigame_t *minigame)
   default:
     return WP_MODE_FREE_4P;
   }
+}
+
+/// Slots taking part: duels and pairs use slots 0 and 1
+static unsigned wp_player_count(const dr_mp_minigame_t *minigame)
+{
+  return minigame && (minigame->type == DR_MINIGAME_DUEL || minigame->type == DR_MINIGAME_PAIR) ? 2 : 4;
 }
 
 static int32_t wp_cpu_level(dr_difficulty difficulty)
@@ -352,14 +361,14 @@ void WiiParty::assignSlots(void)
         m_teamOf[i] = 0;
       else if (p.team_type == DR_TEAM_TYPE_DUEL_TARGET)
         m_teamOf[i] = 1;
-      else if (dr_team_type_participates(p.team_type) && next_duelist < 2)
+      else if (p.team_type != DR_TEAM_TYPE_NONPARTICIPANT && next_duelist < 2)
         m_teamOf[i] = next_duelist++;
       else
         m_teamOf[i] = -1;
       wanted[i] = m_teamOf[i];
       break;
     case DR_MINIGAME_PAIR:
-      if (dr_team_type_participates(p.team_type) && next_partner < 2)
+      if (p.team_type != DR_TEAM_TYPE_NONPARTICIPANT && next_partner < 2)
       {
         m_teamOf[i] = 0;
         wanted[i] = next_partner++;
@@ -399,11 +408,9 @@ void WiiParty::assignSlots(void)
 
 void WiiParty::writePlayers(void)
 {
-  const bool two_player = m_minigame &&
-    (m_minigame->type == DR_MINIGAME_DUEL || m_minigame->type == DR_MINIGAME_PAIR);
   unsigned i;
 
-  m_retro->writeValue(two_player ? 2 : 4, WP_PLAYER_COUNT);
+  m_retro->writeValue(wp_player_count(m_minigame), WP_PLAYER_COUNT);
 
   for (i = 0; i < 4; i++)
   {
@@ -488,7 +495,7 @@ void WiiParty::disableBackButton(void)
     m_retro->writeValue(WP_BACK_BUTTON_VALUE_NEW, WP_BACK_BUTTON);
 }
 
-void WiiParty::run()
+void WiiParty::onFrame()
 {
   /* Nothing to drive until the state is loaded */
   if (m_retro->booting())
@@ -501,7 +508,7 @@ void WiiParty::run()
     if (++m_minigameFrames >= 48)
     {
       m_minigameFrames = 0;
-      startMinigame();
+      start();
     }
     return;
   }
@@ -516,32 +523,69 @@ void WiiParty::run()
   if (!m_minigame || m_finishScheduled)
     return;
 
-  if (!m_moduleSeen)
-  {
+  const bool loaded = moduleAddress(static_cast<unsigned>(m_minigame->scene_id)) != 0;
+
+  if (!loaded)
     writePlayers();
-
-    const size_t module = moduleAddress(static_cast<unsigned>(m_minigame->scene_id));
-
-    if (module)
-    {
-      m_moduleSeen = true;
-      log(DR_LOG_INFO, qPrintable(QString("mini-game module %1 loaded at frame %2")
-        .arg(m_minigame->scene_id).arg(m_minigameFrames)));
-      applyControlRemap(m_minigame->quirks, m_players);
-      if (DrNetplay::sessionActive())
-        m_resyncCountdown = 30;
-    }
-  }
-  else if (!moduleAddress(static_cast<unsigned>(m_minigame->scene_id)))
+  else if (!m_moduleLoaded)
   {
-    /* The mini-game unloads once results are in; let the results screen show */
-    logResults();
-    m_finishScheduled = true;
-    finishMinigameInFrames(540);
+    /* Practice reloads the REL, so remap on every load */
+    log(DR_LOG_INFO, qPrintable(QString("mini-game module %1 loaded at frame %2")
+      .arg(m_minigame->scene_id).arg(m_minigameFrames)));
+    applyControlRemap(m_minigame->quirks, m_players);
+    if (DrNetplay::sessionActive())
+      m_resyncCountdown = 30;
   }
+  m_moduleLoaded = loaded;
+
+  checkResults();
 }
 
-void WiiParty::doApplyGameData(const DrGameData &data)
+void WiiParty::writeUnsetResults(void)
+{
+  unsigned i;
+
+  for (i = 0; i < 4; i++)
+    m_retro->writeValue(WP_RESULT_UNSET, wp_player_value(i, WP_PLAYER_RESULT, DR_VALUE_TYPE_S32));
+}
+
+void WiiParty::checkResults(void)
+{
+  const unsigned count = wp_player_count(m_minigame);
+  bool written = false;
+  bool all_zero = true;
+  unsigned i;
+
+  for (i = 0; i < count; i++)
+  {
+    int64_t value = 0;
+
+    if (m_retro->readValue(&value, wp_player_value(i, WP_PLAYER_RESULT, DR_VALUE_TYPE_S32)) != DR_OK)
+      return;
+    if (value != WP_RESULT_UNSET)
+      written = true;
+    if (value != WP_RESULT_UNSET && value != 0)
+      all_zero = false;
+  }
+
+  if (!written)
+    return;
+
+  logResults();
+  if (all_zero)
+  {
+    /* Practice writes zeroes; rearm and wait for the real run on the explanation screen */
+    writeUnsetResults();
+    applyControlProfile(DR_WII_CONTROL_POINTER);
+    return;
+  }
+
+  /* Let the results screen show */
+  m_finishScheduled = true;
+  finish(540);
+}
+
+void WiiParty::onLoad(const DrGameData &data)
 {
   unsigned i;
 
@@ -550,7 +594,7 @@ void WiiParty::doApplyGameData(const DrGameData &data)
   m_minigameFrames = 0;
   m_finishScheduled = false;
   m_resyncCountdown = 0;
-  m_moduleSeen = false;
+  m_moduleLoaded = false;
   m_recoloredModules.clear();
   recolorNewModules(false);
 
@@ -558,6 +602,7 @@ void WiiParty::doApplyGameData(const DrGameData &data)
   m_retro->writeValue(wp_mode(data.minigame), WP_MODE);
   assignSlots();
   writePlayers();
+  writeUnsetResults();
   writeColors();
   applyControlProfile(DR_WII_CONTROL_POINTER);
 
@@ -570,7 +615,7 @@ void WiiParty::doApplyGameData(const DrGameData &data)
   }
 }
 
-dr_minigame_result_t WiiParty::minigameResult(unsigned index)
+dr_minigame_result_t WiiParty::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   int64_t mode = 0;
@@ -586,7 +631,11 @@ dr_minigame_result_t WiiParty::minigameResult(unsigned index)
 
   m_retro->readValue(&mode, WP_MODE);
 
-  if (m_minigame && m_minigame->type == DR_MINIGAME_4P && mode == WP_MODE_FREE_4P)
+  if (mine == WP_RESULT_UNSET)
+  {
+    /* Sat out or never written */
+  }
+  else if (m_minigame && m_minigame->type == DR_MINIGAME_4P && mode == WP_MODE_FREE_4P)
   {
     /* Placements: everyone in 1st wins */
     if (mine == 0)
@@ -597,12 +646,12 @@ dr_minigame_result_t WiiParty::minigameResult(unsigned index)
     int64_t best = 0;
 
     /* Win flags, pass/fail or pair grades: the highest result wins */
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < wp_player_count(m_minigame); i++)
     {
       int64_t value = 0;
 
       if (m_retro->readValue(&value, wp_player_value(i, WP_PLAYER_RESULT, DR_VALUE_TYPE_S32)) == DR_OK &&
-          value > best)
+          value != WP_RESULT_UNSET && value > best)
         best = value;
     }
 

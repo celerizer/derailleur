@@ -15,13 +15,13 @@ public:
   const char *rom() const override { return "Banjo-Tooie (USA).z64"; }
   const char *state() const override { return "banjotooie"; }
 
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
   const dr_mp_minigame_t *minigames() const override;
 
 private:
-  void run() override;
-  void doApplyGameData(const DrGameData &data) override;
-  void onBeforeBoot(const DrGameData &data) override;
+  void onFrame() override;
+  void onLoad(const DrGameData &data) override;
+  void onPrepare(const DrGameData &data) override;
 
   /// Reads the per-player scores and returns a bitmask of the winning player(s)
   /// (most points; ties share the win).
@@ -37,7 +37,7 @@ private:
   bool m_stateLoaded = false;   // state has loaded; only then watch the heap pointers
 
   /// The heap pointers have been seen non-null at least once; only after that
-  /// does them going null mean the mini-game finished (see run).
+  /// does them going null mean the mini-game finished (see onFrame).
   bool m_pointersSeen = false;
   int m_aPressDelay = 0;   // frames after the write before forcing the P1 A press
   int m_aReleaseDelay = 0; // frames to hold the forced P1 A press before releasing

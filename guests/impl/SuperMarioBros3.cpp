@@ -114,7 +114,7 @@ static smb3_player_colors_t smb3_color(dr_character c)
   }
 }
 
-void SuperMarioBros3::doApplyGameData(const DrGameData &data)
+void SuperMarioBros3::onLoad(const DrGameData &data)
 {
   m_minigameFrames = 0;
 
@@ -131,7 +131,7 @@ void SuperMarioBros3::doApplyGameData(const DrGameData &data)
   unsigned slot = 0;
   for (unsigned i = 0; i < 4 && slot < 2; i++)
   {
-    if (!dr_team_type_participates(m_players[i].team_type))
+    if (m_players[i].team_type == DR_TEAM_TYPE_NONPARTICIPANT)
       continue;
     smb3_player_colors_t colors = smb3_color(m_players[i].character);
     m_retro->writeForFrames(ppuAddr[slot], &colors, sizeof(colors), 30);
@@ -147,10 +147,10 @@ void SuperMarioBros3::doApplyGameData(const DrGameData &data)
 
   /* Mute for the first 30 frames to hide a beep */
   muteForFrames(30);
-  startMinigame();
+  start();
 }
 
-void SuperMarioBros3::run()
+void SuperMarioBros3::onFrame()
 {
   if (!m_minigameActive)
     return;
@@ -161,10 +161,10 @@ void SuperMarioBros3::run()
   int64_t over = 0;
   if (m_minigameFrames >= 30 &&
       m_retro->readValue(&over, SMB3_VS_GAME_OVER) == DR_OK && over)
-    finishMinigame();
+    finish();
 }
 
-dr_minigame_result_t SuperMarioBros3::minigameResult(unsigned index)
+dr_minigame_result_t SuperMarioBros3::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   int64_t winner = 0;

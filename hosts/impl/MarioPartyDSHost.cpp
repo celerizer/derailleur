@@ -1043,7 +1043,7 @@ void MarioPartyDSHost::writeResults(DrGuest *guest)
 
   for (i = 0; i < 4; i++)
   {
-    const dr_minigame_result_t result = guest->minigameResult(i);
+    const dr_minigame_result_t result = guest->result(i);
     const size_t rec = ctx + MPDS_CTX_PLAYERS + i * MPDS_PLAYER_STRIDE;
     uint32_t flags = 0;
 

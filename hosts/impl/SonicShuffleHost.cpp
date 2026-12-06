@@ -168,7 +168,7 @@ void SonicShuffleHost::writeResults(DrGuest *guest)
 {
   (void)guest;
 
-  /* @todo Read each player's result from `guest->minigameResult(i)` and add the
+  /* @todo Read each player's result from `guest->result(i)` and add the
    * coins/rings onto the board's per-player totals. */
 }
 

@@ -236,9 +236,9 @@ static const dr_value_t MP6_MG_TIME = { 0x802C0278, DR_VALUE_TYPE_S16 };
 #define MP6_TIME_NIGHT 1
 #define MP6_DAYNIGHT_FRAMES 120
 
-void MarioParty6::doApplyGameData(const DrGameData &data)
+void MarioParty6::onLoad(const DrGameData &data)
 {
-  MarioPartyGcn::doApplyGameData(data);
+  MarioPartyGcn::onLoad(data);
 
   m_retro->writeValue(MP6_MIC_CONTROLLER, MP6_MIC_OPTION);
 
@@ -250,9 +250,9 @@ void MarioParty6::doApplyGameData(const DrGameData &data)
   log(DR_LOG_INFO, qPrintable(QString("time of day: %1").arg(m_night ? "night" : "day")));
 }
 
-void MarioParty6::run()
+void MarioParty6::onFrame()
 {
-  MarioPartyGcn::run();
+  MarioPartyGcn::onFrame();
 
   if (m_dayNightFrames > 0)
   {

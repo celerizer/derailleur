@@ -16,16 +16,16 @@ public:
   const char *state() const override { return "smashremix"; }
 
 
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
   const dr_mp_minigame_t *minigames() const override;
-  void doApplyGameData(const DrGameData &data) override;
-  void onBeforeBoot(const DrGameData &data) override;
+  void onLoad(const DrGameData &data) override;
+  void onPrepare(const DrGameData &data) override;
 
 
 private:
   void applyPlayers();
   void writeCharacterIcons();
-  void run(void);
+  void onFrame(void);
 
   dr_character m_slotCharacters[4] = {};
   int m_slotToIndex[4] = { -1, -1, -1, -1 };

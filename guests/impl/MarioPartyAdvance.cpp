@@ -150,7 +150,7 @@ const dr_mp_minigame_t *MarioPartyAdvance::minigames() const
   return MPA_MINIGAMES;
 }
 
-dr_minigame_result_t MarioPartyAdvance::minigameResult(unsigned index)
+dr_minigame_result_t MarioPartyAdvance::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   int64_t outcome = 0;
@@ -167,7 +167,7 @@ dr_minigame_result_t MarioPartyAdvance::minigameResult(unsigned index)
   return result;
 }
 
-void MarioPartyAdvance::doApplyGameData(const DrGameData &data)
+void MarioPartyAdvance::onLoad(const DrGameData &data)
 {
   const dr_mp_minigame_t *minigame = data.minigame;
   unsigned i;
@@ -208,13 +208,13 @@ void MarioPartyAdvance::doApplyGameData(const DrGameData &data)
       core()->input()->setPortRoute(0, static_cast<int>(solo->control_port));
   }
 
-  startMinigame();
+  start();
 
   /* Bandaid: MPA has no CPU for 1P games, so a bot player forfeits immediately */
   if (m_soloIsBot)
   {
     log(DR_LOG_INFO, "1P mini-game player is a bot: forfeiting");
-    finishMinigameInFrames(1);
+    finish(1);
   }
 }
 
@@ -247,7 +247,7 @@ void MarioPartyAdvance::run4pPinball()
   }
 }
 
-void MarioPartyAdvance::run()
+void MarioPartyAdvance::onFrame()
 {
   if (!m_minigame || !m_minigameActive)
     return;
@@ -263,7 +263,7 @@ void MarioPartyAdvance::run()
   }
   else if (active == 0)
   {
-    finishMinigame();
+    finish();
   }
   else
   {

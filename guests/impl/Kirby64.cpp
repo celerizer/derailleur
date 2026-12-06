@@ -182,7 +182,7 @@ Kirby64::Kirby64(QObject *parent)
     core()->input()->joypads()[port].setAnalogStickToDigitalPad(true);
 }
 
-void Kirby64::run()
+void Kirby64::onFrame()
 {
   /* Forced P1 A press: hold briefly so it registers as a press, then release and
    * start the minigame (which drops the loading overlay). */
@@ -202,7 +202,7 @@ void Kirby64::run()
     log(DR_LOG_INFO, qPrintable(QString("RNG at start: seed 0x%1, count %2")
       .arg(static_cast<uint32_t>(seed), 8, 16, QChar('0')).arg(count)));
 
-    startMinigame();
+    start();
   }
 
   if (!m_minigame || !m_minigameActive)
@@ -232,7 +232,7 @@ void Kirby64::run()
     }
 
     if (m_winnerIndex >= 0)
-      finishMinigameInFrames(150);
+      finish(150);
   }
 }
 
@@ -255,7 +255,7 @@ const dr_mp_minigame_t *Kirby64::minigames() const
 
 /* Pre-boot (every launch): reset per-game state, cache players, and lay down the
  * dynamic hires icon textures before the core (re)scans them. */
-void Kirby64::onBeforeBoot(const DrGameData &data)
+void Kirby64::onPrepare(const DrGameData &data)
 {
   m_minigameFrames = 0;
   m_winnerIndex = -1;
@@ -273,10 +273,10 @@ void Kirby64::onBeforeBoot(const DrGameData &data)
 }
 
 /* Post-boot (bootFrames after the first launch): load the state and force game
- * variables; startMinigame() fires later in run() after the P1 A-press nudge. */
-void Kirby64::doApplyGameData(const DrGameData &data)
+ * variables; start() fires later in onFrame() after the P1 A-press nudge. */
+void Kirby64::onLoad(const DrGameData &data)
 {
-  (void)data; /* players cached in onBeforeBoot; m_minigame set by base */
+  (void)data; /* players cached in onPrepare; m_minigame set by base */
 
   m_retro->loadState(state());
 
@@ -367,11 +367,11 @@ void Kirby64::doApplyGameData(const DrGameData &data)
   }
 
   /* Press A shortly after loading to advance past the ready prompt. The overlay
-   * stays up (we don't startMinigame yet) until the press completes. */
+   * stays up (we don't start yet) until the press completes. */
   m_aPressDelay = 16;
 }
 
-dr_minigame_result_t Kirby64::minigameResult(unsigned index)
+dr_minigame_result_t Kirby64::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
 

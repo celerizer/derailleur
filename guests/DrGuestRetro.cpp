@@ -9,12 +9,12 @@ void DrGuestRetro::boot(const DrGameData &data)
   /* Nothing to boot without a libretro core */
   if (!m_retro || !m_retro->core())
   {
-    doApplyGameData(data);
+    onLoad(data);
     return;
   }
 
   m_retro->applyQuirks(data.minigame);
-  onBeforeBoot(data);
+  onPrepare(data);
 
   if (!m_tickHookInstalled)
   {
@@ -23,7 +23,7 @@ void DrGuestRetro::boot(const DrGameData &data)
   }
 
   m_pendingData = data;
-  if (!m_retro->boot(bootFrames(), [this]() { doApplyGameData(m_pendingData); }))
+  if (!m_retro->boot(bootFrames(), [this]() { onLoad(m_pendingData); }))
     log(DR_LOG_ERROR, "failed to boot core");
 }
 
@@ -56,7 +56,7 @@ void DrGuestRetro::unload(void)
     return;
   m_retro->shutdown();
   m_muteFrames = 0;
-  onUnloaded();
+  onUnload();
 }
 
 void DrGuestRetro::setRetro(DrRetro *retro)

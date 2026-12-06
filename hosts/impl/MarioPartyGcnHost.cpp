@@ -728,7 +728,7 @@ void MarioPartyGcnHost::writeResults(DrGuest *guest)
 {
   for (unsigned i = 0; i < 4; i++)
   {
-    const dr_minigame_result_t result = adjustResult(i, guest->minigameResult(i));
+    const dr_minigame_result_t result = adjustResult(i, guest->result(i));
     int64_t chr = 0;
     dr_character character = DR_CHARACTER_INVALID;
     int coins = result.coins;

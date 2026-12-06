@@ -245,7 +245,7 @@ const dr_mp_minigame_t *MarioGolf::minigames() const
   return m_minigames;
 }
 
-void MarioGolf::onBeforeBoot(const DrGameData &data)
+void MarioGolf::onPrepare(const DrGameData &data)
 {
   writePlayerHeads(data);
 }
@@ -285,7 +285,7 @@ void MarioGolf::writePlayerHeads(const DrGameData &data)
   }
 }
 
-void MarioGolf::doApplyGameData(const DrGameData &data)
+void MarioGolf::onLoad(const DrGameData &data)
 {
   m_minigameFrames = 0;
   m_lastTurn = -1;
@@ -388,20 +388,20 @@ void MarioGolf::doApplyGameData(const DrGameData &data)
       "(read 0x%1 0x%2)").arg(scoreWord, 0, 16).arg(cmpWord, 0, 16)));
 
   /* Don't reveal yet. Wait 60 frames for the loaded state to settle, force an A press
-   * on P1 to advance past the intro, then reveal (startMinigame) once the game state
-   * reaches MG_STATE_FINISHED -- see run(). */
+   * on P1 to advance past the intro, then reveal (start) once the game state
+   * reaches MG_STATE_FINISHED -- see onFrame(). */
   m_startupDelay = 120;
   m_aReleaseDelay = 0;
 }
 
-void MarioGolf::run()
+void MarioGolf::onFrame()
 {
   /* Release the forced P1 A press a few frames after it was applied. */
   if (m_aReleaseDelay > 0 && --m_aReleaseDelay == 0)
     core()->input()->joypads()[0].setForcedButton(RETRO_DEVICE_ID_JOYPAD_A, false);
 
   /* Hidden startup: run behind the loading screen until the game is fully in the
-   * mini-golf state, then reveal via startMinigame(). */
+   * mini-golf state, then reveal via start(). */
   if (!m_minigameActive)
   {
     if (m_startupDelay > 0)
@@ -418,7 +418,7 @@ void MarioGolf::run()
     int64_t gameState = 0;
     if (m_retro->readValue(&gameState, MG_STATE) == DR_OK &&
         gameState == MG_STATE_INTRO)
-      startMinigame();
+      start();
     return;
   }
 
@@ -522,7 +522,7 @@ void MarioGolf::run()
 
   /* A slot is still "unresolved" if it could still change the outcome. Once no slot is
    * unresolved, the hole is decided. A slot that has holed out (latched) is resolved. */
-  bool finish = true;
+  bool decided = true;
   for (unsigned slot = 0; slot < 4; slot++)
   {
     if (m_slotToIndex[slot] < 0 || m_holeStrokes[slot] >= 0)
@@ -535,12 +535,12 @@ void MarioGolf::run()
     const uint32_t threshold = anyValidSink ? best : par;
     if (shots[slot] < threshold)
     {
-      finish = false;
+      decided = false;
       break;
     }
   }
 
-  if (finish)
+  if (decided)
   {
     /* Winners are the par-or-better hole-outs tied at `best` (none if it washed out). */
     m_winners = 0;
@@ -551,18 +551,18 @@ void MarioGolf::run()
           m_winners |= (1u << m_slotToIndex[slot]);
   }
 
-  if (finish)
+  if (decided)
   {
     log(DR_LOG_INFO, qPrintable(QString("Mario Golf: hole decided (par %1, anyValidSink %2, "
       "best %3, winners 0x%4) -- finishing")
       .arg(par).arg(anyValidSink ? 1 : 0).arg(best).arg(m_winners, 0, 16)));
     m_finishPending = true;
     emit golfModeRequested(-1); // done -- don't leave golf priority set on the board
-    finishMinigameInFrames(240);
+    finish(240);
   }
 }
 
-dr_minigame_result_t MarioGolf::minigameResult(unsigned index)
+dr_minigame_result_t MarioGolf::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   if (index < 4 && (m_winners & (1u << index)))

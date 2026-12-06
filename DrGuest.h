@@ -71,10 +71,10 @@ public:
   /// launch boots it again from scratch. GUI thread only.
   virtual void unload() {}
 
-  /// Per-frame driver: runs the finish countdown, then the guest's run().
+  /// Per-frame driver: runs the finish countdown, then the guest's onFrame().
   void tick();
 
-  virtual dr_minigame_result_t minigameResult(unsigned index) = 0;
+  virtual dr_minigame_result_t result(unsigned index) = 0;
 
   virtual dr_sync_validator_t syncValidator(void) { return { 0, 0 }; }
   virtual const dr_mp_minigame_t *minigames() const = 0;
@@ -93,7 +93,7 @@ public:
   void cancelMinigame(void) { m_minigameActive = false; }
   bool minigameActive(void) const { return m_minigameActive; }
 
-  void applyGameData(const DrGameData &data);
+  void load(const DrGameData &data);
 
 protected:
   void log(unsigned level, const char *message)
@@ -102,23 +102,24 @@ protected:
     fprintf(stderr, "[guest] %s\n", message);
     emit logMessage(level, QString::fromUtf8(message));
   }
-  void startMinigame(void);
-  void finishMinigame(void);
-  void finishMinigameInFrames(int frames) { m_finishCountdown = frames; }
-  /// Whether a finishMinigameInFrames() countdown is running.
+  void start(void);
+  void finish(void);
+  /// Finishes after `frames` more frames.
+  void finish(int frames) { m_finishCountdown = frames; }
+  /// Whether a finish() countdown is running.
   bool finishPending(void) const { return m_finishCountdown > 0; }
 
-  virtual void run() {}
+  virtual void onFrame() {}
 
   /**
    * Any behavior that modifies game state based on the board
    * context, done after the guest game has loaded
    */
-  virtual void doApplyGameData(const DrGameData &data) = 0;
+  virtual void onLoad(const DrGameData &data) = 0;
 
   /// Brings the game up and applies `data` to it. The default applies it
   /// straight away; a libretro guest boots its core first.
-  virtual void boot(const DrGameData &data) { doApplyGameData(data); }
+  virtual void boot(const DrGameData &data) { onLoad(data); }
 
   bool m_valid = true;
   bool m_minigameActive = false;
@@ -126,7 +127,7 @@ protected:
   const dr_mp_minigame_t *m_minigame = nullptr;
 
   /* The four players for the current launch, copied from the launch data by
-   * applyGameData() before boot() runs. */
+   * load() before boot() runs. */
   dr_player_t m_players[4] = {};
 
   /* The host's console family for the current launch, copied alongside the
