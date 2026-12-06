@@ -284,7 +284,7 @@ void MaryKateAndAshleySweet16LicensedToDrive::writePortrait(unsigned character, 
   }
 }
 
-void MaryKateAndAshleySweet16LicensedToDrive::onBeforeBoot(const DrGameData &data)
+void MaryKateAndAshleySweet16LicensedToDrive::onPrepare(const DrGameData &data)
 {
   unsigned i;
 
@@ -357,7 +357,7 @@ void MaryKateAndAshleySweet16LicensedToDrive::applyTeams(void)
   }
 }
 
-void MaryKateAndAshleySweet16LicensedToDrive::doApplyGameData(const DrGameData &data)
+void MaryKateAndAshleySweet16LicensedToDrive::onLoad(const DrGameData &data)
 {
   const int64_t game = data.minigame->minigame_id & 0xFF;
   const int64_t mode = data.minigame->minigame_id >> 8;
@@ -408,10 +408,10 @@ void MaryKateAndAshleySweet16LicensedToDrive::finishSetup(void)
 
   applyTeams();
   m_setupActive = false;
-  startMinigame();
+  start();
 }
 
-void MaryKateAndAshleySweet16LicensedToDrive::run(void)
+void MaryKateAndAshleySweet16LicensedToDrive::onFrame(void)
 {
   int64_t winner;
 
@@ -455,10 +455,10 @@ void MaryKateAndAshleySweet16LicensedToDrive::run(void)
 
   log(DR_LOG_INFO, qPrintable(QString("mini-game finished, winner is in slot %1").arg(winner)));
   m_finishPending = true;
-  finishMinigameInFrames(180);
+  finish(180);
 }
 
-dr_minigame_result_t MaryKateAndAshleySweet16LicensedToDrive::minigameResult(unsigned index)
+dr_minigame_result_t MaryKateAndAshleySweet16LicensedToDrive::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   int64_t mode, winner, player, slot;

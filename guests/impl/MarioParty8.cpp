@@ -443,7 +443,7 @@ MarioParty8::MarioParty8(QObject *parent)
   setOptions(MP8_OPTIONS);
 }
 
-void MarioParty8::run()
+void MarioParty8::onFrame()
 {
   /* Nothing to drive until the state is loaded */
   if (m_retro->booting())
@@ -459,7 +459,7 @@ void MarioParty8::run()
     m_lastScene = val;
 
     if (!m_minigameActive && val == MP8_SCENE_MINIGAME_EXPLAIN)
-      startMinigame();
+      start();
 
     /* The explanation screen is navigated with the pointer; switch to the
      * mini-game's actual layout once the mini-game scene itself is reached. */
@@ -478,7 +478,7 @@ void MarioParty8::run()
         val != -1)
     {
       log(DR_LOG_INFO, qPrintable(QString("finishing minigame on scene 0x%1").arg(val, 4, 16, QChar('0'))));
-      finishMinigame();
+      finish();
     }
   }
 
@@ -499,7 +499,7 @@ const dr_mp_minigame_t *MarioParty8::minigames() const
   return MP8_MINIGAMES;
 }
 
-void MarioParty8::doApplyGameData(const DrGameData &data)
+void MarioParty8::onLoad(const DrGameData &data)
 {
   unsigned characters[4] = { 0, 0, 0, 0 };
 
@@ -549,7 +549,7 @@ dr_sync_validator_t MarioParty8::syncValidator(void)
   return sync;
 }
 
-dr_minigame_result_t MarioParty8::minigameResult(unsigned index)
+dr_minigame_result_t MarioParty8::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   if (index >= 4)

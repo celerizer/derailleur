@@ -64,7 +64,7 @@ void MarioPartyN64::applyBootPatches(void)
   }
 }
 
-void MarioPartyN64::run()
+void MarioPartyN64::onFrame()
 {
   /* Every frame until the mini-game starts, so the boot gets walked all the way
    * in. The conditions are on the boot overlay, so this stops doing anything of
@@ -125,7 +125,7 @@ void MarioPartyN64::run()
       if (m_minigame && m_minigame->type == DR_MINIGAME_DUEL)
         m_retro->clearFrameWrites();
 
-      startMinigame();
+      start();
     }
 
     /* MP1 puts the characters back the way it likes them somewhere in the
@@ -137,7 +137,7 @@ void MarioPartyN64::run()
     if (m_minigameActive && m_minigameFrames >= 60 &&
         val != m_config.scene_miniexplain[0] && val != m_config.scene_miniexplain[1] &&
         val != m_minigame->scene_id)
-      finishMinigame();
+      finish();
   }
 }
 
@@ -247,7 +247,7 @@ void MarioPartyN64::buildCharacterRom(const DrGameData &data)
 
   m_romBuilt = true;
 
-  /* The same resolution doApplyGameData writes out, so each character is built
+  /* The same resolution onLoad writes out, so each character is built
    * into the slot the game is going to put that player in. */
   dr_resolve_characters(m_config.char_from_dr, data.players, m_config.roster_size, characters);
 
@@ -296,7 +296,7 @@ void MarioPartyN64::buildCharacterRom(const DrGameData &data)
   }
 }
 
-void MarioPartyN64::onBeforeBoot(const DrGameData &data)
+void MarioPartyN64::onPrepare(const DrGameData &data)
 {
   /* Runs on every launch, but the ROM is only built ahead of the first boot:
    * gamePath() is read right after this returns, and a relaunch keeps whatever
@@ -332,7 +332,7 @@ void MarioPartyN64::captureBootState(void)
     log(DR_LOG_WARN, qPrintable(QString("could not snapshot boot to %1").arg(path)));
 }
 
-void MarioPartyN64::doApplyGameData(const DrGameData &data)
+void MarioPartyN64::onLoad(const DrGameData &data)
 {
   m_lastScene = -1;
   m_minigameFrames = 0;
@@ -360,7 +360,7 @@ void MarioPartyN64::doApplyGameData(const DrGameData &data)
       return;
     }
 
-    /* First launch: run() walks the cold boot into the mini-game on its own.
+    /* First launch: onFrame() walks the cold boot into the mini-game on its own.
      * Snapshot it once it gets there so nothing after this has to boot again. */
     m_booted = true;
     m_bootStateCountdown = MPN64_BOOT_STATE_CAPTURE_FRAMES;
@@ -495,7 +495,7 @@ dr_sync_validator_t MarioPartyN64::syncValidator(void)
   return sync;
 }
 
-dr_minigame_result_t MarioPartyN64::minigameResult(unsigned index)
+dr_minigame_result_t MarioPartyN64::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
 

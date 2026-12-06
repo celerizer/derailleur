@@ -155,7 +155,7 @@ void FamilyParty::writePortrait(unsigned slot, dr_character character)
 
 }
 
-void FamilyParty::onBeforeBoot(const DrGameData &data)
+void FamilyParty::onPrepare(const DrGameData &data)
 {
   const dr_minigame_type type = m_minigame ? m_minigame->type : DR_MINIGAME_4P;
 
@@ -178,7 +178,7 @@ void FamilyParty::onBeforeBoot(const DrGameData &data)
   }
 }
 
-void FamilyParty::doApplyGameData(const DrGameData &data)
+void FamilyParty::onLoad(const DrGameData &data)
 {
   const dr_minigame_type type = m_minigame ? m_minigame->type : DR_MINIGAME_4P;
 
@@ -287,12 +287,12 @@ void FamilyParty::doApplyGameData(const DrGameData &data)
 
   applyControlProfile(DR_WII_CONTROL_POINTER);
 
-  startMinigame();
+  start();
 }
 
 static const uint16_t MINIGAME_END = 0x03;
 
-void FamilyParty::run(void)
+void FamilyParty::onFrame(void)
 {
   if (!m_controlsApplied)
   {
@@ -333,12 +333,13 @@ void FamilyParty::run(void)
   /* Watch any relevant values here to determine if the mini-game has ended */
     int64_t endThing = 0;
 
+  /* When you've determined the mini-game has ended, call `finish` */
     if (m_retro->readValue(&endThing, FP30_MINIGAME_HAS_ENDED) == DR_OK && endThing == MINIGAME_END) {
-      finishMinigame();
+      finish();
     }
 }
 
-dr_minigame_result_t FamilyParty::minigameResult(unsigned index)
+dr_minigame_result_t FamilyParty::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   int64_t best = 0;

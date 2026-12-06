@@ -13,10 +13,10 @@ public:
   dr_guest id() const override { return DR_GUEST_MARIOPARTY6; }
 
   /// Settles the mic option and rolls the time of day before the mini-game starts.
-  void doApplyGameData(const DrGameData &data) override;
+  void onLoad(const DrGameData &data) override;
 
 protected:
-  void run() override;
+  void onFrame() override;
 
 private:
   int m_dayNightFrames = 0; // frames left holding the board's day/night bit

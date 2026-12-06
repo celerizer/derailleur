@@ -206,9 +206,9 @@ static const dr_value_t MP4_BOARD = { 0x8018FD00, DR_VALUE_TYPE_U8 };
 
 #define MP4_BOARD_COUNT 6
 
-void MarioParty4::doApplyGameData(const DrGameData &data)
+void MarioParty4::onLoad(const DrGameData &data)
 {
-  MarioPartyGcn::doApplyGameData(data);
+  MarioPartyGcn::onLoad(data);
 
   /* Randomize the board to get a random host character */
   const int64_t board = DrRandom::instance().next() % MP4_BOARD_COUNT;
@@ -217,9 +217,9 @@ void MarioParty4::doApplyGameData(const DrGameData &data)
   log(DR_LOG_INFO, qPrintable(QString("board: %1").arg(board)));
 }
 
-dr_minigame_result_t MarioParty4::minigameResult(unsigned index)
+dr_minigame_result_t MarioParty4::result(unsigned index)
 {
-  dr_minigame_result_t result = MarioPartyGcn::minigameResult(index);
+  dr_minigame_result_t result = MarioPartyGcn::result(index);
 
   /* Mario Party 4 stores its Bowser game results backwards from the others */
   if (m_minigame && m_minigame->type == DR_MINIGAME_BOWSER)

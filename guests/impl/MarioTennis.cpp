@@ -121,7 +121,7 @@ MarioTennis::MarioTennis(QObject *parent)
   m_retro->init(coreId(), rom());
 }
 
-void MarioTennis::run()
+void MarioTennis::onFrame()
 {
   if (!m_minigame || !m_minigameActive)
     return;
@@ -172,7 +172,7 @@ void MarioTennis::run()
     }
     log(DR_LOG_INFO, qPrintable(QString("team %1 wins: %2").arg(team).arg(winners)));
 
-    finishMinigameInFrames(5 * 60);
+    finish(5 * 60);
     break;
   }
 }
@@ -200,7 +200,7 @@ static uint8_t mtDifficulty(dr_difficulty difficulty)
   }
 }
 
-void MarioTennis::doApplyGameData(const DrGameData &data)
+void MarioTennis::onLoad(const DrGameData &data)
 {
   const dr_mp_minigame_t *minigame = data.minigame;
 
@@ -244,10 +244,10 @@ void MarioTennis::doApplyGameData(const DrGameData &data)
                          .arg(p.team_id)));
   }
 
-  startMinigame();
+  start();
 }
 
-dr_minigame_result_t MarioTennis::minigameResult(unsigned index)
+dr_minigame_result_t MarioTennis::result(unsigned index)
 {
   return { (m_winners & (1u << index)) ? 10 : 0, 0 };
 }

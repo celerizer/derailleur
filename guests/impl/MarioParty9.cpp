@@ -324,7 +324,7 @@ void MarioParty9::disableBackButton()
     { static_cast<size_t>(scene) + MP9_INST_SCENE_BACK_ENABLED_OFFSET, DR_VALUE_TYPE_U8 });
 }
 
-void MarioParty9::run()
+void MarioParty9::onFrame()
 {
   /* Nothing to drive until the state is loaded */
   if (m_retro->booting())
@@ -337,7 +337,7 @@ void MarioParty9::run()
     if (++m_minigameFrames >= 48)
     {
       m_minigameFrames = 0;
-      startMinigame();
+      start();
     }
     return;
   }
@@ -368,7 +368,7 @@ void MarioParty9::run()
         points > m_partyPointsStart)
     {
       m_finishScheduled = true;
-      finishMinigameInFrames(150);
+      finish(150);
     }
   }
 }
@@ -378,7 +378,7 @@ const dr_mp_minigame_t *MarioParty9::minigames() const
   return MP9_MINIGAMES;
 }
 
-void MarioParty9::doApplyGameData(const DrGameData &data)
+void MarioParty9::onLoad(const DrGameData &data)
 {
   unsigned characters[4] = { 0, 0, 0, 0 };
 
@@ -419,7 +419,7 @@ void MarioParty9::doApplyGameData(const DrGameData &data)
     m_retro->writeValueForFrames(team, MP9_TEAM[slot], 60);
   }
 
-  /* The start button is clicked with the pointer; run() swaps to the mini-game's
+  /* The start button is clicked with the pointer; onFrame() swaps to the mini-game's
    * own layout once MP9_MINIGAME_STARTED leaves -1. */
   m_controlsApplied = false;
   applyControlProfile(DR_WII_CONTROL_POINTER);
@@ -437,7 +437,7 @@ dr_sync_validator_t MarioParty9::syncValidator(void)
   return sync;
 }
 
-dr_minigame_result_t MarioParty9::minigameResult(unsigned index)
+dr_minigame_result_t MarioParty9::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   if (index >= 4)

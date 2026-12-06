@@ -130,7 +130,7 @@ public:
   dr_core coreId(void) const override { return DR_CORE_MUPEN64PLUSNEXT; }
   const char *rom(void) const override { return m_config.rom; }
 
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
   dr_sync_validator_t syncValidator(void) override;
   const dr_mp_minigame_t *minigames() const override;
 
@@ -140,7 +140,7 @@ protected:
   /// leaves every player in their own.
   virtual void remapSlots(void) {}
 
-  void run() override;
+  void onFrame() override;
   /// Reseeds the game's RNG from DrRandom, so a mini-game replayed from the same
   /// savestate doesn't play out identically. No-op without a configured address.
   void seedRng();
@@ -159,18 +159,18 @@ protected:
   /// Builds m_config.temp_rom with Waluigi and/or Daisy in the slots the players
   /// who picked them resolve to, and points gamePath() at it. Runs once.
   void buildCharacterRom(const DrGameData &data);
-  void onBeforeBoot(const DrGameData &data) override;
+  void onPrepare(const DrGameData &data) override;
   /// Runs boot_patches once, every frame until the mini-game starts.
   void applyBootPatches(void);
-  /// Writes the players into the game. Split out of doApplyGameData so a reset can
+  /// Writes the players into the game. Split out of onLoad so a reset can
   /// defer it until after the reboot it schedules. `settled` means memory is done
   /// moving (a state load), so the writes go in once instead of being held.
   void applyPlayers(const DrGameData &data, bool settled);
   /// Snapshots the booted game to m_config.temp_state.
   void captureBootState(void);
-  void doApplyGameData(const DrGameData &data) override;
+  void onLoad(const DrGameData &data) override;
   /* The boot snapshot stays valid for a reloaded core; only the cold-boot path resets */
-  void onUnloaded() override { m_booted = false; }
+  void onUnload() override { m_booted = false; }
   MpN64Config m_config;
   int16_t m_lastScene = -1;
   /// Last non-zero value seen in each result field while the mini-game ran.

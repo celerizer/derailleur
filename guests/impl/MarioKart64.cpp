@@ -114,7 +114,7 @@ MarioKart64::MarioKart64(QObject *parent)
   }
 }
 
-void MarioKart64::run()
+void MarioKart64::onFrame()
 {
   /* Apply the CPU bot-status flags once the game has populated the status words. */
   if (m_botFlagDelay > 0 && --m_botFlagDelay == 0)
@@ -146,7 +146,7 @@ void MarioKart64::run()
       if (m_retro->readValue(&laps, MK64_LAPS[i]) == DR_OK && laps >= 3)
       {
         m_winnerIndex = m_slotToIndex[i];
-        finishMinigameInFrames(360);
+        finish(360);
         break;
       }
     }
@@ -158,10 +158,10 @@ const dr_mp_minigame_t *MarioKart64::minigames() const
   return MK64_MINIGAMES;
 }
 
-void MarioKart64::doApplyGameData(const DrGameData &data)
+void MarioKart64::onLoad(const DrGameData &data)
 {
   signed id = data.minigame->minigame_id;
-  startMinigame();
+  start();
   m_retro->loadState(state());
 
   /* Re-armed per race: the cheat lives in the core, not in the savestate. */
@@ -209,11 +209,11 @@ void MarioKart64::doApplyGameData(const DrGameData &data)
   }
 
   /* The player status words aren't populated yet right after load; the game overwrites
-   * anything we set here during init. Apply the CPU bot flags 5 seconds later (see run()). */
+   * anything we set here during init. Apply the CPU bot flags 5 seconds later (see onFrame()). */
   m_botFlagDelay = 300;
 }
 
-dr_minigame_result_t MarioKart64::minigameResult(unsigned index)
+dr_minigame_result_t MarioKart64::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
 

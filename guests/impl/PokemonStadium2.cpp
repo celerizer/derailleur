@@ -142,7 +142,7 @@ PokemonStadium2::PokemonStadium2(QObject *parent)
 }
 
 
-void PokemonStadium2::run()
+void PokemonStadium2::onFrame()
 {
   if (!m_minigame || !m_minigameActive)
     return;
@@ -171,7 +171,7 @@ void PokemonStadium2::run()
   }
   int64_t tempo = 0;
   if (m_retro->readValue(&tempo, PS2_MUSIC_TEMPO) == DR_OK && tempo == PS2_RESULTS_TEMPO)
-    finishMinigame();
+    finish();
 }
 
 void PokemonStadium2::trackRampage()
@@ -221,8 +221,8 @@ const dr_mp_minigame_t *PokemonStadium2::minigames() const
 }
 
 /* Pre-boot (every launch): reset per-game state and lay down icon textures before
- * the core (re)reads them. The player RAM is written later, in doApplyGameData. */
-void PokemonStadium2::onBeforeBoot(const DrGameData &data)
+ * the core (re)reads them. The player RAM is written later, in onLoad. */
+void PokemonStadium2::onPrepare(const DrGameData &data)
 {
   m_rampageRecording = false;
   m_rampageCount = 0;
@@ -244,9 +244,9 @@ void PokemonStadium2::onBeforeBoot(const DrGameData &data)
 
 /* Post-boot (bootFrames after the first launch, next frame afterwards): load the
  * state, force the minigame, write players, and start it. */
-void PokemonStadium2::doApplyGameData(const DrGameData &data)
+void PokemonStadium2::onLoad(const DrGameData &data)
 {
-  (void)data; /* players already recorded in onBeforeBoot; m_minigame set by base */
+  (void)data; /* players already recorded in onPrepare; m_minigame set by base */
 
   m_retro->loadState(state());
   int8_t id = static_cast<int8_t>(m_minigame ? m_minigame->minigame_id : -1);
@@ -265,7 +265,7 @@ void PokemonStadium2::doApplyGameData(const DrGameData &data)
   m_retro->writeValueForFrames(human, PS2_IS_HUMAN, 120);
   m_retro->writeValueForFrames(difficulty, PS2_BOT_DIFFICULTY, 120);
 
-  startMinigame();
+  start();
   m_tempoWatchDelay = 120; // don't watch for the results tempo until settled
   m_aPressDelay = 120;      // nudge past the post-load prompt with a P1 A press
 }
@@ -321,7 +321,7 @@ unsigned PokemonStadium2::computeWinners()
   }
 
   /* Scores/winners above are indexed by in-game slot; map back to board indices so
-   * minigameResult() awards the right players. */
+   * result() awards the right players. */
   unsigned boardWinners = 0;
   for (unsigned slot = 0; slot < 4; slot++)
     if (winners & (1u << slot))
@@ -329,7 +329,7 @@ unsigned PokemonStadium2::computeWinners()
   return boardWinners;
 }
 
-dr_minigame_result_t PokemonStadium2::minigameResult(unsigned index)
+dr_minigame_result_t PokemonStadium2::result(unsigned index)
 {
   const unsigned winners = computeWinners();
   return { (winners & (1u << index)) ? 10 : 0, 0 };

@@ -16,14 +16,14 @@ public:
   const char *state() const override { return "mariotennis"; }
 
 
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
   const dr_mp_minigame_t *minigames() const override;
-  void doApplyGameData(const DrGameData &data) override;
+  void onLoad(const DrGameData &data) override;
 
 
 private:
   void applyTeams();
-  void run();
+  void onFrame();
 
   unsigned m_winners = 0;
   int m_allCpuFrames = 0;

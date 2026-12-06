@@ -400,7 +400,7 @@ void MarioParty8Host::writeResults(DrGuest *guest)
   unsigned i;
 
   for (i = 0; i < 4; i++)
-    results[i] = guest->minigameResult(i);
+    results[i] = guest->result(i);
 
   /* A battle mini-game reports where each player placed rather than what they
    * won: the coins all come out of the pot the board collected. */

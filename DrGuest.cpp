@@ -74,7 +74,7 @@ QSet<dr_minigame_key_t> dr_minigame_filter_decode(const QByteArray &payload)
   return disabled;
 }
 
-void DrGuest::applyGameData(const DrGameData &in)
+void DrGuest::load(const DrGameData &in)
 {
   DrGameData data = in;
   unsigned used = 0;
@@ -117,13 +117,13 @@ void DrGuest::tick()
 {
   if (m_finishCountdown > 0 && --m_finishCountdown == 0)
   {
-    finishMinigame();
+    finish();
     return;
   }
-  run();
+  onFrame();
 }
 
-void DrGuest::startMinigame()
+void DrGuest::start()
 {
   m_finishCountdown = 0;
   m_minigameActive = true;
@@ -135,7 +135,7 @@ void DrGuest::startMinigame()
   emit minigameStarted();
 }
 
-void DrGuest::finishMinigame()
+void DrGuest::finish()
 {
   if (m_minigameActive)
   {

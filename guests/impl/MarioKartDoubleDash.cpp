@@ -309,7 +309,7 @@ MarioKartDoubleDash::MarioKartDoubleDash(QObject *parent)
 {
 }
 
-void MarioKartDoubleDash::run()
+void MarioKartDoubleDash::onFrame()
 {
   /* Nothing to drive until the state is loaded */
   if (m_retro->booting())
@@ -359,7 +359,7 @@ void MarioKartDoubleDash::run()
       if (m_retro->readValue(&laps, MKDD_LAPS[i]) == DR_OK && laps == m_laps)
       {
         m_finishPending = true;
-        finishMinigameInFrames(450);
+        finish(450);
         break;
       }
     }
@@ -416,7 +416,7 @@ void MarioKartDoubleDash::advanceSetup()
     break;
   case MKDD_SETUP_START:
     m_setupStep = MKDD_SETUP_DONE;
-    startMinigame();
+    start();
     break;
   default:
     break;
@@ -428,7 +428,7 @@ const dr_mp_minigame_t *MarioKartDoubleDash::minigames() const
   return MKDD_MINIGAMES;
 }
 
-void MarioKartDoubleDash::doApplyGameData(const DrGameData &data)
+void MarioKartDoubleDash::onLoad(const DrGameData &data)
 {
   m_retro->loadState(state());
 
@@ -461,7 +461,7 @@ void MarioKartDoubleDash::doApplyGameData(const DrGameData &data)
   m_stepDelay = 90;
 }
 
-dr_minigame_result_t MarioKartDoubleDash::minigameResult(unsigned index)
+dr_minigame_result_t MarioKartDoubleDash::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   if (index >= 4)

@@ -784,11 +784,11 @@ static const sr_stage_t *srRandomStage(void)
   return &SR_STAGES[0];
 }
 
-void SmashRemix::run(void)
+void SmashRemix::onFrame(void)
 {
   /* After the ~3s hold, start the minigame — which fades the overlay and unmutes. */
   if (m_startDelay > 0 && --m_startDelay == 0)
-    startMinigame();
+    start();
 
   if (!m_minigame || !m_minigameActive)
     return;
@@ -819,7 +819,7 @@ void SmashRemix::run(void)
               qPrintable(QString("%1 wins!").arg(dr_character_name(m_slotCharacters[wslot]))));
           }
         }
-        finishMinigameInFrames(120);
+        finish(120);
         break;
       }
     }
@@ -856,7 +856,7 @@ void SmashRemix::run(void)
               qPrintable(QString("%1 wins!").arg(dr_character_name(m_slotCharacters[slot]))));
           }
         }
-        finishMinigameInFrames(120);
+        finish(120);
       }
     }
     else
@@ -868,7 +868,7 @@ void SmashRemix::run(void)
       if (total_stocks == 0)
       {
         log(DR_LOG_INFO, "It's a draw!");
-        finishMinigameInFrames(120);
+        finish(120);
       }
       else if (m_minigame->type == DR_MINIGAME_4P)
       {
@@ -884,7 +884,7 @@ void SmashRemix::run(void)
               break;
             }
           }
-          finishMinigameInFrames(120);
+          finish(120);
         }
       }
       else
@@ -916,7 +916,7 @@ void SmashRemix::run(void)
                 qPrintable(QString("%1 wins!").arg(dr_character_name(m_slotCharacters[slot]))));
             }
           }
-          finishMinigameInFrames(120);
+          finish(120);
         }
       }
     }
@@ -1016,7 +1016,7 @@ const dr_mp_minigame_t *SmashRemix::minigames() const
   return SR_MINIGAMES;
 }
 
-void SmashRemix::onBeforeBoot(const DrGameData &data)
+void SmashRemix::onPrepare(const DrGameData &data)
 {
   (void)data;
 
@@ -1065,7 +1065,7 @@ void SmashRemix::writeCharacterIcons()
       entry.height * SR_SERIES_ICON_SCALE), entry.file);
 }
 
-void SmashRemix::doApplyGameData(const DrGameData &data)
+void SmashRemix::onLoad(const DrGameData &data)
 {
   const dr_mp_minigame_t *minigame = data.minigame;
 
@@ -1114,12 +1114,12 @@ void SmashRemix::doApplyGameData(const DrGameData &data)
 
   applyPlayers();
 
-  /* Hold the loading overlay up ~48 frames before starting (see run()), giving the
+  /* Hold the loading overlay up ~48 frames before starting (see onFrame()), giving the
    * match time to spin up behind it. The core stays muted until then. */
   m_startDelay = 48;
 }
 
-dr_minigame_result_t SmashRemix::minigameResult(unsigned index)
+dr_minigame_result_t SmashRemix::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
 

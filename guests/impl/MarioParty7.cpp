@@ -376,12 +376,12 @@ static void mp7_apply_extra_players(DrRetro *retro)
   }
 }
 
-void MarioParty7::doApplyGameData(const DrGameData &data)
+void MarioParty7::onLoad(const DrGameData &data)
 {
   bool is_8p;
   unsigned port;
 
-  MarioPartyGcn::doApplyGameData(data);
+  MarioPartyGcn::onLoad(data);
 
   m_retro->writeValue(MP7_MIC_CONTROLLER, MP7_MIC_OPTION);
 

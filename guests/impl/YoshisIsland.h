@@ -16,11 +16,11 @@ public:
   const char *rom() const override { return "Super Mario World 2 - Yoshi's Island (USA) (Rev 1).sfc"; }
 
   const dr_mp_minigame_t *minigames() const override;
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
 
 protected:
-  void run() override;
-  void doApplyGameData(const DrGameData &data) override;
+  void onFrame() override;
+  void onLoad(const DrGameData &data) override;
 
 private:
   int m_minigameFrames = 0;

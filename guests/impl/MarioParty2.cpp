@@ -296,13 +296,13 @@ void MarioParty2::remapSlots(void)
       m_slotOf[i] = order[next++];
 }
 
-dr_minigame_result_t MarioParty2::minigameResult(unsigned index)
+dr_minigame_result_t MarioParty2::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   int64_t winner = -1;
 
   if (!m_minigame || m_minigame->type != DR_MINIGAME_DUEL)
-    return MarioPartyN64::minigameResult(index);
+    return MarioPartyN64::result(index);
 
   /* -1 is a draw, so nobody scores. */
   if (index >= 4 || m_retro->readValue(&winner, MP2_DUEL_WINNER) != DR_OK || winner < 0)

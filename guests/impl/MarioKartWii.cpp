@@ -585,7 +585,7 @@ MarioKartWii::MarioKartWii(QObject *parent)
   setControllerType(DrRetroWii::DR_DOLPHIN_CONTROLLER_WIIMOTE_CLASSIC);
 }
 
-void MarioKartWii::run()
+void MarioKartWii::onFrame()
 {
   /* Nothing to drive until the state is loaded */
   if (m_retro->booting())
@@ -597,7 +597,7 @@ void MarioKartWii::run()
     int64_t manager = 0;
 
     if (m_retro->readValue(&manager, MKW_RACE_MANAGER_PTR) == DR_OK && manager)
-      startMinigame();
+      start();
     return;
   }
 
@@ -629,7 +629,7 @@ void MarioKartWii::run()
     if (m_winner >= 0)
     {
       log(DR_LOG_INFO, qPrintable(QString("MKW: player %1 finished first").arg(m_winner)));
-      finishMinigameInFrames(340);
+      finish(340);
     }
   }
 }
@@ -727,7 +727,7 @@ void MarioKartWii::writePlayer(unsigned slot, dr_character character, bool cpu, 
   m_retro->writeu32(group * 3 + mkw_character_weight(cc.character), player + MKW_PLAYER_VEHICLE);
 }
 
-void MarioKartWii::doApplyGameData(const DrGameData &data)
+void MarioKartWii::onLoad(const DrGameData &data)
 {
   bool taken[MKW_CHARACTER_SIZE] = { false };
   dr_character pool[DR_CHARACTER_SIZE];
@@ -791,7 +791,7 @@ void MarioKartWii::doApplyGameData(const DrGameData &data)
   }
 }
 
-dr_minigame_result_t MarioKartWii::minigameResult(unsigned index)
+dr_minigame_result_t MarioKartWii::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
 

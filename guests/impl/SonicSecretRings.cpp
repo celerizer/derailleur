@@ -215,7 +215,7 @@ const dr_mp_minigame_t *SonicSecretRings::minigames() const
   return SSR_MINIGAMES;
 }
 
-void SonicSecretRings::run()
+void SonicSecretRings::onFrame()
 {
   int64_t state = SSR_MINIGAME_STATE_NONE;
   unsigned winners = 0;
@@ -229,7 +229,7 @@ void SonicSecretRings::run()
     if (++m_minigameFrames >= 48)
     {
       m_minigameFrames = 0;
-      startMinigame();
+      start();
     }
     return;
   }
@@ -247,7 +247,7 @@ void SonicSecretRings::run()
   {
     log(DR_LOG_INFO, qPrintable(QString("mini-game finished at frame %1").arg(m_minigameFrames)));
     for (i = 0; i < 4; i++)
-      if (minigameResult(i).coins > 0)
+      if (result(i).coins > 0)
       {
         log(DR_LOG_INFO, qPrintable(QString("player %1 won 10 coins").arg(i + 1)));
         winners++;
@@ -255,12 +255,12 @@ void SonicSecretRings::run()
     if (!winners)
       log(DR_LOG_INFO, "nobody won 10 coins");
     m_finishScheduled = true;
-    finishMinigame();
+    finish();
   }
   m_lastState = state;
 }
 
-void SonicSecretRings::doApplyGameData(const DrGameData &data)
+void SonicSecretRings::onLoad(const DrGameData &data)
 {
   unsigned humans = 0;
   unsigned i;
@@ -307,7 +307,7 @@ void SonicSecretRings::doApplyGameData(const DrGameData &data)
   applyControlRemap(data.minigame->quirks, data.players);
 }
 
-dr_minigame_result_t SonicSecretRings::minigameResult(unsigned index)
+dr_minigame_result_t SonicSecretRings::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   unsigned slot;

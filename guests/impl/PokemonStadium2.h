@@ -15,13 +15,13 @@ public:
   const char *rom() const override { return "Pokemon Stadium 2 (USA).z64"; }
   const char *state() const override { return "pokemonstadium2"; }
 
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
   const dr_mp_minigame_t *minigames() const override;
 
 private:
-  void run() override;
-  void doApplyGameData(const DrGameData &data) override;
-  void onBeforeBoot(const DrGameData &data) override;
+  void onFrame() override;
+  void onLoad(const DrGameData &data) override;
+  void onPrepare(const DrGameData &data) override;
 
   /// Writes the assigned character's icon into this player's hires textures.
   void writePlayerIcon(unsigned index, dr_character character);

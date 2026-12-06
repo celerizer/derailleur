@@ -13,7 +13,7 @@ public:
   dr_guest id() const override { return DR_GUEST_MARIOPARTY7; }
 
   /// Settles the mic option before the mini-game starts.
-  void doApplyGameData(const DrGameData &data) override;
+  void onLoad(const DrGameData &data) override;
 };
 
 #endif

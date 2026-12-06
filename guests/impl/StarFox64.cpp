@@ -521,7 +521,7 @@ const dr_mp_minigame_t *StarFox64::minigames() const
   return SF64_MINIGAMES;
 }
 
-void StarFox64::onBeforeBoot(const DrGameData &data)
+void StarFox64::onPrepare(const DrGameData &data)
 {
   /* Crop flashing garbage */
   core()->options()->setOptionValue("mupen64plus-OverscanLeft", "8");
@@ -534,7 +534,7 @@ void StarFox64::onBeforeBoot(const DrGameData &data)
     writePlayerIcon(m_players[i].control_port, data.players[i].character);
 }
 
-void StarFox64::doApplyGameData(const DrGameData &data)
+void StarFox64::onLoad(const DrGameData &data)
 {
   (void)data; /* players cached by the base; m_minigame set by the base */
   m_minigameFrames = 0;
@@ -624,10 +624,10 @@ void StarFox64::doApplyGameData(const DrGameData &data)
     }
   }
 
-  startMinigame();
+  start();
 }
 
-void StarFox64::run()
+void StarFox64::onFrame()
 {
   if (!m_minigameActive)
     return;
@@ -738,10 +738,10 @@ void StarFox64::run()
   log(DR_LOG_INFO, qPrintable(QString("match over: winner slot %1 -> players 0x%2")
     .arg(winner).arg(m_winners, 0, 16)));
 
-  finishMinigame();
+  finish();
 }
 
-dr_minigame_result_t StarFox64::minigameResult(unsigned index)
+dr_minigame_result_t StarFox64::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
 

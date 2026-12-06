@@ -19,12 +19,12 @@ public:
   unsigned bootFrames(void) const override { return 32; }
 
   const dr_mp_minigame_t *minigames(void) const override;
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
 
 protected:
-  void run(void) override;
-  void doApplyGameData(const DrGameData &data) override;
-  void onUnloaded() override { m_firstBoot = true; }
+  void onFrame(void) override;
+  void onLoad(const DrGameData &data) override;
+  void onUnload() override { m_firstBoot = true; }
 
 private:
   bool m_waitingForReady = false; /* setup done, holding overlay until ready flag */

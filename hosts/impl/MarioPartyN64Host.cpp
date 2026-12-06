@@ -977,7 +977,7 @@ void MarioPartyN64Host::writeResults(DrGuest *guest)
 
     for (unsigned i = 0; i < 4; i++)
     {
-      auto result = guest->minigameResult(i);
+      auto result = guest->result(i);
       if (result.coins)
       {
         all_zero = false;
@@ -998,7 +998,7 @@ void MarioPartyN64Host::writeResults(DrGuest *guest)
 
   for (unsigned i = 0; i < 4; i++)
   {
-    auto result = guest->minigameResult(i);
+    auto result = guest->result(i);
     int64_t chr = 0;
     
     m_retro->readValue(&chr, m_config.values.character[i]);

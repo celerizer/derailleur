@@ -114,7 +114,7 @@ static smb3_player_colors_t smb3_color(dr_character c)
   }
 }
 
-void SuperMarioBros3::doApplyGameData(const DrGameData &data)
+void SuperMarioBros3::onLoad(const DrGameData &data)
 {
   m_minigameFrames = 0;
 
@@ -147,10 +147,10 @@ void SuperMarioBros3::doApplyGameData(const DrGameData &data)
 
   /* Mute for the first 30 frames to hide a beep */
   muteForFrames(30);
-  startMinigame();
+  start();
 }
 
-void SuperMarioBros3::run()
+void SuperMarioBros3::onFrame()
 {
   if (!m_minigameActive)
     return;
@@ -161,10 +161,10 @@ void SuperMarioBros3::run()
   int64_t over = 0;
   if (m_minigameFrames >= 30 &&
       m_retro->readValue(&over, SMB3_VS_GAME_OVER) == DR_OK && over)
-    finishMinigame();
+    finish();
 }
 
-dr_minigame_result_t SuperMarioBros3::minigameResult(unsigned index)
+dr_minigame_result_t SuperMarioBros3::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   int64_t winner = 0;

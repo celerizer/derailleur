@@ -15,14 +15,14 @@ public:
   const char *rom() const override { return "Kirby 64 - The Crystal Shards (USA).z64"; }
   const char *state() const override { return "kirby64"; }
 
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
   const dr_mp_minigame_t *minigames() const override;
   dr_sync_validator_t syncValidator(void) override;
 
 private:
-  void run() override;
-  void doApplyGameData(const DrGameData &data) override;
-  void onBeforeBoot(const DrGameData &data) override;
+  void onFrame() override;
+  void onLoad(const DrGameData &data) override;
+  void onPrepare(const DrGameData &data) override;
   void writePlayerIcons(const DrGameData &data);
 
   int m_slotToIndex[4] = { 0, 1, 2, 3 }; // in-game slot -> board player index

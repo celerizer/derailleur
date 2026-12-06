@@ -112,7 +112,7 @@ KirbyAirRide::KirbyAirRide(QObject *parent)
 {
 }
 
-void KirbyAirRide::run()
+void KirbyAirRide::onFrame()
 {
   /* Nothing to drive until the state is loaded */
   if (m_retro->booting())
@@ -136,7 +136,7 @@ void KirbyAirRide::run()
     log(DR_LOG_INFO, qPrintable(QString("%1 stadium finished").arg(name())));
     // Results land a bit after the state changes; wait before reading them.
     m_finishPending = true;
-    finishMinigameInFrames(240);
+    finish(240);
   }
 }
 
@@ -145,7 +145,7 @@ const dr_mp_minigame_t *KirbyAirRide::minigames() const
   return KAR_MINIGAMES;
 }
 
-void KirbyAirRide::doApplyGameData(const DrGameData &data)
+void KirbyAirRide::onLoad(const DrGameData &data)
 {
   const dr_mp_minigame_t *minigame = data.minigame;
 
@@ -175,10 +175,10 @@ void KirbyAirRide::doApplyGameData(const DrGameData &data)
   }
   m_retro->writeValueForFrames(stadium, KAR_STADIUM_GAME, 120);
   applyPlayers();
-  startMinigame();
+  start();
 }
 
-dr_minigame_result_t KirbyAirRide::minigameResult(unsigned index)
+dr_minigame_result_t KirbyAirRide::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   if (index < 4)

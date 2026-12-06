@@ -495,7 +495,7 @@ void WiiParty::disableBackButton(void)
     m_retro->writeValue(WP_BACK_BUTTON_VALUE_NEW, WP_BACK_BUTTON);
 }
 
-void WiiParty::run()
+void WiiParty::onFrame()
 {
   /* Nothing to drive until the state is loaded */
   if (m_retro->booting())
@@ -508,7 +508,7 @@ void WiiParty::run()
     if (++m_minigameFrames >= 48)
     {
       m_minigameFrames = 0;
-      startMinigame();
+      start();
     }
     return;
   }
@@ -582,10 +582,10 @@ void WiiParty::checkResults(void)
 
   /* Let the results screen show */
   m_finishScheduled = true;
-  finishMinigameInFrames(540);
+  finish(540);
 }
 
-void WiiParty::doApplyGameData(const DrGameData &data)
+void WiiParty::onLoad(const DrGameData &data)
 {
   unsigned i;
 
@@ -615,7 +615,7 @@ void WiiParty::doApplyGameData(const DrGameData &data)
   }
 }
 
-dr_minigame_result_t WiiParty::minigameResult(unsigned index)
+dr_minigame_result_t WiiParty::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   int64_t mode = 0;

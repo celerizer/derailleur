@@ -13,7 +13,7 @@ public:
   dr_guest id() const override { return DR_GUEST_MARIOPARTY5; }
 
 protected:
-  void run() override;
+  void onFrame() override;
 
 private:
   /// Vary the star spirit model while the game is showing one.

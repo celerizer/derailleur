@@ -344,7 +344,7 @@ void DrRetro::setPaths(const QString &corePath, const QString &rom)
   m_corePath = corePath.toStdString();
   m_gamePath = (DrPaths::instance().romsDirectory() + "/" + rom).toStdString();
 
-  /* Content loads lazily on the first launch (see DrGuest::applyGameData); just
+  /* Content loads lazily on the first launch (see DrGuest::load); just
    * confirm the ROM is present so a missing one drops the guest at startup. */
   if (!QFile::exists(QString::fromStdString(m_gamePath)))
   {

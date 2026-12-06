@@ -17,12 +17,12 @@ public:
   const char *state() const override { return "starfox64"; }
 
   const dr_mp_minigame_t *minigames() const override;
-  dr_minigame_result_t minigameResult(unsigned index) override;
+  dr_minigame_result_t result(unsigned index) override;
 
 protected:
-  void run() override;
-  void doApplyGameData(const DrGameData &data) override;
-  void onBeforeBoot(const DrGameData &data) override;
+  void onFrame() override;
+  void onLoad(const DrGameData &data) override;
+  void onPrepare(const DrGameData &data) override;
 
 private:
   /* Writes the character's head into in-game player slot `slot`'s hires icon. */

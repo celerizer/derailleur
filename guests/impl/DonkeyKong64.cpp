@@ -137,7 +137,7 @@ const dr_mp_minigame_t *DonkeyKong64::minigames(void) const
   return DK64_MINIGAMES;
 }
 
-void DonkeyKong64::onBeforeBoot(const DrGameData &data) {
+void DonkeyKong64::onPrepare(const DrGameData &data) {
   m_guestState = -1;
   m_winnerIndex = -1;
   m_minigameState = 0;
@@ -238,7 +238,7 @@ void DonkeyKong64::setupMultiplayer(const int8_t playerCount) {
   return;
 }
 
-void DonkeyKong64::doApplyGameData(const DrGameData &data) {
+void DonkeyKong64::onLoad(const DrGameData &data) {
 
   m_retro->loadState(state());
 
@@ -328,7 +328,7 @@ void DonkeyKong64::doApplyGameData(const DrGameData &data) {
 
 }
 
-void DonkeyKong64::run(void)
+void DonkeyKong64::onFrame(void)
 {
   if (finishPending()) {
     return;
@@ -343,7 +343,7 @@ void DonkeyKong64::run(void)
   if (mapstate == 0x0D && !m_minigameActive && (currentmap == m_minigame->scene_id || m_minigame->minigame_id >= 0x15)) {
     log(DR_LOG_INFO, qPrintable(QString("[DK64] Loaded map: %1").arg(currentmap)));
     muteForFrames(25); // Silence you transition!
-    startMinigame();
+    start();
     m_guestState = 0;
   }
 
@@ -387,10 +387,10 @@ void DonkeyKong64::run(void)
     if (arcade_gameover == 0x01) {
       /* Give the game over text a bit to breath on screen before ending it */
       m_minigameState = 2;
-      finishMinigameInFrames(60);
+      finish(60);
     } else if ((arcade_currentlevel > 3 && arcade_levelid != arcade_currentlevel)) {
       m_minigameState = 1;
-      finishMinigame();
+      finish();
     }
 
     break;
@@ -426,7 +426,7 @@ void DonkeyKong64::run(void)
       if (!m_minigameState)
         m_minigameState = 2;
 
-      finishMinigameInFrames(80);
+      finish(80);
     }
 
     break;
@@ -438,7 +438,7 @@ void DonkeyKong64::run(void)
     }
 
     if (mapstate == 0x08 && m_guestState == 2) {
-      finishMinigame();
+      finish();
     }
 
     break;
@@ -473,7 +473,7 @@ void DonkeyKong64::run(void)
       if (!m_minigameState) {
         m_minigameState = 1;
       }
-      finishMinigame();
+      finish();
     }
 
     break;
@@ -481,7 +481,7 @@ void DonkeyKong64::run(void)
 }
 
 
-dr_minigame_result_t DonkeyKong64::minigameResult(unsigned index)
+dr_minigame_result_t DonkeyKong64::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   signed winners = computeWinners();
