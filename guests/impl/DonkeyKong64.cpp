@@ -298,7 +298,7 @@ void DonkeyKong64::doApplyGameData(const DrGameData &data) {
       break;
     }
 
-    if (!dr_team_type_participates(m_players[i].team_type))
+    if (m_players[i].team_type == DR_TEAM_TYPE_NONPARTICIPANT)
       continue;
 
     m_slotToIndex[slot] = static_cast<int>(i);
