@@ -69,22 +69,6 @@ typedef enum
   FP30_CHARACTER_CAT = 0xB
 } fp30_character;
 
-
-/**
- * This is where mini-games get defined for the dispatcher.
- * @param name The title of the mini-game, within 32 characters
- * @param type The type of mini-game, as defined in `dr_minigame_type`
- * @param minigame_id A unique identifier for the mini-game. Can technically be
- *   any value you want, as long as no mini-games share it.
- * @param scene_id Any value that might be otherwise helpful in your code for
- *   identifying or loading the mini-game later
- * @param quirks Any known emulation quirks to handle for this mini-game, as
- *   defined in `dr_emulation_quirk_t`.
- * @param flags Any further flags supported by the program, as defined in
- *   `dr_minigame_flags_t`.
- */
-
-
 static const dr_mp_minigame_t FP30_MINIGAMES[] =
   {
     { "The 15-Tier Jump", DR_MINIGAME_4P, 0x00, 0, DR_WII_CONTROL(DR_WII_CONTROL_WAGGLE), DR_NO_FLAGS }, /// seems to require more intense waggling
@@ -103,7 +87,7 @@ static const dr_mp_minigame_t FP30_MINIGAMES[] =
     { "The Barrel Throw", DR_MINIGAME_4P, 0x0D, 0, DR_WII_CONTROL(DR_WII_CONTROL_SIDEWAYS_MOTION), DR_NO_FLAGS },
     { "The Inner Clock", DR_MINIGAME_4P, 0x0E, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
     { "The Obstacle Race", DR_MINIGAME_4P, 0x0F, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// there's one section which is a bit of an issue
-    { "The Log Cut", DR_MINIGAME_4P, 0x10, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// pretty sure due to how motion controls work here you can just hold a b and zr and the game plays itself
+    // { "The Log Cut", DR_MINIGAME_4P, 0x10, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// pretty sure due to how motion controls work here you can just hold a b and zr and the game plays itself
     { "The Plate Spin", DR_MINIGAME_4P, 0x11, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// similar issue to log cut but you aso have to avoid barrels so it's better
     { "The Bow and Arrow", DR_MINIGAME_4P, 0x12, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// pointer minigame, shoud be fine
     { "The Hunt Attack", DR_MINIGAME_4P, 0x13, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// see above
@@ -117,7 +101,6 @@ static const dr_mp_minigame_t FP30_MINIGAMES[] =
     { "The Handbell", DR_MINIGAME_4P, 0x1B, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// should be fine, but a bit long
     { "The Revolving Maze", DR_MINIGAME_4P, 0x1C, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// you have to rotate when pointing, not good
     { "The Bird Friends", DR_MINIGAME_4P, 0x1D, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// the only minigame that doesn't use motion or pointer controls
-    { "Test", DR_MINIGAME_2V2, 0xFF, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS },
 
     { nullptr, DR_MINIGAME_INVALID, 0xFF, 0, DR_NO_QUIRKS, DR_NO_FLAGS },
     };
@@ -350,7 +333,6 @@ void FamilyParty::run(void)
   /* Watch any relevant values here to determine if the mini-game has ended */
     int64_t endThing = 0;
 
-  /* When you've determined the mini-game has ended, call `finishMinigame` */
     if (m_retro->readValue(&endThing, FP30_MINIGAME_HAS_ENDED) == DR_OK && endThing == MINIGAME_END) {
       finishMinigame();
     }
