@@ -28,6 +28,7 @@ private:
   int m_slotToIndex[2] = {-1, -1};
   int m_winnerIndex = -1;
   int m_guestState = -1;
+  int m_cpuBehaviour;
 };
 
 #endif

@@ -18,29 +18,16 @@ static const dr_value_t DRMBM_SELECT[2] = {
 };
 
 // u8 Bot
-// 0x00: 2 CPUs
-// 0x01: 1 CPU
-// 0x02: No CPUs
 static const dr_value_t DRMBM_COM = { 0x1959, DR_VALUE_TYPE_U8 };
 
 //u8 changes how CPU's play based on the characters in the game
-
-/// CHARACTER PLAYSTYLE REFERENCE:
-// 0x0303 Arms - Plays with a restricted rotation and not intentionally making chains.
-
-/* I'm not exactly sure what the other ones do here besides Arms and Frankly with their first instinctive chains */
-// 0x050E Humpty
-// 0x080F Skweels
-// 0x0B08 Spike
-// 0x0E0B Scratch
-
-static const dr_value_t DRMBM_COM_STYLE = { 0x112, DR_VALUE_TYPE_U16 };
+static const dr_value_t DRMBM_COM_STYLE = { 0x112, DR_VALUE_TYPE_U8 };
 
 // u8 Timers
 static const dr_value_t DRMBM_TIMER[2] = {
   { 0xE1E8, DR_VALUE_TYPE_U16 },
   { 0xE368, DR_VALUE_TYPE_U16 },
-  };
+};
 
 // u8 State
 static const dr_value_t DRMBM_STATE = {0xA5B, DR_VALUE_TYPE_U8};
@@ -128,7 +115,6 @@ void DrRobotniksMeanBeanMachine::onLoad(const DrGameData &data)
 
   unsigned slot = 0;
   unsigned bots = 2;
-  int16_t difficulty = 0;
 
   m_slotToIndex[0] = m_slotToIndex[1] = -1;
   core()->input()->clearPortRoutes();
@@ -141,24 +127,23 @@ void DrRobotniksMeanBeanMachine::onLoad(const DrGameData &data)
 
       /* Sadly this game only relies on 1 CPU,
        * meaning there's no dynamic difficulty for each CPU so it will just get the last one from the slot */
+
+      /* The falling speed also has to be adjusted to account for it's play style */
       switch (m_players[i].difficulty) {
-      case DR_DIFFICULTY_VERY_EASY:
-        difficulty = 0x0303;
+      case DR_DIFFICULTY_VERY_EASY: // ARMS
+        m_cpuBehaviour = 0x03;
         break;
-      case DR_DIFFICULTY_EASY:
-        difficulty = 0x050E;
+      case DR_DIFFICULTY_EASY: // HUMPTY
+        m_cpuBehaviour = 0x0E;
         break;
-      case DR_DIFFICULTY_NORMAL:
-        difficulty = 0x0F01;
+      case DR_DIFFICULTY_HARD: // SPIKE
+        m_cpuBehaviour = 0x08;
         break;
-      case DR_DIFFICULTY_HARD:
-        difficulty = 0x0B08;
+      case DR_DIFFICULTY_VERY_HARD: // SCRATCH
+        m_cpuBehaviour = 0x0B;
         break;
-      case DR_DIFFICULTY_VERY_HARD:
-        difficulty = 0x0E0B;
-        break;
-      default:
-        difficulty = 0x0F01;
+      default: // NORMAL & SKWEEL
+        m_cpuBehaviour = 0x0F;
         break;
       }
       bots--;
@@ -253,7 +238,6 @@ void DrRobotniksMeanBeanMachine::onLoad(const DrGameData &data)
   }
 
   m_retro->writeValue(bots, DRMBM_COM);
-  m_retro->writeValueForFrames(difficulty, DRMBM_COM_STYLE, 10);
 }
 
 void DrRobotniksMeanBeanMachine::onFrame(void)
@@ -291,6 +275,9 @@ void DrRobotniksMeanBeanMachine::onFrame(void)
       /* Mean Bean Machine uses a timer before it can begin the match,
       reduce it, but not too much to give the player a chance to see what difficulty they have */
       m_retro->writeValue(0x5000, DRMBM_TIMER[i]);
+
+      if (m_players[m_slotToIndex[i]].control_type == DR_CONTROL_TYPE_CPU)
+        m_retro->writeValueForFrames(m_cpuBehaviour, DRMBM_COM_STYLE, 80);
     }
     m_guestState = 1;
   }
