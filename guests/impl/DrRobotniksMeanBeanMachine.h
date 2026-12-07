@@ -24,8 +24,6 @@ protected:
   void onLoad(const DrGameData &data) override;
   void onFrame() override;
 
-  void nameBuilder(int slot);
-
 private:
   int m_slotToIndex[2] = {-1, -1};
   int m_winnerIndex = -1;

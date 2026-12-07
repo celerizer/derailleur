@@ -18,10 +18,23 @@ static const dr_value_t DRMBM_SELECT[2] = {
 };
 
 // u8 Bot
+// 0x00: 2 CPUs
+// 0x01: 1 CPU
 // 0x02: No CPUs
-// 0x01: Second player is controlled by CPU
-// 0x00: Both players are controlled by CPUs
 static const dr_value_t DRMBM_COM = { 0x1959, DR_VALUE_TYPE_U8 };
+
+//u8 changes how CPU's play based on the characters in the game
+
+/// CHARACTER PLAYSTYLE REFERENCE:
+// 0x0303 Arms - Plays with a restricted rotation and not intentionally making chains.
+
+/* I'm not exactly sure what the other ones do here besides Arms and Frankly with their first instinctive chains */
+// 0x050E Humpty
+// 0x080F Skweels
+// 0x0B08 Spike
+// 0x0E0B Scratch
+
+static const dr_value_t DRMBM_COM_STYLE = { 0x112, DR_VALUE_TYPE_U16 };
 
 // u8 Timers
 static const dr_value_t DRMBM_TIMER[2] = {
@@ -78,7 +91,7 @@ static const dr_mp_minigame_t DRROBOTNIKSMEANBEANMACHINE_MINIGAMES[] = {
   { "Mean Bean: 2 Wins (Hardest)", DR_MINIGAME_DUEL, 0x04, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
   { "Mean Bean: 2 Wins (Random)", DR_MINIGAME_DUEL, 0x05, 0xEE, DR_NO_QUIRKS, DR_NO_FLAGS },
   { nullptr, DR_MINIGAME_INVALID, 0xFF, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
-  };
+};
 
 DrRobotniksMeanBeanMachine::DrRobotniksMeanBeanMachine(QObject *parent)
   : DrGuestMD(parent)
@@ -115,6 +128,7 @@ void DrRobotniksMeanBeanMachine::onLoad(const DrGameData &data)
 
   unsigned slot = 0;
   unsigned bots = 2;
+  int16_t difficulty = 0;
 
   m_slotToIndex[0] = m_slotToIndex[1] = -1;
   core()->input()->clearPortRoutes();
@@ -123,8 +137,32 @@ void DrRobotniksMeanBeanMachine::onLoad(const DrGameData &data)
     if (m_players[i].team_type == DR_TEAM_TYPE_NONPARTICIPANT)
       continue;
 
-    if (m_players[i].control_type == DR_CONTROL_TYPE_CPU)
+    if (m_players[i].control_type == DR_CONTROL_TYPE_CPU) {
+
+      /* Sadly this game only relies on 1 CPU,
+       * meaning there's no dynamic difficulty for each CPU so it will just get the last one from the slot */
+      switch (m_players[i].difficulty) {
+      case DR_DIFFICULTY_VERY_EASY:
+        difficulty = 0x0303;
+        break;
+      case DR_DIFFICULTY_EASY:
+        difficulty = 0x050E;
+        break;
+      case DR_DIFFICULTY_NORMAL:
+        difficulty = 0x0F01;
+        break;
+      case DR_DIFFICULTY_HARD:
+        difficulty = 0x0B08;
+        break;
+      case DR_DIFFICULTY_VERY_HARD:
+        difficulty = 0x0E0B;
+        break;
+      default:
+        difficulty = 0x0F01;
+        break;
+      }
       bots--;
+    }
 
     /* Build patch code for the game to use as character names in the 1P and 2P slot */
     QString code = "";
@@ -133,7 +171,6 @@ void DrRobotniksMeanBeanMachine::onLoad(const DrGameData &data)
     // 0x80-0xB2 "A" - "Z"
     // Those with short names can have their strings end prematurely by putting 0xFF.
 
-    // TODO: make this a little better, than just hard coding it
     switch (m_players[i].character)
     {
     case DR_CHARACTER_MARIO: // MARIO
@@ -214,7 +251,9 @@ void DrRobotniksMeanBeanMachine::onLoad(const DrGameData &data)
 
     slot++;
   }
+
   m_retro->writeValue(bots, DRMBM_COM);
+  m_retro->writeValueForFrames(difficulty, DRMBM_COM_STYLE, 10);
 }
 
 void DrRobotniksMeanBeanMachine::onFrame(void)
@@ -230,7 +269,7 @@ void DrRobotniksMeanBeanMachine::onFrame(void)
   m_retro->readValue(&levelselect_val, DRMBM_SELECTSTATE);
 
   if (state == 0x04 && !m_minigameActive)
-    startMinigame();
+    start();
 
   /* Set difficulty by minigame id */
   int8_t difficulty = m_minigame->minigame_id;
@@ -274,7 +313,7 @@ void DrRobotniksMeanBeanMachine::onFrame(void)
     }
 
     if (best >= wintarget) {
-      finishMinigameInFrames(150);
+      finish(150);
     } else {
       /* Restart the match until the win condition is matched with wintarget */
       m_retro->writeValue(0, DRMBM_ENDSCREEN);
