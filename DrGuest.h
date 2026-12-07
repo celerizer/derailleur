@@ -109,6 +109,14 @@ protected:
   /// Whether a finish() countdown is running.
   bool finishPending(void) const { return m_finishCountdown > 0; }
 
+  /**
+   * Returns whether the current context is being used for the live preview on
+   * the mini-game explanation screen. Typically this is used to skip to
+   * gameplay and to disable music.
+   * @return Whether we are in the explanation screen
+   */
+  bool isExplanation(void) { return false; }
+
   virtual void onFrame() {}
 
   /**

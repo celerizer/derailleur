@@ -21,7 +21,6 @@ public:
 
 protected:
   void onFrame() override;
-  void onPrepare(const DrGameData &data) override;
   void onLoad(const DrGameData &data) override;
 
 private:

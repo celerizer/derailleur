@@ -29,8 +29,7 @@ public:
     return m_retro ? m_retro->createWidget(parent) : nullptr;
   }
 
-  bool loaded() const override { return m_retro && m_retro->booted(); }
-  void unload() override;
+  bool loaded() const override { return m_retro && m_retro->booted(); }  void unload() override;
 
 protected:
   /// Called after unload(), for guests that remember first-boot work done in

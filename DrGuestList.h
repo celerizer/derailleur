@@ -24,11 +24,11 @@ public:
   /// cache is empty until the first query (see rerollMinigames), which keeps
   /// netplay peers rolling in lockstep. See DrMinigameSource for the contract.
   const std::array<DrMinigameCandidate, 5> &minigameCandidates(
-    dr_minigame_type type, dr_mic_mode mic = DR_MIC_ANY) override;
+    dr_minigame_type type, dr_mic_mode mic = DR_MIC_ANY, bool allow_no_bots = true) override;
   void rerollMinigames(void) override;
 
-  DrGuest *pickMinigame(
-    dr_minigame_type type, dr_mic_mode mic, const dr_mp_minigame_t *&outMinigame);
+  DrGuest *pickMinigame(dr_minigame_type type, dr_mic_mode mic, bool allow_no_bots,
+    const dr_mp_minigame_t *&outMinigame);
   bool activateGuest(DrGuest *guest);
 
   /// Unloads every guest's emulator except the `keep` most recently launched,
@@ -67,14 +67,15 @@ private:
   QSet<dr_minigame_key_t> m_disabled; /* disabled mini-game keys, see dr_minigame_key */
   QSet<dr_guest> m_excluded;
 
-  /* Rolled candidate cache, indexed by dr_minigame_type then dr_mic_mode. Every
+  /* Rolled candidate cache, indexed by dr_minigame_type, dr_mic_mode, then
+   * allow_no_bots. Every
    * mode is rolled up front so a board that only learns which list it wants once
    * the roulette opens can take its set without drawing from the shared PRNG
    * then -- the roulette re-stamps every couple of seconds, and a draw there
    * would reroll under the player and drift netplay peers apart. Empty
    * (m_rolled false) until the first query or reroll. */
-  std::array<std::array<std::array<DrMinigameCandidate, 5>, DR_MIC_SIZE>, DR_MINIGAME_SIZE>
-    m_candidates = {};
+  std::array<std::array<std::array<std::array<DrMinigameCandidate, 5>, 2>, DR_MIC_SIZE>,
+    DR_MINIGAME_SIZE> m_candidates = {};
   bool m_rolled = false;
 };
 

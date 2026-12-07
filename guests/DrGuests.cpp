@@ -2,6 +2,7 @@
 #include "../DrGuestList.h"
 
 #include "impl/BanjoTooie.h"
+#include "impl/DrMario64.h"
 #include "impl/FamilyParty.h"
 #include "impl/Kirby64.h"
 #include "impl/MarioGolf.h"
@@ -43,8 +44,12 @@ static void dr_add(DrGuestList *list, DrGuest *guest)
 void dr_create_guests(DrGuestList *list)
 {
   dr_add(list, new BanjoTooie());
+  
+  dr_add(list, new DonkeyKong64());
 
   dr_add(list, new DrRobotniksMeanBeanMachine());
+  dr_add(list, new DrMario64());
+
   dr_add(list, new FamilyParty());
 
   dr_add(list, new Kirby64());
@@ -78,6 +83,4 @@ void dr_create_guests(DrGuestList *list)
   dr_add(list, new WiiParty());
 
   dr_add(list, new YoshisIsland());
-
-  dr_add(list, new DonkeyKong64());
 }

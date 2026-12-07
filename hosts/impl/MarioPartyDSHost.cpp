@@ -753,7 +753,7 @@ void MarioPartyDSHost::stampTitles(dr_minigame_type type)
   if (!m_MinigameSource)
     return;
 
-  m_candidates = m_MinigameSource->minigameCandidates(type);
+  m_candidates = m_MinigameSource->minigameCandidates(type, DR_MIC_ANY, allowNoBotMinigames());
 
   for (slot = 0; slot < MPDS_TITLE_SLOTS; slot++)
   {

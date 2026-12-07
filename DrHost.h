@@ -53,9 +53,10 @@ public:
   virtual ~DrMinigameSource() = default;
 
   /// The five cached candidates for `type`. Fills the cache on the first-ever
-  /// query. Returns a zeroed array for an out-of-range type.
+  /// query. Returns a zeroed array for an out-of-range type. `allow_no_bots`
+  /// false leaves out mini-games flagged no_bots.
   virtual const std::array<DrMinigameCandidate, 5> &minigameCandidates(
-    dr_minigame_type type, dr_mic_mode mic = DR_MIC_ANY) = 0;
+    dr_minigame_type type, dr_mic_mode mic = DR_MIC_ANY, bool allow_no_bots = true) = 0;
 
   /// Re-roll the five cached candidates for every type.
   virtual void rerollMinigames(void) = 0;
@@ -155,6 +156,10 @@ protected:
   {
     emit logMessage(level, QString::fromUtf8(message));
   }
+
+  /// Whether no_bots mini-games may be rolled: true when at least two board
+  /// players are human, or when the player setup can't be read.
+  bool allowNoBotMinigames(void);
 
   bool m_valid = true;
   int m_LocalPlayer = 0;
