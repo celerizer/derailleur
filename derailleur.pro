@@ -90,6 +90,7 @@ SOURCES += \
     guests/DrGuestGcn.cpp \
     guests/DrGuestWii.cpp \
     guests/impl/BanjoTooie.cpp \
+    guests/impl/DrMario64.cpp \
     guests/impl/FamilyParty.cpp \
     guests/impl/Kirby64.cpp \
     guests/impl/KirbyAirRide.cpp \
@@ -180,6 +181,7 @@ HEADERS += \
     guests/DrGuestGcn.h \
     guests/DrGuestWii.h \
     guests/impl/BanjoTooie.h \
+    guests/impl/DrMario64.h \
     guests/impl/FamilyParty.h \
     guests/impl/Kirby64.h \
     guests/impl/KirbyAirRide.h \
