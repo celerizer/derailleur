@@ -186,7 +186,7 @@ void MarioPartyGcnHost::rollMinigames(void)
 void MarioPartyGcnHost::stampBattleIcons(void)
 {
   const std::array<DrMinigameCandidate, 5> &candidates =
-    m_MinigameSource->minigameCandidates(DR_MINIGAME_BATTLE);
+    m_MinigameSource->minigameCandidates(DR_MINIGAME_BATTLE, DR_MIC_ANY, allowNoBotMinigames());
 
   /* One icon per picture the roulette shows, filled from the type's candidates.
    * Drawn once, then written to every directory the game answers to. */
@@ -250,7 +250,7 @@ void MarioPartyGcnHost::stampTitles(dr_minigame_type type)
 
   /* Cache the chosen type's five so startMinigame() can resolve the choice. This
    * only reads the already-rolled pool, so it stays deterministic across peers. */
-  m_Candidates = m_MinigameSource->minigameCandidates(type, m_MicMode);
+  m_Candidates = m_MinigameSource->minigameCandidates(type, m_MicMode, allowNoBotMinigames());
 
   /* Stamp the candidate names into the title block (4 slots x 32 bytes) -- the
    * roulette only ever shows four, which is what startMinigame's id mask reads

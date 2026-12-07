@@ -3,7 +3,7 @@
 /**
  * Pretend example for an emulated guest game in derailleur
  * Requires light knowledge of C++ and a tool for finding memory addresses
- * within emulated games.
+ * within emulated games. One is provided in the "Debug" menu.
  * Look at DrCommon.h, QRetro.h, and other guest game implementations for
  * additional guidance.
  */
@@ -159,7 +159,7 @@ void ExampleGuest::onLoad(const DrGameData &data)
 void ExampleGuest::onFrame(void)
 {
   /* Watch any relevant values here to determine if the mini-game has ended */
-  int64_t val;
+  bool val;
   m_retro->readValue(&val, EXAMPLE_MINIGAME_HAS_ENDED);
 
   /* When you've determined the mini-game has ended, call `finish` */
@@ -174,28 +174,34 @@ void ExampleGuest::onFrame(void)
  * `DR_MINIGAME_1V3`:
  * `DR_MINIGAME_2V2`:
  * `DR_MINIGAME_1P`:
- *   result + bonus will be awarded as coins.
+ *   `result` + `bonus` will be awarded as coins.
+ *   Use `DR_MINIGAME_RESULT_SUCCESS` for the typical 10 coin reward.
  * 
  * `DR_MINIGAME_BATTLE`:
- *   result will be the placement of each player, with:
- *   0=1st, 1=2nd, 2=3rd, 3=4th
+ *   `result` will be the placement of each player, zero-indexed.
+ *   Use `DR_MINIGAME_RESULT_BATTLE_1ST`, `DR_MINIGAME_RESULT_BATTLE_2ND`,
+ *   `DR_MINIGAME_RESULT_BATTLE_3RD`, or `DR_MINIGAME_RESULT_BATTLE_4TH`.
  * 
  * `DR_MINIGAME_DUEL`:
- *   result will contain a higher number for the player that won:
- *   10=winner, 0=loser
+ *   `result` will contain a higher number for the player that won.
+ *   Use `DR_MINIGAME_RESULT_SUCCESS` for the winner.
  * 
  * `DR_MINIGAME_BOWSER`:
- *   result will contain whether the player survived the mini-game:
- *   1=winner, 0=loser
+ *   `result` will contain whether the player survived the mini-game.
+ *   Use `DR_MINIGAME_RESULT_BOWSER_FAILURE` or `DR_MINIGAME_RESULT_BOWSER_SUCCESS`.
  * 
  * `DR_MINIGAME_DK`:
- *   result will contain 
+ *   For multiplayer games, `result` will be awarded as coins.
+ *   Use any coin amount necessary.
+ * 
+ *   For single-player games, `result` will be whether the player succeeded.
+ *   Use `DR_MINIGAME_RESULT_DK_FAILURE` or `DR_MINIGAME_RESULT_DK_SUCCESS`.
  * @see dr_minigame_type
  */
 dr_minigame_result_t ExampleGuest::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
-  int64_t val;
+  signed val;
   
   /**
    * `index` is decided by order from the host context, which may not be the

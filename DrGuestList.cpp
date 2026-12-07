@@ -26,8 +26,8 @@ void DrGuestList::add(DrGuest *guest)
   });
 }
 
-DrGuest *DrGuestList::pickMinigame(
-  dr_minigame_type type, dr_mic_mode mic, const dr_mp_minigame_t *&outMinigame)
+DrGuest *DrGuestList::pickMinigame(dr_minigame_type type, dr_mic_mode mic, bool allow_no_bots,
+  const dr_mp_minigame_t *&outMinigame)
 {
   struct EligibleGuest
   {
@@ -50,6 +50,7 @@ DrGuest *DrGuestList::pickMinigame(
       if (mg->type == type && mg->minigame_id != 0xFF
           && !m_disabled.contains(dr_minigame_key(guest->id(), mg))
           && !(netplay && mg->flags.flags.no_netplay)
+          && !(!allow_no_bots && mg->flags.flags.no_bots)
           && !(mic == DR_MIC_OFF && mg->flags.flags.mic)
           && !(mic == DR_MIC_ONLY && !mg->flags.flags.mic))
         minigames.append(mg);
@@ -68,50 +69,22 @@ DrGuest *DrGuestList::pickMinigame(
   return picked.guest;
 }
 
-/// Label for the log line; the plain set carries no suffix.
-static const char *dr_mic_mode_suffix(dr_mic_mode mic)
-{
-  switch (mic)
-  {
-  case DR_MIC_OFF:
-    return " (no mic)";
-  case DR_MIC_ONLY:
-    return " (mic only)";
-  default:
-    return "";
-  }
-}
-
 void DrGuestList::rerollMinigames(void)
 {
   for (unsigned t = 1; t < DR_MINIGAME_SIZE; t++)
   {
     for (unsigned m = 0; m < DR_MIC_SIZE; m++)
     {
-      const dr_mic_mode mic = (dr_mic_mode)m;
-      QStringList entries;
+      unsigned allow_no_bots;
 
-      for (DrMinigameCandidate &c : m_candidates[t][m])
+      for (allow_no_bots = 0; allow_no_bots < 2; allow_no_bots++)
       {
-        const dr_mp_minigame_t *mg = nullptr;
-        c.guest = pickMinigame((dr_minigame_type)t, mic, mg);
-        c.minigame = mg;
-
-        if (c.guest && c.minigame)
+        for (DrMinigameCandidate &c : m_candidates[t][m][allow_no_bots])
         {
-          entries.append(QString("%1 -> %2 (0x%3)")
-                         .arg(c.guest->name())
-                         .arg(c.minigame->name)
-                         .arg(c.minigame->minigame_id, 2, 16, QChar('0')));
+          const dr_mp_minigame_t *mg = nullptr;
+          c.guest = pickMinigame((dr_minigame_type)t, (dr_mic_mode)m, allow_no_bots != 0, mg);
+          c.minigame = mg;
         }
-      }
-
-      if (!entries.isEmpty())
-      {
-        log(DR_LOG_INFO, qPrintable(QString("%1 mini-games%2: %3")
-                             .arg(dr_minigame_type_name((dr_minigame_type)t))
-                             .arg(dr_mic_mode_suffix(mic))
-                             .arg(entries.join(", "))));
       }
     }
   }
@@ -119,7 +92,7 @@ void DrGuestList::rerollMinigames(void)
 }
 
 const std::array<DrMinigameCandidate, 5> &DrGuestList::minigameCandidates(
-  dr_minigame_type type, dr_mic_mode mic)
+  dr_minigame_type type, dr_mic_mode mic, bool allow_no_bots)
 {
   /* The first query rolls the whole cache; do it here so the roll lands on the
    * host's lockstepped frame and every netplay peer stays in sync. */
@@ -129,7 +102,7 @@ const std::array<DrMinigameCandidate, 5> &DrGuestList::minigameCandidates(
   static const std::array<DrMinigameCandidate, 5> empty = {};
   if (type <= DR_MINIGAME_INVALID || type >= DR_MINIGAME_SIZE || mic >= DR_MIC_SIZE)
     return empty;
-  return m_candidates[type][mic];
+  return m_candidates[type][mic][allow_no_bots ? 1 : 0];
 }
 
 void DrGuestList::applyFilter(const QByteArray &payload)
