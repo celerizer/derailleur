@@ -93,17 +93,16 @@ const dr_mp_minigame_t *DrRobotniksMeanBeanMachine::minigames(void) const
 }
 
 
-void DrRobotniksMeanBeanMachine::onPrepare(const DrGameData &data)
-{
-  m_guestState = -1;
-}
+void DrRobotniksMeanBeanMachine::onPrepare(const DrGameData &data) {}
 
 void DrRobotniksMeanBeanMachine::onLoad(const DrGameData &data)
 {
+  m_difficultyApplied = false;
+
   m_retro->loadState(state());
   core()->cheatReset();
 
-  /* Build the load data on 0xFED40 */
+  /* Build the data load on 0xFED40 */
   core()->cheatSet(0, true, DRMBM_PATCH_BUILDER);
 
   /* Change the pointer in 0x19CDA point to 0x0FED40 */
@@ -125,10 +124,10 @@ void DrRobotniksMeanBeanMachine::onLoad(const DrGameData &data)
 
     if (m_players[i].control_type == DR_CONTROL_TYPE_CPU) {
 
-      /* Sadly this game only relies on 1 CPU,
-       * meaning there's no dynamic difficulty for each CPU so it will just get the last one from the slot */
+      /* Sadly this game only relies on 1 CPU.
+       * there is a DEMO CPU when you wait on the title screen, but I doubt it uses the same one from Scenario Mode,
+       * meaning there's no dynamic difficulty set for CPU v.s CPU, so it will just get the last one from the slot. */
 
-      /* The falling speed also has to be adjusted to account for it's play style */
       switch (m_players[i].difficulty) {
       case DR_DIFFICULTY_VERY_EASY: // ARMS
         m_cpuBehaviour = 0x03;
@@ -154,6 +153,8 @@ void DrRobotniksMeanBeanMachine::onLoad(const DrGameData &data)
 
     /// ALPHABET REFERENCE:
     // 0x80-0xB2 "A" - "Z"
+    // Make sure to increment by 2, otherwise It will look like it's sawed in half
+
     // Those with short names can have their strings end prematurely by putting 0xFF.
 
     switch (m_players[i].character)
@@ -200,8 +201,25 @@ void DrRobotniksMeanBeanMachine::onLoad(const DrGameData &data)
     case DR_CHARACTER_DRY_BONES: // DRY B
       code = ":86A2+:B000+:82FF";
       break;
-    default:
-      code = ":A89A+:949A+:FF00";
+    case DR_CHARACTER_KOOPA_KID_R: // RED K
+      code = ":A288+:8600+:94FF";
+      break;
+    case DR_CHARACTER_KOOPA_KID_G: // GRN K
+      code = ":8CA2+:9A00+:94FF";
+      break;
+    case DR_CHARACTER_KOOPA_KID_B: // BLU K (TF2 reference)
+      code = ":8296+:A800+:94FF";
+      break;
+    case DR_CHARACTER_BLOOPER: // BLOOP
+      code = ":8296+:9C9C+:9EFF";
+      break;
+    case DR_CHARACTER_HAMMER_BRO: // H BRO
+      code = ":8E00+:82A2+:9CFF";
+      break;
+    }
+
+    if (code.isEmpty()) {
+      code = ":9880+:A290+:9CFF";
       break;
     }
 
@@ -259,7 +277,7 @@ void DrRobotniksMeanBeanMachine::onFrame(void)
   int8_t difficulty = m_minigame->minigame_id;
   int16_t wintarget = 2;
 
-  if (levelselect_val == 0x01 && m_guestState != 1) {
+  if (levelselect_val == 0x01 && !m_difficultyApplied) {
 
     for (unsigned i = 0; i < 2; i++) {
       /* Randomize difficulty */
@@ -279,7 +297,7 @@ void DrRobotniksMeanBeanMachine::onFrame(void)
       if (m_players[m_slotToIndex[i]].control_type == DR_CONTROL_TYPE_CPU)
         m_retro->writeValueForFrames(m_cpuBehaviour, DRMBM_COM_STYLE, 80);
     }
-    m_guestState = 1;
+    m_difficultyApplied = true;
   }
 
 
@@ -305,7 +323,7 @@ void DrRobotniksMeanBeanMachine::onFrame(void)
       /* Restart the match until the win condition is matched with wintarget */
       m_retro->writeValue(0, DRMBM_ENDSCREEN);
       m_retro->writeValue(0, DRMBM_RESTART);
-      m_guestState = 0;
+      m_difficultyApplied = false;
     }
   }
 }
