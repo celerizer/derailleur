@@ -34,17 +34,13 @@ void DrGuestRetro::frameBegin(void)
   if (!m_retro->booting())
     m_retro->tickFrameWrites();
 
-  /* Silence the core until the mini-game is flagged as having started */
+  /* Handle muteForFrames */
   if (audio)
   {
     if (m_muteFrames > 0)
-    {
-      audio->setMute(true);
-      if (--m_muteFrames == 0 && m_minigameActive)
-        audio->setMute(false);
-    }
-    else if (!m_minigameActive && DrSettings::instance().muteWhileLoading())
-      audio->setMute(true);
+      m_muteFrames--;
+    audio->setMute(m_muteFrames > 0 ||
+      (!m_minigameActive && DrSettings::instance().muteWhileLoading()));
   }
 
   tick();

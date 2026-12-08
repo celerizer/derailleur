@@ -155,10 +155,11 @@ void FamilyParty::writePortrait(unsigned slot, dr_character character)
 
 }
 
-void FamilyParty::onPrepare(const DrGameData &data)
+void FamilyParty::onLoad(const DrGameData &data)
 {
   const dr_minigame_type type = m_minigame ? m_minigame->type : DR_MINIGAME_4P;
 
+  /* write player portraits */
   for (unsigned i = 0; i < 4; i++) {
     if (m_players[i].team_type == DR_TEAM_TYPE_1V3_SOLO && m_players[i].control_port < 4)
       m_soloSlot = static_cast<int>(m_players[i].control_port);
@@ -176,11 +177,6 @@ void FamilyParty::onPrepare(const DrGameData &data)
       writePortrait(m_players[i].control_port, data.players[i].character);
     }
   }
-}
-
-void FamilyParty::onLoad(const DrGameData &data)
-{
-  const dr_minigame_type type = m_minigame ? m_minigame->type : DR_MINIGAME_4P;
 
   m_retro->loadState(state());
   m_retro->writeValue(data.minigame->minigame_id, FP30_MINIGAME_TO_LOAD);

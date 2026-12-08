@@ -670,8 +670,12 @@ void MarioPartyN64Host::rollAndStampTitles(void)
 
 void MarioPartyN64Host::stampTitles(void)
 {
+  bool allow_no_bots;
+
   if (!m_MinigameSource)
     return;
+
+  allow_no_bots = allowNoBotMinigames();
 
   /* Stamp each mini-game type's five names into its title row and its five colors into
    * its 8-byte color row, so the trampoline reads whichever row the rolled type selects. */
@@ -680,7 +684,8 @@ void MarioPartyN64Host::stampTitles(void)
     const dr_minigame_type dr = m_config.minigame_type_to_dr[t];
     if (dr == DR_MINIGAME_INVALID)
       continue;
-    const std::array<DrMinigameCandidate, 5> &cands = m_MinigameSource->minigameCandidates(dr);
+    const std::array<DrMinigameCandidate, 5> &cands =
+      m_MinigameSource->minigameCandidates(dr, DR_MIC_ANY, allow_no_bots);
     stampTitleRow(t, cands);
     stampTitleColors(t, cands);
   }
@@ -690,7 +695,7 @@ void MarioPartyN64Host::stampTitles(void)
   if (m_isDuelBoard)
   {
     const std::array<DrMinigameCandidate, 5> &cands =
-      m_MinigameSource->minigameCandidates(DR_MINIGAME_DUEL);
+      m_MinigameSource->minigameCandidates(DR_MINIGAME_DUEL, DR_MIC_ANY, allow_no_bots);
     stampTitleRow(0, cands);
     stampTitleColors(0, cands);
   }
@@ -731,7 +736,7 @@ void MarioPartyN64Host::rollCandidates(dr_minigame_type type)
     return;
   }
 
-  m_candidates = m_MinigameSource->minigameCandidates(type);
+  m_candidates = m_MinigameSource->minigameCandidates(type, DR_MIC_ANY, allowNoBotMinigames());
 }
 
 int64_t MarioPartyN64Host::readBoardGuard(const dr_value_t &value)

@@ -92,7 +92,9 @@ SOURCES += \
     guests/DrGuestGcn.cpp \
     guests/DrGuestWii.cpp \
     guests/impl/BanjoTooie.cpp \
+    guests/impl/DonkeyKong64.cpp \
     guests/impl/DrRobotniksMeanBeanMachine.cpp \
+    guests/impl/DrMario64.cpp \
     guests/impl/FamilyParty.cpp \
     guests/impl/Kirby64.cpp \
     guests/impl/KirbyAirRide.cpp \
@@ -124,7 +126,6 @@ SOURCES += \
     guests/impl/SuperMarioBros3.cpp \
     guests/impl/WiiParty.cpp \
     guests/impl/YoshisIsland.cpp \
-    guests/impl/DonkeyKong64.cpp \
     main.cpp \
     mainwindow.cpp
 
@@ -185,7 +186,9 @@ HEADERS += \
     guests/DrGuestWii.h \
     guests/DrGuestMD.h \
     guests/impl/BanjoTooie.h \
+    guests/impl/DonkeyKong64.h \
     guests/impl/DrRobotniksMeanBeanMachine.h \
+    guests/impl/DrMario64.h \
     guests/impl/FamilyParty.h \
     guests/impl/Kirby64.h \
     guests/impl/KirbyAirRide.h \
@@ -217,7 +220,6 @@ HEADERS += \
     guests/impl/SuperMarioBros3.h \
     guests/impl/WiiParty.h \
     guests/impl/YoshisIsland.h \
-    guests/impl/DonkeyKong64.h \
     mainwindow.h
 
 RESOURCES += assets.qrc

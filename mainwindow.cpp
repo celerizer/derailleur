@@ -539,8 +539,6 @@ void MainWindow::launchMinigame(
       m_Netplay->setActiveContext(guest->core());
       guest->unpause();
       fadeOverlay();
-      if (auto *a = guest->core()->audio())
-        a->setMute(false);
     });
 
     data.minigame = minigame;
