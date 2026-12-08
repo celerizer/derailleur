@@ -220,7 +220,6 @@ void DrRobotniksMeanBeanMachine::onLoad(const DrGameData &data)
 
     if (code.isEmpty()) {
       code = ":9880+:A290+:9CFF";
-      break;
     }
 
     int32_t PLAYER_STRADR[2] = {0x0FED50, 0x0FED5A};
