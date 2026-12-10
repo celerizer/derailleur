@@ -39,6 +39,8 @@ SOURCES += \
     partystuffer/src/runtime.c \
     partystuffer/src/util.c
 HEADERS += \
+    DrRetroMD.h \
+    guests/DrGuestMD.h \
     partystuffer/include/partystuffer.h
 
 # Classics Live memory search + inspector, without the CL web service
@@ -90,6 +92,8 @@ SOURCES += \
     guests/DrGuestGcn.cpp \
     guests/DrGuestWii.cpp \
     guests/impl/BanjoTooie.cpp \
+    guests/impl/DonkeyKong64.cpp \
+    guests/impl/DrRobotniksMeanBeanMachine.cpp \
     guests/impl/DrMario64.cpp \
     guests/impl/FamilyParty.cpp \
     guests/impl/Kirby64.cpp \
@@ -122,7 +126,6 @@ SOURCES += \
     guests/impl/SuperMarioBros3.cpp \
     guests/impl/WiiParty.cpp \
     guests/impl/YoshisIsland.cpp \
-    guests/impl/DonkeyKong64.cpp \
     main.cpp \
     mainwindow.cpp
 
@@ -153,6 +156,7 @@ HEADERS += \
     DrRetroDolphin.h \
     DrRetroGcn.h \
     DrRetroN64.h \
+    DrRetroMD.h \
     DrRetroNES.h \
     DrRetroWii.h \
     QRetroInputBackendShared.h \
@@ -180,7 +184,10 @@ HEADERS += \
     guests/DrGuestDolphin.h \
     guests/DrGuestGcn.h \
     guests/DrGuestWii.h \
+    guests/DrGuestMD.h \
     guests/impl/BanjoTooie.h \
+    guests/impl/DonkeyKong64.h \
+    guests/impl/DrRobotniksMeanBeanMachine.h \
     guests/impl/DrMario64.h \
     guests/impl/FamilyParty.h \
     guests/impl/Kirby64.h \
@@ -213,7 +220,6 @@ HEADERS += \
     guests/impl/SuperMarioBros3.h \
     guests/impl/WiiParty.h \
     guests/impl/YoshisIsland.h \
-    guests/impl/DonkeyKong64.h \
     mainwindow.h
 
 RESOURCES += assets.qrc
