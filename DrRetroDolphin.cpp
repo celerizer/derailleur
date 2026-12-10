@@ -67,7 +67,12 @@ bool DrRetroDolphin::loadCore()
   const QString basePath = QString::fromStdString(corePath());
   const QString patchedPath = dr_dolphin_patch_core(basePath, m_subdir);
   const QString loadPath = patchedPath.isEmpty() ? basePath : patchedPath;
-  const bool ok = m_core && m_core->loadCore(loadPath.toUtf8().constData());
+  bool ok;
+
+  /* Temporary: have the core's auto renderer pick OpenGL instead of Vulkan */
+  if (m_core)
+    m_core->setPreferredRenderer(RETRO_HW_CONTEXT_OPENGL);
+  ok = m_core && m_core->loadCore(loadPath.toUtf8().constData());
 
   if (!ok)
     log(DR_LOG_ERROR, qPrintable(QString("failed to load core: %1").arg(loadPath)));
