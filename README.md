@@ -10,23 +10,33 @@ This program was created as a novel use of my [QRetro](https://github.com/classi
 
 <img width="1363" height="1015" alt="image" src="https://github.com/user-attachments/assets/a0ce2dc4-aaf6-4d0a-a5a5-b7d84f4537dc" />
 
-## Licensing
+## Licensing / Credits
 
 derailleur is built using open-source software and technology:
 
 | Component | License |
 | --- | --- |
+| [classicslive-integration](https://github.com/classicslive/classicslive-integration) | MIT |
 | [libretro-common](https://github.com/libretro/libretro-common) | MIT |
 | [QRetro](https://github.com/classicslive/QRetro) | MIT |
-| [SDL3](https://github.com/libsdl-org/SDL) | zlib |
 | [Qt 6](https://www.qt.io/) | LGPL-3.0 |
+| [SDL3](https://github.com/libsdl-org/SDL) | zlib |
 
-The following emulator binaries are distributed with the program with either no edits, or with edits commited upstream:
+The following emulator binaries are distributed with the program with no edits to source code (or edits committed upstream):
 
 | Emulator | License |
 | --- | --- |
+| [Dolphin Emulator](https://github.com/libretro/dolphin) | GPL-2.0-or-later |
+| [Flycast](https://github.com/flyinghead/flycast) | GPL-2.0 |
+| [FCEUmm](https://github.com/libretro/libretro-fceumm) | GPL-2.0 |
+| [mGBA](https://github.com/libretro/mgba) | MPL-2.0 |
 | [mupen64plus-libretro-nx](https://github.com/libretro/mupen64plus-libretro-nx) | GPL-2.0 |
-| [mGBA](https://github.com/mgba-emu/mgba) | MPL-2.0 |
-| [Dolphin](https://github.com/dolphin-emu/dolphin) | GPL-2.0-or-later |
+
+The following assets are included:
+
+| Asset | Author | License |
+| --- | --- | --- |
+| [Input Prompts](https://kenney.nl/assets/input-prompts) button glyphs | [Kenney](https://www.kenney.nl/) | CC0-1.0 |
+| [Tuffy / Tuffy Bold](http://tulrich.com/fonts/) font | Thatcher Ulrich, Karoly Barta, Michael Everson | Public domain (or OFL-1.1) |
 
 derailleur itself is distributed under the MIT license.
