@@ -115,6 +115,7 @@ SOURCES += \
     guests/impl/MarioParty8.cpp \
     guests/impl/MarioParty9.cpp \
     guests/impl/MarioPartyGcn.cpp \
+    guests/impl/MarioSuperstarBaseball.cpp \
     guests/impl/MarioTennis.cpp \
     guests/impl/MaryKateAndAshleySweet16LicensedToDrive.cpp \
     guests/impl/PokemonStadium.cpp \
@@ -209,6 +210,7 @@ HEADERS += \
     guests/impl/MarioParty8.h \
     guests/impl/MarioParty9.h \
     guests/impl/MarioPartyGcn.h \
+    guests/impl/MarioSuperstarBaseball.h \
     guests/impl/MarioTennis.h \
     guests/impl/MaryKateAndAshleySweet16LicensedToDrive.h \
     guests/impl/PokemonStadium.h \

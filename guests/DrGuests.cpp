@@ -19,6 +19,7 @@
 #include "impl/MarioParty8.h"
 #include "impl/MarioParty9.h"
 #include "impl/MarioPartyAdvance.h"
+#include "impl/MarioSuperstarBaseball.h"
 #include "impl/MarioTennis.h"
 #include "impl/MaryKateAndAshleySweet16LicensedToDrive.h"
 #include "impl/PokemonStadium.h"
@@ -68,6 +69,7 @@ void dr_create_guests(DrGuestList *list)
   dr_add(list, new MarioParty8());
   dr_add(list, new MarioParty9());
   dr_add(list, new MarioPartyAdvance());
+  dr_add(list, new MarioSuperstarBaseball());
   dr_add(list, new MarioTennis());
   dr_add(list, new MaryKateAndAshleySweet16LicensedToDrive());
 

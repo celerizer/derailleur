@@ -22,6 +22,9 @@ public:
   unsigned bootFrames(void) const override { return 120; }
 
 protected:
+  /// PowerPC `nop` (ori r0,r0,0), for patching out instructions
+  static const unsigned PPC_NOP = 0x60000000;
+
   /// Extra core options set when the library opens. Terminated by a null key.
   void setOptions(const dr_core_option_t *options) { m_dolphin->setOptions(options); }
 
