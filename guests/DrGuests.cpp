@@ -3,7 +3,7 @@
 
 #include "impl/BanjoTooie.h"
 #include "impl/DrMario64.h"
-#include "impl/FamilyParty.h"
+#include "impl/FamilyParty30GreatGames.h"
 #include "impl/Kirby64.h"
 #include "impl/MarioGolf.h"
 #include "impl/MarioKart64.h"
@@ -51,7 +51,7 @@ void dr_create_guests(DrGuestList *list)
   dr_add(list, new DrRobotniksMeanBeanMachine());
   dr_add(list, new DrMario64());
 
-  dr_add(list, new FamilyParty());
+  dr_add(list, new FamilyParty30GreatGames());
 
   dr_add(list, new Kirby64());
 

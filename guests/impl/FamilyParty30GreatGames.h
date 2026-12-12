@@ -1,20 +1,20 @@
-#ifndef DR_GUEST_FAMILY_PARTY_H
-#define DR_GUEST_FAMILY_PARTY_H
+#ifndef DR_GUEST_FAMILY_PARTY_30_GREAT_GAMES_H
+#define DR_GUEST_FAMILY_PARTY_30_GREAT_GAMES_H
 
 #include "../DrGuestWii.h"
 
 #include <QSet>
 
-class FamilyParty : public DrGuestWii
+class FamilyParty30GreatGames : public DrGuestWii
 {
   Q_OBJECT
 
 public:
-  FamilyParty(QObject *parent = nullptr);
+  FamilyParty30GreatGames(QObject *parent = nullptr);
 
   const char *name() const override { return "Family Party: 30 Great Games"; }
-  dr_guest id() const override { return DR_GUEST_FAMILYPARTY; }
-  const char *state(void) const override { return "familyparty"; }
+  dr_guest id() const override { return DR_GUEST_FAMILYPARTY30GREATGAMES; }
+  const char *state(void) const override { return "familyparty30greatgames"; }
 
   const dr_mp_minigame_t *minigames() const override;
   dr_minigame_result_t result(unsigned index) override;

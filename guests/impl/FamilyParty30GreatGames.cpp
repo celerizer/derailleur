@@ -1,4 +1,4 @@
-#include "FamilyParty.h"
+#include "FamilyParty30GreatGames.h"
 #include "DrPaths.h"
 #include "qdir.h"
 
@@ -105,12 +105,12 @@ static const dr_mp_minigame_t FP30_MINIGAMES[] =
     { nullptr, DR_MINIGAME_INVALID, 0xFF, 0, DR_NO_QUIRKS, DR_NO_FLAGS },
     };
 
-FamilyParty::FamilyParty(QObject *parent)
+FamilyParty30GreatGames::FamilyParty30GreatGames(QObject *parent)
   : DrGuestWii("wii-fp30", (DrPaths::instance().romsDirectory() + "/Family Party - 30 Great Games (USA) (En,Fr,Es)").toStdString(), parent)
 {
 }
 
-const dr_mp_minigame_t *FamilyParty::minigames(void) const
+const dr_mp_minigame_t *FamilyParty30GreatGames::minigames(void) const
 {
   return FP30_MINIGAMES;
 }
@@ -129,7 +129,7 @@ static QImage fp30_fit_icon(const QString &src_path, int w, int h)
   return icon;
 }
 
-void FamilyParty::writePortrait(unsigned slot, dr_character character)
+void FamilyParty30GreatGames::writePortrait(unsigned slot, dr_character character)
 {
   const QString dest_dir = QString::fromUtf8(core()->directories()->get(QRetroDirectories::Save)) + FP30_TEXTURE_DIR;
   QImage icon;
@@ -155,7 +155,7 @@ void FamilyParty::writePortrait(unsigned slot, dr_character character)
 
 }
 
-void FamilyParty::onLoad(const DrGameData &data)
+void FamilyParty30GreatGames::onLoad(const DrGameData &data)
 {
   const dr_minigame_type type = m_minigame ? m_minigame->type : DR_MINIGAME_4P;
 
@@ -288,7 +288,7 @@ void FamilyParty::onLoad(const DrGameData &data)
 
 static const uint16_t MINIGAME_END = 0x03;
 
-void FamilyParty::onFrame(void)
+void FamilyParty30GreatGames::onFrame(void)
 {
   if (!m_controlsApplied)
   {
@@ -335,7 +335,7 @@ void FamilyParty::onFrame(void)
     }
 }
 
-dr_minigame_result_t FamilyParty::result(unsigned index)
+dr_minigame_result_t FamilyParty30GreatGames::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   int64_t best = 0;

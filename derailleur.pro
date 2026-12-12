@@ -95,7 +95,7 @@ SOURCES += \
     guests/impl/DonkeyKong64.cpp \
     guests/impl/DrRobotniksMeanBeanMachine.cpp \
     guests/impl/DrMario64.cpp \
-    guests/impl/FamilyParty.cpp \
+    guests/impl/FamilyParty30GreatGames.cpp \
     guests/impl/Kirby64.cpp \
     guests/impl/KirbyAirRide.cpp \
     guests/impl/MarioGolf.cpp \
@@ -190,7 +190,7 @@ HEADERS += \
     guests/impl/DonkeyKong64.h \
     guests/impl/DrRobotniksMeanBeanMachine.h \
     guests/impl/DrMario64.h \
-    guests/impl/FamilyParty.h \
+    guests/impl/FamilyParty30GreatGames.h \
     guests/impl/Kirby64.h \
     guests/impl/KirbyAirRide.h \
     guests/impl/MarioGolf.h \
