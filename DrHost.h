@@ -161,6 +161,11 @@ protected:
   /// players are human, or when the player setup can't be read.
   bool allowNoBotMinigames(void);
 
+  /// Fills each player's placement_canonical from `scores`, highest first.
+  static void setCanonicalPlacements(DrPlayerArray &players, const signed scores[4]);
+
+  void requestMinigame(const DrMinigameCandidate &candidate, DrPlayerArray players);
+
   bool m_valid = true;
   int m_LocalPlayer = 0;
   DrMinigameSource *m_MinigameSource = nullptr;

@@ -906,10 +906,23 @@ typedef union
 #define DR_FLAG_RUMBLE { DR_FLAG_BITS_RUMBLE }
 #define DR_FLAG_SOLO { DR_FLAG_BITS_SOLO }
 
+typedef enum
+{
+  DR_PLACEMENT_INVALID = 0,
+
+  DR_PLACEMENT_1ST,
+  DR_PLACEMENT_2ND,
+  DR_PLACEMENT_3RD,
+  DR_PLACEMENT_4TH,
+
+  DR_PLACEMENT_SIZE
+} dr_placement;
+
 typedef struct
 {
   signed coins;
   signed bonus_coins;
+  /// @todo use dr_placement here
 } dr_minigame_result_t;
 
 typedef struct
@@ -961,6 +974,16 @@ typedef struct
 
   /// The number of stars the player has in the board context
   signed stars;
+
+  /// The placement of the player in the overall board context, including
+  /// ties. Used for mini-games where behavior changes based on how well the
+  /// player is doing.
+  dr_placement placement_canonical;
+
+  /// The placement of the player in the overall board context, with ties
+  /// resolved randomly. Used for mini-games where players take turns based on
+  /// their placement.
+  dr_placement placement_unique;
 } dr_player_t;
 
 /**

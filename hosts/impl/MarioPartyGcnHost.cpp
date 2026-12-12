@@ -597,6 +597,15 @@ void MarioPartyGcnHost::readPlayers(DrPlayerArray &players)
       break;
     }
   }
+
+  /* Rank by stars, then coins */
+  {
+    signed scores[4];
+
+    for (unsigned i = 0; i < 4; i++)
+      scores[i] = players[i].stars * 1000 + players[i].coins;
+    setCanonicalPlacements(players, scores);
+  }
 }
 
 void MarioPartyGcnHost::startMinigame(void)
@@ -647,7 +656,7 @@ void MarioPartyGcnHost::startMinigame(void)
       .arg(m_Candidates[id].minigame->name ? m_Candidates[id].minigame->name : "(unnamed)")
       .arg(id)));
 
-  emit minigameRequested(m_Candidates[id], players);
+  requestMinigame(m_Candidates[id], players);
 }
 
 void MarioPartyGcnHost::setCurrentTurn(unsigned turn)

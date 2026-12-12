@@ -849,6 +849,15 @@ void MarioPartyDSHost::readPlayers(DrPlayerArray &players)
       break;
     }
   }
+
+  /* Rank by stars, then coins */
+  {
+    signed scores[4];
+
+    for (i = 0; i < 4; i++)
+      scores[i] = players[i].stars * 1000 + players[i].coins;
+    setCanonicalPlacements(players, scores);
+  }
 }
 
 void MarioPartyDSHost::startMinigame(void)
@@ -869,7 +878,7 @@ void MarioPartyDSHost::startMinigame(void)
           m_candidates[m_slot].minigame->name ? m_candidates[m_slot].minigame->name : "(unnamed)")
         .arg(m_slot)));
 
-  emit minigameRequested(m_candidates[m_slot], players);
+  requestMinigame(m_candidates[m_slot], players);
 }
 
 void MarioPartyDSHost::run(void)

@@ -779,7 +779,7 @@ void MarioPartyN64Host::startMinigame(unsigned index)
       .arg(index)
       .arg(mg->name ? mg->name : "(unnamed)")
       .arg(mg->minigame_id, 2, 16, QChar('0')));
-  emit minigameRequested(m_candidates[index], m_pendingPlayers);
+  requestMinigame(m_candidates[index], m_pendingPlayers);
 }
 
 void MarioPartyN64Host::readPlayers(dr_minigame_type type)
@@ -866,6 +866,15 @@ void MarioPartyN64Host::readPlayers(dr_minigame_type type)
     }
     else
       m_pendingPlayers[i].team_type = DR_TEAM_TYPE_SOLO;
+  }
+
+  /* Rank by stars, then coins */
+  {
+    signed scores[4];
+
+    for (unsigned i = 0; i < 4; i++)
+      scores[i] = m_pendingPlayers[i].stars * 1000 + m_pendingPlayers[i].coins;
+    setCanonicalPlacements(m_pendingPlayers, scores);
   }
 }
 
