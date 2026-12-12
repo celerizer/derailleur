@@ -507,12 +507,22 @@ StarFox64::StarFox64(QObject *parent)
   /* Per-port remaps on top of the base N64 layout */
   for (port = 0; port < 4; port++)
   {
+    QRetroInputJoypad &joypad = core()->input()->joypads()[port];
+
     /* X = C-Left (alt map: core L) */
     core()->input()->remapButton(port, RETRO_DEVICE_ID_JOYPAD_X, RETRO_DEVICE_ID_JOYPAD_L);
     /* B = C-Down (alt map: core A) */
     core()->input()->remapButton(port, RETRO_DEVICE_ID_JOYPAD_B, RETRO_DEVICE_ID_JOYPAD_A);
     /* Y = B (alt map: core Y) */
     core()->input()->remapButton(port, RETRO_DEVICE_ID_JOYPAD_Y, RETRO_DEVICE_ID_JOYPAD_Y);
+
+    /* D-pad up = somersault, down = U-turn */
+    joypad.addButtonRemap(RETRO_DEVICE_ID_JOYPAD_UP, RETRO_DEVICE_ID_JOYPAD_L);
+    joypad.addButtonRemap(RETRO_DEVICE_ID_JOYPAD_DOWN, RETRO_DEVICE_ID_JOYPAD_A);
+    joypad.setButtonAxis(RETRO_DEVICE_ID_JOYPAD_UP, RETRO_DEVICE_INDEX_ANALOG_LEFT,
+      RETRO_DEVICE_ID_ANALOG_Y, 32767);
+    joypad.setButtonAxis(RETRO_DEVICE_ID_JOYPAD_DOWN, RETRO_DEVICE_INDEX_ANALOG_LEFT,
+      RETRO_DEVICE_ID_ANALOG_Y, 32767);
   }
 }
 
@@ -536,7 +546,7 @@ void StarFox64::onPrepare(const DrGameData &data)
 
 void StarFox64::onLoad(const DrGameData &data)
 {
-  (void)data; /* players cached by the base; m_minigame set by the base */
+  (void)data;
   m_minigameFrames = 0;
   m_winners = 0;
   m_soloSlot = -1;
@@ -548,6 +558,8 @@ void StarFox64::onLoad(const DrGameData &data)
   }
 
   m_retro->loadState(state());
+
+  muteForFrames(60);
 
   /* Engine glow: pick the color by player number rather than level type */
   m_retro->writeValueForFrames(SF64_ENGINE_GLOW_LOAD_PLAYER_OP, SF64_ENGINE_GLOW_LOAD_PLAYER, 30);
