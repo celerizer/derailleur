@@ -153,6 +153,7 @@ bool DrDebugCore::launch(const QString &corePath, const QString &contentPath)
   dr_cl_register();
 
   core = new QRetro();
+  core->options()->setConfigAccess(QRetroOptions::NoRead);
   m_Logger->attachCore(core);
 
   if (!core->loadCore(core_path.constData()))

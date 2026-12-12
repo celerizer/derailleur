@@ -13,21 +13,13 @@
 
 class QWidget;
 
-/// Applies one Wii Remote control layout to `port`'s joypad on `core`: button and
-/// stick remaps that make a pad stand in for how the game expects the remote to
-/// be held (see dr_wii_control). Layouts are written for the upright WiiMote
-/// controller type and translated when the port is on the sideways one.
+/// Applies a Wii Remote control layout to a port's joypad
 void dr_apply_wii_control(QRetro *core, unsigned port, dr_wii_control control);
 
-/// Pushes the global, user-facing core options (see DrSettings) into `core`.
-/// Call it once per QRetro, right after it is constructed -- values for options
-/// the core hasn't registered yet are held and applied when it does. Every
-/// setting is written both ways (on *and* off), because a value that lands in
-/// the core's own ini would otherwise outlive the user turning it back off.
+/// Applies the user's global core options to a newly constructed core
 void dr_apply_global_core_options(QRetro *core, dr_core which);
 
-/// Pushes the current global core options into every QRetro that has had them
-/// applied, so a changed setting reaches cores that already exist.
+/// Reapplies the global core options to every existing core
 void dr_reapply_global_core_options(void);
 
 class DrRetro : public QObject
@@ -39,94 +31,79 @@ public:
     : QObject(parent)
   {
   }
-  ~DrRetro() { delete m_core; }
+  ~DrRetro(void) { delete m_core; }
 
-  QRetro *core() const { return m_core; }
-  bool isValid() const { return m_valid; }
+  QRetro *core(void) const { return m_core; }
+  bool isValid(void) const { return m_valid; }
 
-  /// Takes ownership of `core`, replacing any previous one.
+  /// Takes ownership of a core, replacing any previous one
   virtual void setCore(QRetro *core)
   {
     delete m_core;
     m_core = core;
+
+    /* All core options are set programmatically */
+    if (m_core)
+      m_core->options()->setConfigAccess(QRetroOptions::NoRead);
   }
 
-  /// Standard setup for a guest that owns a core: creates the QRetro, records the
-  /// core (a dr_core) and ROM (a filename under the roms dir) so the base can load
-  /// them lazily on the first launch, verifies the ROM exists (dropping isValid()
-  /// if not), and installs the core. Plain DrRetro; DrRetroN64 also applies its
-  /// N64 button remaps. `saving` toggles the core's SRAM writes (off by default).
+  /// Creates a core that loads with a ROM on first boot; invalid if the ROM is missing
   virtual void init(dr_core core, const QString &rom, bool saving = false);
 
-  /// As above, but loads the core by filename instead of a dr_core: a bare name
-  /// (no extension) is looked up in the cores dir, a path is used as-is. Global
-  /// core options aren't applied, since they're keyed by dr_core.
+  /// As above, with the core given by name or path, and no global core options
   void init(const QString &core, const QString &rom, bool saving = false);
 
-  /// Core library and content paths, loaded lazily by boot(). Set by init(), or
-  /// directly for cores set up by hand.
-  std::string corePath() const { return m_corePath; }
-  std::string gamePath() const { return m_gamePath; }
+  /// Core library and content paths, loaded on first boot
+  std::string corePath(void) const { return m_corePath; }
+  std::string gamePath(void) const { return m_gamePath; }
   void setCorePath(const std::string &path) { m_corePath = path; }
   void setGamePath(const std::string &path) { m_gamePath = path; }
 
-  /// Loads the core library, once, before the first content load. The default
-  /// dlopens corePath(); override for cores that need custom loading (e.g.
-  /// DrRetroDolphin patches its library first). Returns false if it can't load.
-  virtual bool loadCore();
+  /// Loads the core library before the first content load; false on failure
+  virtual bool loadCore(void);
 
-  /// Boots the core lazily and calls `onBooted` once it has run `frames` frames.
-  /// The first call loads the core and content and starts it; later calls just
-  /// re-run `onBooted` on the next frame. Audio is held muted through the boot
-  /// window when the user asked for it. `onBooted` runs on the timing thread;
-  /// the window container is resized on the GUI thread after it. Returns false
-  /// if the core can't load.
+  /// Boots the core if needed, then calls `onBooted` on the timing thread after
+  /// `frames` frames; false if the core can't load
   bool boot(unsigned frames, std::function<void()> onBooted);
 
-  /// Whether a boot() countdown is in progress.
-  bool booting() const { return m_bootCountdown > 0; }
+  /// Whether a boot countdown is in progress
+  bool booting(void) const { return m_bootCountdown > 0; }
 
-  /// Whether the core is loaded (boot() has run and shutdown() hasn't since).
-  bool booted() const { return m_booted; }
+  /// Whether the core is loaded
+  bool booted(void) const { return m_booted; }
 
-  /// Unloads a booted core and its content to give back their memory; the next
-  /// boot() loads both again from scratch. GUI thread only, and only while the
-  /// core isn't in use (not the current context).
-  void shutdown();
+  /// Unloads the core and content to free memory; GUI thread only, while not in use
+  void shutdown(void);
 
-  /// Loads <state directory>/<name>.state.zip (see DrPaths), logs the result, and
-  /// returns whether it loaded.
+  /// Loads a named state from the state directory; false on failure
   bool loadState(const char *name);
 
-  /// Pushes a mini-game's emulation quirks (see dr_emulation_quirk_t) into the
-  /// core's options. Options the core doesn't have are ignored.
+  /// Applies a mini-game's emulation quirks to the core's options
   void applyQuirks(const dr_mp_minigame_t *minigame);
 
-  /// A window container around the core, focusable without a click.
+  /// A window container around the core, focusable without a click
   QWidget *createWidget(QWidget *parent);
 
-  /// Resizes the core's window to fill its container. Must run on the GUI thread.
-  void resizeToContainer();
+  /// Resizes the core's window to fill its container; GUI thread only
+  void resizeToContainer(void);
 
-  virtual void pause()
+  virtual void pause(void)
   {
     if (m_core)
       m_core->pause();
   }
-  virtual void unpause()
+  virtual void unpause(void)
   {
     if (m_core)
       m_core->unpause();
   }
-  virtual void startCore()
+  virtual void startCore(void)
   {
     if (m_core)
       m_core->startCore();
   }
 
-  /// Puts every port on one Wii control layout, for a context that doesn't vary
-  /// it per player (a board, a menu). Guests that split solo/team layouts per
-  /// mini-game use DrGuestWii::applyControlRemap instead.
+  /// Applies one Wii control layout to every port
   void applyWiiControls(dr_wii_control control);
 
 public:
@@ -159,7 +136,8 @@ public:
    * @param endianness The endianness, if different from the core's default
    */
   template <typename T>
-  dr_error readValue(T *out, const dr_value_t &value, dr_endianness endianness = DR_ENDIANNESS_INVALID)
+  dr_error readValue(
+    T *out, const dr_value_t &value, dr_endianness endianness = DR_ENDIANNESS_INVALID)
   {
     static_assert(std::is_arithmetic<T>::value, "Invalid type to read into");
     dr_error err = DR_OK;
@@ -168,73 +146,73 @@ public:
     {
     case DR_VALUE_TYPE_S8:
     {
-      int8_t v = 0;
-      err = reads8(&v, value.address, endianness);
-      *out = static_cast<T>(v);
+      int8_t result = 0;
+      err = reads8(&result, value.address, endianness);
+      *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_U8:
     {
-      uint8_t v = 0;
-      err = readu8(&v, value.address, endianness);
-      *out = static_cast<T>(v);
+      uint8_t result = 0;
+      err = readu8(&result, value.address, endianness);
+      *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_S16:
     {
-      int16_t v = 0;
-      err = reads16(&v, value.address, endianness);
-      *out = static_cast<T>(v);
+      int16_t result = 0;
+      err = reads16(&result, value.address, endianness);
+      *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_U16:
     {
-      uint16_t v = 0;
-      err = readu16(&v, value.address, endianness);
-      *out = static_cast<T>(v);
+      uint16_t result = 0;
+      err = readu16(&result, value.address, endianness);
+      *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_S32:
     {
-      int32_t v = 0;
-      err = reads32(&v, value.address, endianness);
-      *out = static_cast<T>(v);
+      int32_t result = 0;
+      err = reads32(&result, value.address, endianness);
+      *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_U32:
     case DR_VALUE_TYPE_POINTER:
     {
-      uint32_t v = 0;
-      err = readu32(&v, value.address, endianness);
-      *out = static_cast<T>(v);
+      uint32_t result = 0;
+      err = readu32(&result, value.address, endianness);
+      *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_S64:
     {
-      int64_t v = 0;
-      err = reads64(&v, value.address, endianness);
-      *out = static_cast<T>(v);
+      int64_t result = 0;
+      err = reads64(&result, value.address, endianness);
+      *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_U64:
     {
-      uint64_t v = 0;
-      err = readu64(&v, value.address, endianness);
-      *out = static_cast<T>(v);
+      uint64_t result = 0;
+      err = readu64(&result, value.address, endianness);
+      *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_FLOAT:
     {
-      float v = 0;
-      err = readf32(&v, value.address, endianness);
-      *out = static_cast<T>(v);
+      float result = 0;
+      err = readf32(&result, value.address, endianness);
+      *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_DOUBLE:
     {
-      double v = 0;
-      err = readf64(&v, value.address, endianness);
-      *out = static_cast<T>(v);
+      double result = 0;
+      err = readf64(&result, value.address, endianness);
+      *out = static_cast<T>(result);
       break;
     }
     default:
@@ -251,7 +229,8 @@ public:
    * @param endianness The endianness, if different from the core's default
    */
   template <typename T>
-  dr_error writeValue(T val, const dr_value_t &value, dr_endianness endianness = DR_ENDIANNESS_INVALID)
+  dr_error writeValue(
+    T val, const dr_value_t &value, dr_endianness endianness = DR_ENDIANNESS_INVALID)
   {
     if constexpr (std::is_enum<T>::value)
       return writeValue(static_cast<std::underlying_type_t<T>>(val), value, endianness);
@@ -289,26 +268,27 @@ public:
   }
 
   void log(unsigned level, const char *message);
-  void writeForFrames(
-    size_t addr, const void *value, unsigned bytes, unsigned frames, dr_endianness endianness = DR_ENDIANNESS_INVALID);
+  void writeForFrames(size_t addr, const void *value, unsigned bytes, unsigned frames,
+    dr_endianness endianness = DR_ENDIANNESS_INVALID);
   void writeValueForFrames(int64_t val, const dr_value_t &value, unsigned frames,
     dr_endianness endianness = DR_ENDIANNESS_INVALID);
-  void clearFrameWrites();
-  void tickFrameWrites();
+  void clearFrameWrites(void);
+  void tickFrameWrites(void);
 
   QRetro *m_core = nullptr;
   bool m_valid = true;
-  std::string m_corePath; // core library path, for the lazy first-launch load
-  std::string m_gamePath; // content path, for the lazy first-launch load
-  QWidget *m_container = nullptr; // window container from createWidget()
+  std::string m_corePath;
+  std::string m_gamePath;
+  QWidget *m_container = nullptr;
 
 protected:
-  /// The endianness used for memory r/w
+  /// Default endianness for memory access
   dr_endianness m_endianness = DR_ENDIANNESS_LITTLE;
-  dr_endianness resolveEndianness(dr_endianness e) const
+  dr_endianness resolveEndianness(dr_endianness endianness) const
   {
-    return e == DR_ENDIANNESS_INVALID ? m_endianness : e;
+    return endianness == DR_ENDIANNESS_INVALID ? m_endianness : endianness;
   }
+
 private:
   struct FrameWrite
   {
@@ -319,11 +299,8 @@ private:
   };
   QList<FrameWrite> m_frameWrites;
 
-  /// Records the core and content paths for init(), dropping isValid() if the
-  /// ROM is missing.
   void setPaths(const QString &corePath, const QString &rom);
 
-  /* boot() state */
   bool m_booted = false;
   bool m_bootHookInstalled = false;
   int m_bootCountdown = 0;
