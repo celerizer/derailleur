@@ -6,6 +6,16 @@
         <file>assets/minigame-icon/battle-mp7.png</file>
         <file>assets/minigame-icon/battle-mp8.png</file>
         <file>assets/char/0.png</file>
+        <file>assets/titlescreen/banjotooie.png</file>
+        <file>assets/titlescreen/donkeykong64.png</file>
+        <file>assets/titlescreen/drmario64.png</file>
+        <file>assets/titlescreen/drrobotniksmeanbeanmachine.png</file>
+        <file>assets/titlescreen/familyparty30greatgames.png</file>
+        <file>assets/titlescreen/kirby64.png</file>
+        <file>assets/titlescreen/mariogolf.png</file>
+        <file>assets/titlescreen/mariokart64.png</file>
+        <file>assets/titlescreen/mariokartdoubledash.png</file>
+        <file>assets/titlescreen/mariokartwii.png</file>
         <file>assets/titlescreen/marioparty1.png</file>
         <file>assets/titlescreen/marioparty2.png</file>
         <file>assets/titlescreen/marioparty3.png</file>
@@ -14,7 +24,21 @@
         <file>assets/titlescreen/marioparty6.png</file>
         <file>assets/titlescreen/marioparty7.png</file>
         <file>assets/titlescreen/marioparty8.png</file>
+        <file>assets/titlescreen/marioparty9.png</file>
+        <file>assets/titlescreen/mariopartyadvance.png</file>
         <file>assets/titlescreen/mariopartyds.png</file>
+        <file>assets/titlescreen/mariosuperstarbaseball.png</file>
+        <file>assets/titlescreen/mariotennis.png</file>
+        <file>assets/titlescreen/marykateandashleysweet16licensedtodrive.png</file>
+        <file>assets/titlescreen/pokemonstadium.png</file>
+        <file>assets/titlescreen/pokemonstadium2.png</file>
+        <file>assets/titlescreen/sonicandthesecretrings.png</file>
+        <file>assets/titlescreen/sonicshuffle.png</file>
+        <file>assets/titlescreen/starfox64.png</file>
+        <file>assets/titlescreen/supermariobros3.png</file>
+        <file>assets/titlescreen/supersmashbros.png</file>
+        <file>assets/titlescreen/wiiparty.png</file>
+        <file>assets/titlescreen/yoshisisland.png</file>
         <file>assets/player-32px/n64/1.png</file>
         <file>assets/player-32px/n64/2.png</file>
         <file>assets/player-32px/n64/3.png</file>
