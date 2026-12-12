@@ -13,6 +13,9 @@ static const char *const DERAILLEUR_RELEASE_STRING = "r15";
 #define DR_CONTROL_PORT_P4 3
 #define DR_CONTROL_PORT_SIZE 4
 
+#define DR_DEFAULT_WINDOW_WIDTH 1040
+#define DR_DEFAULT_WINDOW_HEIGHT 585
+
 /* Enums */
 
 /* A character, as decided by the board context */

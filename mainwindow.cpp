@@ -130,7 +130,7 @@ MainWindow::MainWindow(QWidget *parent)
 
   m_Tools->revealTools(tr("Start Game"));
 
-  resize(1040, 585);
+  resize(DR_DEFAULT_WINDOW_WIDTH, DR_DEFAULT_WINDOW_HEIGHT);
 }
 
 void MainWindow::closeEvent(QCloseEvent *e)
