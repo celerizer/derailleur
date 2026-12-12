@@ -96,6 +96,18 @@
         <file>assets/ui/hop_base.png</file>
         <file>assets/ui/bumper_base.png</file>
         <file>assets/ui/smash_background.png</file>
+        <file>assets/mariotennis/toadette_spot.png</file>
+        <file>assets/mariotennis/toadette_racket.png</file>
+        <file>assets/mariotennis/toadette_vest.png</file>
+        <file>assets/mariotennis/toadette_sleeve.png</file>
+        <file>assets/mariotennis/drybones_shell.png</file>
+        <file>assets/mariotennis/drybones_belly.png</file>
+        <file>assets/mariotennis/drybones_eye.png</file>
+        <file>assets/mariotennis/blooper_robe.png</file>
+        <file>assets/mariotennis/blooper_racket.png</file>
+        <file>assets/mariotennis/blooper_mask.png</file>
+        <file>assets/mariotennis/blooper_mouth.png</file>
+        <file>assets/mariotennis/blooper_belt.png</file>
         <file>assets/sweet16/portrait/mary_kate.png</file>
         <file>assets/sweet16/portrait/ashley.png</file>
         <file>assets/sweet16/portrait/claire.png</file>
