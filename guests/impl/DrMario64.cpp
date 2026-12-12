@@ -48,10 +48,13 @@ typedef enum
   DM64_CHARACTER_BLUEVIRUS_1P = 18
 } dm64_character;
 
-static const dr_value_t DM64_CHARACTER_P1 = { 0x80123790, DR_VALUE_TYPE_S32 };
-static const dr_value_t DM64_CHARACTER_P2 = { 0x80123B54, DR_VALUE_TYPE_S32 };
-static const dr_value_t DM64_CHARACTER_P3 = { 0x80123F18, DR_VALUE_TYPE_S32 };
-static const dr_value_t DM64_CHARACTER_P4 = { 0x801242DC, DR_VALUE_TYPE_S32 };
+static const dr_value_t DM64_CHARACTER[4] =
+{
+  { 0x80123790, DR_VALUE_TYPE_S32 },
+  { 0x80123B54, DR_VALUE_TYPE_S32 },
+  { 0x80123F18, DR_VALUE_TYPE_S32 },
+  { 0x801242DC, DR_VALUE_TYPE_S32 }
+};
 
 typedef enum
 {
@@ -567,10 +570,6 @@ void DrMario64::onLoad(const DrGameData &data)
 /* Match setup -- written continuously until ingame so menu doesn't trample it */
 void DrMario64::writeSettings(void)
 {
-  static const dr_value_t *character[4] =
-  {
-    &DM64_CHARACTER_P1, &DM64_CHARACTER_P2, &DM64_CHARACTER_P3, &DM64_CHARACTER_P4
-  };
   unsigned slot;
 
   m_retro->writeValue(m_settings.player_count == 2 ? DM64_GAMESEL_2PLAY : DM64_GAMESEL_4PLAY, DM64_GAMESEL);
@@ -588,7 +587,7 @@ void DrMario64::writeSettings(void)
   for (slot = 0; slot < 4; slot++)
   {
     m_retro->writeValue(m_settings.controller[slot], DM64_MAIN_JOY[slot]);
-    m_retro->writeValue(m_settings.character[slot], *character[slot]);
+    m_retro->writeValue(m_settings.character[slot], DM64_CHARACTER[slot]);
     m_retro->writeValue(m_settings.think_type[slot], DM64_THINK_TYPE[slot]);
     m_retro->writeValue(m_settings.is_cpu[slot], DM64_IS_CPU[slot]);
     m_retro->writeValue(m_settings.cpu_level[slot], DM64_CPU_LEVEL[slot]);
@@ -650,7 +649,7 @@ void DrMario64::onFrame(void)
   log(DR_LOG_INFO, qPrintable(QString("round over: results %1/%2/%3/%4, winners 0x%5")
     .arg(cnd[0]).arg(cnd[1]).arg(cnd[2]).arg(cnd[3]).arg(m_winners, 1, 16)));
 
-  finish(60 * 7);
+  finish(60 * 8 + 15);
 }
 
 dr_sync_validator_t DrMario64::syncValidator(void)
