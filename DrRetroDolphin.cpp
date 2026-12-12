@@ -62,7 +62,7 @@ static QString dr_dolphin_patch_core(const QString &originalPath, const QString 
   return destPath;
 }
 
-bool DrRetroDolphin::loadCore()
+bool DrRetroDolphin::loadCore(void)
 {
   const QString basePath = QString::fromStdString(corePath());
   const QString patchedPath = dr_dolphin_patch_core(basePath, m_subdir);

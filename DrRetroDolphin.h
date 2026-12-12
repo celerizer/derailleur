@@ -22,7 +22,7 @@ public:
 
   /// Extra options set when the library opens. Terminated by a null key.
   void setOptions(const dr_core_option_t *options) { m_options = options; }
-  bool loadCore() override;
+  bool loadCore(void) override;
 
 private:
   QString m_subdir;

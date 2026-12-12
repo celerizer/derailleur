@@ -13,7 +13,7 @@ void DrHostRetro::setRetro(DrRetro *retro)
     connect(m_retro, &DrRetro::logMessage, this, &DrHost::logMessage);
 }
 
-void DrHostRetro::startCore()
+void DrHostRetro::startCore(void)
 {
   QRetro *c = core();
 

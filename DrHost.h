@@ -80,7 +80,7 @@ public:
   /// The board's content path.
   virtual std::string gamePath() const { return std::string{}; }
 
-  virtual void startCore() {}
+  virtual void startCore(void) {}
   virtual void pause() {}
   virtual void unpause() {}
 

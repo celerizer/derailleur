@@ -22,7 +22,7 @@ public:
   std::string gamePath() const override { return m_retro ? m_retro->gamePath() : std::string{}; }
 
   /// Starts the core and fits it to its widget once it is running.
-  void startCore() override;
+  void startCore(void) override;
   void pause() override { if (m_retro) m_retro->pause(); }
   void unpause() override { if (m_retro) m_retro->unpause(); }
 

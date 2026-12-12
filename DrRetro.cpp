@@ -354,7 +354,7 @@ void DrRetro::setPaths(const QString &corePath, const QString &rom)
   }
 }
 
-bool DrRetro::loadCore()
+bool DrRetro::loadCore(void)
 {
   if (!m_core || m_corePath.empty())
     return false;
@@ -412,7 +412,7 @@ bool DrRetro::boot(unsigned frames, std::function<void()> onBooted)
   return true;
 }
 
-void DrRetro::shutdown()
+void DrRetro::shutdown(void)
 {
   if (!m_core || !m_booted)
     return;
@@ -492,7 +492,7 @@ QWidget *DrRetro::createWidget(QWidget *parent)
   return m_container;
 }
 
-void DrRetro::resizeToContainer()
+void DrRetro::resizeToContainer(void)
 {
   if (m_container && m_core)
     m_core->resize(m_container->width(), m_container->height());
@@ -701,12 +701,12 @@ void DrRetro::writeValueForFrames(int64_t val, const dr_value_t &value, unsigned
     writeForFrames(value.address, &raw, bytes, frames, endianness);
 }
 
-void DrRetro::clearFrameWrites()
+void DrRetro::clearFrameWrites(void)
 {
   m_frameWrites.clear();
 }
 
-void DrRetro::tickFrameWrites()
+void DrRetro::tickFrameWrites(void)
 {
   for (auto it = m_frameWrites.begin(); it != m_frameWrites.end();)
   {
