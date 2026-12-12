@@ -23,6 +23,8 @@ QString DrPaths::corePath(dr_core core) const
     return m_cores + "/fceumm_libretro" + dr_os_extension();
   case DR_CORE_SNES9X:
     return m_cores + "/snes9x_libretro" + dr_os_extension();
+  case DR_CORE_GENESISPLUSGX:
+    return m_cores + "/genesis_plus_gx_libretro" + dr_os_extension();
   case DR_CORE_MELONDSDS:
     return m_cores + "/melondsds_libretro" + dr_os_extension();
   default:
