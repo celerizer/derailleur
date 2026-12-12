@@ -9,22 +9,20 @@ class SmashRemix : public DrGuestN64
 
 public:
   SmashRemix(QObject *parent = nullptr);
-  const char *name() const override { return "Smash Remix"; }
-  dr_guest id() const override { return DR_GUEST_SMASHREMIX; }
-  dr_core coreId() const override { return DR_CORE_MUPEN64PLUSNEXT; }
-  const char *rom() const override { return "smashremix.z64"; }
-  const char *state() const override { return "smashremix"; }
-
+  const char *name(void) const override { return "Smash Remix"; }
+  dr_guest id(void) const override { return DR_GUEST_SMASHREMIX; }
+  dr_core coreId(void) const override { return DR_CORE_MUPEN64PLUSNEXT; }
+  const char *rom(void) const override { return "smashremix.z64"; }
+  const char *state(void) const override { return "smashremix"; }
 
   dr_minigame_result_t result(unsigned index) override;
-  const dr_mp_minigame_t *minigames() const override;
+  const dr_mp_minigame_t *minigames(void) const override;
   void onLoad(const DrGameData &data) override;
   void onPrepare(const DrGameData &data) override;
 
-
 private:
-  void applyPlayers();
-  void writeCharacterIcons();
+  void applyPlayers(void);
+  void writeCharacterIcons(void);
   void onFrame(void);
 
   dr_character m_slotCharacters[4] = {};
@@ -33,7 +31,7 @@ private:
   uint8_t m_winners = 0;
   int m_placement[4] = { -1, -1, -1, -1 };
   unsigned m_eliminationCount = 0;
-  int m_startDelay = 0; // frames to hold the overlay before starting the minigame
+  int m_startDelay = 0; /* frames to hold the overlay before starting the mini-game */
 };
 
 #endif

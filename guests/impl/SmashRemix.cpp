@@ -25,6 +25,13 @@ static const dr_mp_minigame_t SR_MINIGAMES[] = {
   { nullptr, DR_MINIGAME_INVALID, 0xFF, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
 };
 
+static const dr_value_t SR_BGM_VOLUME_TIMER = { 0x8009D978, DR_VALUE_TYPE_S32 };
+static const dr_value_t SR_BGM_VOLUME = { 0x8009D97C, DR_VALUE_TYPE_FLOAT };
+static const dr_value_t SR_BGM_VOLUME_RATE = { 0x8009D980, DR_VALUE_TYPE_FLOAT };
+
+/* u8 stock rule, minus one; every fighter spawns with this many stocks */
+static const dr_value_t SR_STOCK_RULE = { 0x800a4d0f, DR_VALUE_TYPE_U8 };
+
 /* Whether the game is in team battle mode */
 static const dr_value_t SR_GAME_TYPE = { 0x800a4d0a, DR_VALUE_TYPE_U8 };
 static const dr_value_t SR_STAGE = { 0x800a4d09, DR_VALUE_TYPE_U8 };
@@ -92,7 +99,7 @@ static const dr_value_t SR_PORT[4] = {
   { 0x800a4e8e, DR_VALUE_TYPE_U8 }
 };
 
-/* The color drawn behind the percentage, should match SR_PORT */
+/* The color drawn behind the percentage, should match `SR_PORT` */
 static const dr_value_t SR_PORT_COLOR[4] = {
   { 0x800a4d30, DR_VALUE_TYPE_U8 },
   { 0x800a4da4, DR_VALUE_TYPE_U8 },
@@ -157,7 +164,7 @@ typedef enum
 /* Which items are allowed to spawn, a u32 bitfield.
  *
  * Bits 0-3 are the containers (capsule, crate, barrel, egg) and bits 4-6 the
- * recovery items. From bit 7 up the bits follow sr_item, so item N is bit
+ * recovery items. From bit 7 up the bits follow `sr_item`, so item N is bit
  * (N + 6):
  *
  *   beam sword 0x00000080, home run bat 0x00000100, fan 0x00000200,
@@ -198,7 +205,7 @@ static uint32_t sr_item_mask(const sr_item *items, unsigned count)
   return mask;
 }
 
-/* Native character ids. Not every one has a dr_character to map onto: the table
+/* Native character ids. Not every one has a `dr_character` to map onto: the table
  * below only covers those the Mario Party roster can stand in for. */
 typedef enum
 {
@@ -295,21 +302,21 @@ static const sr_character_t SR_CHARACTER_ID[] = {
   { DR_CHARACTER_WARIO, SR_CHARACTER_WARIO, 0x00 },
   { DR_CHARACTER_DONKEY_KONG, SR_CHARACTER_DONKEY_KONG, 0x00 },
 
-  { DR_CHARACTER_WALUIGI, SR_CHARACTER_LUIGI, 0x04 }, // Luigi (purple)
-  { DR_CHARACTER_DAISY, SR_CHARACTER_PEACH, 0x01 }, // Peach (yellow)
+  { DR_CHARACTER_WALUIGI, SR_CHARACTER_LUIGI, 0x04 }, /* Luigi (purple) */
+  { DR_CHARACTER_DAISY, SR_CHARACTER_PEACH, 0x01 }, /* Peach (yellow) */
 
-  { DR_CHARACTER_TOAD, SR_CHARACTER_NESS, 0x04 }, // Ness (white)
-  { DR_CHARACTER_BOO, SR_CHARACTER_KIRBY, 0x05 }, // Kirby (white)
-  { DR_CHARACTER_KOOPA_KID, SR_CHARACTER_BOWSER, 0x00 }, // Bowser
-  { DR_CHARACTER_KOOPA_KID_R, SR_CHARACTER_BOWSER, 0x01 }, // Bowser (red)
-  { DR_CHARACTER_KOOPA_KID_G, SR_CHARACTER_BOWSER, 0x04 }, // Bowser (green)
-  { DR_CHARACTER_KOOPA_KID_B, SR_CHARACTER_BOWSER, 0x02 }, // Bowser (blue)
+  { DR_CHARACTER_TOAD, SR_CHARACTER_NESS, 0x04 }, /* Ness (white) */
+  { DR_CHARACTER_BOO, SR_CHARACTER_KIRBY, 0x05 }, /* Kirby (white) */
+  { DR_CHARACTER_KOOPA_KID, SR_CHARACTER_BOWSER, 0x00 }, /* Bowser */
+  { DR_CHARACTER_KOOPA_KID_R, SR_CHARACTER_BOWSER, 0x01 }, /* Bowser (red) */
+  { DR_CHARACTER_KOOPA_KID_G, SR_CHARACTER_BOWSER, 0x04 }, /* Bowser (green) */
+  { DR_CHARACTER_KOOPA_KID_B, SR_CHARACTER_BOWSER, 0x02 }, /* Bowser (blue) */
 
-  { DR_CHARACTER_TOADETTE, SR_CHARACTER_LUCAS, 0x02 }, // Lucas (pink)
-  { DR_CHARACTER_BIRDO, SR_CHARACTER_YOSHI, 0x04 }, // Yoshi (pink)
-  { DR_CHARACTER_DRY_BONES, SR_CHARACTER_BOWSER, 0x03 }, // Bowser (black)
-  { DR_CHARACTER_BLOOPER, SR_CHARACTER_MEWTWO, 0x05 }, // Mewtwo (cyan)
-  { DR_CHARACTER_HAMMER_BRO, SR_CHARACTER_DEDEDE, 0x04 }, // Dedede (green)
+  { DR_CHARACTER_TOADETTE, SR_CHARACTER_LUCAS, 0x02 }, /* Lucas (pink) */
+  { DR_CHARACTER_BIRDO, SR_CHARACTER_YOSHI, 0x04 }, /* Yoshi (pink) */
+  { DR_CHARACTER_DRY_BONES, SR_CHARACTER_BOWSER, 0x03 }, /* Bowser (black) */
+  { DR_CHARACTER_BLOOPER, SR_CHARACTER_MEWTWO, 0x05 }, /* Mewtwo (cyan) */
+  { DR_CHARACTER_HAMMER_BRO, SR_CHARACTER_DEDEDE, 0x04 }, /* Dedede (green) */
 };
 
 typedef enum
@@ -763,7 +770,7 @@ static const sr_stage_t SR_STAGES[] = {
   { SR_STAGE_HTP_FALL, "How to Play (Fall)", false },
 };
 
-static const sr_stage_t *srRandomStage(void)
+static const sr_stage_t *sr_random_stage(void)
 {
   unsigned count = 0;
   unsigned pick;
@@ -786,17 +793,28 @@ static const sr_stage_t *srRandomStage(void)
 
 void SmashRemix::onFrame(void)
 {
-  /* After the ~3s hold, start the minigame — which fades the overlay and unmutes. */
+  signed stocks[4];
+  unsigned slot;
+
+  /* Mute music on explanation: hold a zero-volume fade so the audio thread keeps
+   * applying volume 0, including to any track that starts later */
+  if (isExplanation())
+  {
+    m_retro->writeValue(0.0f, SR_BGM_VOLUME);
+    m_retro->writeValue(0.0f, SR_BGM_VOLUME_RATE);
+    m_retro->writeValue(1, SR_BGM_VOLUME_TIMER);
+  }
+
+  /* After the hold, start the mini-game, which fades the overlay and unmutes */
   if (m_startDelay > 0 && --m_startDelay == 0)
     start();
 
   if (!m_minigame || !m_minigameActive)
     return;
 
-  signed stocks[4];
-  for (unsigned i = 0; i < 4; i++)
+  for (slot = 0; slot < 4; slot++)
   {
-    if (m_retro->readValue(&stocks[i], SR_STOCKS[i]) != DR_OK)
+    if (m_retro->readValue(&stocks[slot], SR_STOCKS[slot]) != DR_OK)
       return;
   }
 
@@ -804,19 +822,22 @@ void SmashRemix::onFrame(void)
   {
     if (m_minigame->type == DR_MINIGAME_DUEL)
     {
-      for (unsigned slot = 0; slot < 4; slot++)
+      for (slot = 0; slot < 4; slot++)
       {
-        int idx = m_slotToIndex[slot];
-        if (idx < 0 || stocks[slot] >= 0)
+        unsigned winner_slot;
+
+        if (m_slotToIndex[slot] < 0 || stocks[slot] >= 0)
           continue;
-        for (unsigned wslot = 0; wslot < 4; wslot++)
+        for (winner_slot = 0; winner_slot < 4; winner_slot++)
         {
-          int widx = m_slotToIndex[wslot];
-          if (widx >= 0 && wslot != slot && stocks[wslot] >= 0)
+          const int winner = m_slotToIndex[winner_slot];
+
+          if (winner >= 0 && winner_slot != slot && stocks[winner_slot] >= 0)
           {
-            m_winners |= (1u << widx);
+            m_winners |= (1u << winner);
             log(DR_LOG_INFO,
-              qPrintable(QString("%1 wins!").arg(dr_character_name(m_slotCharacters[wslot]))));
+              qPrintable(
+                QString("%1 wins!").arg(dr_character_name(m_slotCharacters[winner_slot]))));
           }
         }
         finish(120);
@@ -825,33 +846,35 @@ void SmashRemix::onFrame(void)
     }
     else if (m_minigame->type == DR_MINIGAME_BATTLE)
     {
-      for (unsigned slot = 0; slot < 4; slot++)
+      for (slot = 0; slot < 4; slot++)
       {
-        int idx = m_slotToIndex[slot];
-        if (idx < 0)
+        const int player = m_slotToIndex[slot];
+
+        if (player < 0)
           continue;
         if (m_prevStocks[slot] == -2)
         {
           m_prevStocks[slot] = stocks[slot];
           continue;
         }
-        if (m_prevStocks[slot] >= 0 && stocks[slot] < 0 && m_placement[idx] == -1)
+        if (m_prevStocks[slot] >= 0 && stocks[slot] < 0 && m_placement[player] == -1)
         {
-          m_placement[idx] = 3 - (int)m_eliminationCount++;
-          log(DR_LOG_INFO,
-            qPrintable(QString("%1 eliminated (%2th)").arg(
-              dr_character_name(m_slotCharacters[slot])).arg(m_placement[idx] + 1)));
+          m_placement[player] = 3 - (int)m_eliminationCount++;
+          log(DR_LOG_INFO, qPrintable(QString("%1 eliminated (%2th)")
+                               .arg(dr_character_name(m_slotCharacters[slot]))
+                               .arg(m_placement[player] + 1)));
         }
         m_prevStocks[slot] = stocks[slot];
       }
       if (m_eliminationCount >= 3)
       {
-        for (unsigned slot = 0; slot < 4; slot++)
+        for (slot = 0; slot < 4; slot++)
         {
-          int idx = m_slotToIndex[slot];
-          if (idx >= 0 && m_placement[idx] == -1)
+          const int player = m_slotToIndex[slot];
+
+          if (player >= 0 && m_placement[player] == -1)
           {
-            m_placement[idx] = 0;
+            m_placement[player] = 0;
             log(DR_LOG_INFO,
               qPrintable(QString("%1 wins!").arg(dr_character_name(m_slotCharacters[slot]))));
           }
@@ -862,8 +885,9 @@ void SmashRemix::onFrame(void)
     else
     {
       unsigned total_stocks = 0;
-      for (unsigned i = 0; i < 4; i++)
-        total_stocks += (unsigned)(stocks[i] + 1);
+
+      for (slot = 0; slot < 4; slot++)
+        total_stocks += (unsigned)(stocks[slot] + 1);
 
       if (total_stocks == 0)
       {
@@ -874,7 +898,7 @@ void SmashRemix::onFrame(void)
       {
         if (total_stocks == 1)
         {
-          for (unsigned slot = 0; slot < 4; slot++)
+          for (slot = 0; slot < 4; slot++)
           {
             if (stocks[slot] >= 0)
             {
@@ -890,28 +914,31 @@ void SmashRemix::onFrame(void)
       else
       {
         /* Team game (2v2 or 1v3): a side wins when the opposing side has no stocks */
-        unsigned teamStocks[2] = {};
-        for (unsigned slot = 0; slot < 4; slot++)
+        unsigned team_stocks[2] = { 0, 0 };
+        int winning_team = -1;
+
+        for (slot = 0; slot < 4; slot++)
         {
-          int idx = m_slotToIndex[slot];
-          if (idx >= 0 && m_players[idx].team_id < 2)
-            teamStocks[m_players[idx].team_id] += (unsigned)(stocks[slot] + 1);
+          const int player = m_slotToIndex[slot];
+
+          if (player >= 0 && m_players[player].team_id < 2)
+            team_stocks[m_players[player].team_id] += (unsigned)(stocks[slot] + 1);
         }
 
-        int winningTeam = -1;
-        if (teamStocks[0] == 0 && teamStocks[1] > 0)
-          winningTeam = 1;
-        else if (teamStocks[1] == 0 && teamStocks[0] > 0)
-          winningTeam = 0;
+        if (team_stocks[0] == 0 && team_stocks[1] > 0)
+          winning_team = 1;
+        else if (team_stocks[1] == 0 && team_stocks[0] > 0)
+          winning_team = 0;
 
-        if (winningTeam >= 0)
+        if (winning_team >= 0)
         {
-          for (unsigned slot = 0; slot < 4; slot++)
+          for (slot = 0; slot < 4; slot++)
           {
-            int idx = m_slotToIndex[slot];
-            if (idx >= 0 && (int)m_players[idx].team_id == winningTeam)
+            const int player = m_slotToIndex[slot];
+
+            if (player >= 0 && (int)m_players[player].team_id == winning_team)
             {
-              m_winners |= (1u << idx);
+              m_winners |= (1u << player);
               log(DR_LOG_INFO,
                 qPrintable(QString("%1 wins!").arg(dr_character_name(m_slotCharacters[slot]))));
             }
@@ -980,38 +1007,45 @@ static const struct
 /* Series icons are written at this integer multiple of their native size */
 static const int SR_SERIES_ICON_SCALE = 4;
 
-/* Fits art (aspect preserved) centered on a transparent w x h canvas */
-static QImage srFitIcon(const QImage &art, int w, int h)
+/* Fits art, aspect preserved, centered on a transparent canvas */
+static QImage sr_fit_icon(const QImage &art, int width, int height)
 {
-  const QImage scaled = art.scaled(w, h, Qt::KeepAspectRatio, Qt::FastTransformation);
-  QImage icon(w, h, QImage::Format_ARGB32);
+  const QImage scaled = art.scaled(width, height, Qt::KeepAspectRatio, Qt::FastTransformation);
+  QImage icon(width, height, QImage::Format_ARGB32);
+  QPainter painter;
+
   icon.fill(Qt::transparent);
-  QPainter p(&icon);
-  p.drawImage((w - scaled.width()) / 2, (h - scaled.height()) / 2, scaled);
+  painter.begin(&icon);
+  painter.drawImage((width - scaled.width()) / 2, (height - scaled.height()) / 2, scaled);
+  painter.end();
+
   return icon;
 }
 
 SmashRemix::SmashRemix(QObject *parent)
   : DrGuestN64(parent)
 {
+  QRetroInput *input;
+  unsigned port;
+
   m_retro->init(coreId(), rom()); /* also applies N64 remaps */
+  input = core()->input();
 
-  /* Additionally, per-port smash remaps on top of the base N64 layout: */
-  for (unsigned i = 0; i < 4; i++)
+  /* Per-port remaps on top of the base N64 layout */
+  for (port = 0; port < 4; port++)
   {
-    /* ...map all D-pad directions to L (taunt) */
-    m_retro->core()->input()->remapButton(i, RETRO_DEVICE_ID_JOYPAD_UP, RETRO_DEVICE_ID_JOYPAD_SELECT);
-    m_retro->core()->input()->remapButton(i, RETRO_DEVICE_ID_JOYPAD_DOWN, RETRO_DEVICE_ID_JOYPAD_SELECT);
-    m_retro->core()->input()->remapButton(i, RETRO_DEVICE_ID_JOYPAD_LEFT, RETRO_DEVICE_ID_JOYPAD_SELECT);
-    m_retro->core()->input()->remapButton(i, RETRO_DEVICE_ID_JOYPAD_RIGHT, RETRO_DEVICE_ID_JOYPAD_SELECT);
+    /* Every D-pad direction presses L (taunt) */
+    input->remapButton(port, RETRO_DEVICE_ID_JOYPAD_UP, RETRO_DEVICE_ID_JOYPAD_SELECT);
+    input->remapButton(port, RETRO_DEVICE_ID_JOYPAD_DOWN, RETRO_DEVICE_ID_JOYPAD_SELECT);
+    input->remapButton(port, RETRO_DEVICE_ID_JOYPAD_LEFT, RETRO_DEVICE_ID_JOYPAD_SELECT);
+    input->remapButton(port, RETRO_DEVICE_ID_JOYPAD_RIGHT, RETRO_DEVICE_ID_JOYPAD_SELECT);
 
-    /* ...map R2 to Z (shield) */
-    m_retro->core()->input()->remapButton(i, RETRO_DEVICE_ID_JOYPAD_R2, RETRO_DEVICE_ID_JOYPAD_L2);
+    /* R2 presses Z (shield) */
+    input->remapButton(port, RETRO_DEVICE_ID_JOYPAD_R2, RETRO_DEVICE_ID_JOYPAD_L2);
   }
 }
 
-
-const dr_mp_minigame_t *SmashRemix::minigames() const
+const dr_mp_minigame_t *SmashRemix::minigames(void) const
 {
   return SR_MINIGAMES;
 }
@@ -1029,49 +1063,56 @@ void SmashRemix::onPrepare(const DrGameData &data)
   writeCharacterIcons();
 }
 
-void SmashRemix::writeCharacterIcons()
+void SmashRemix::writeCharacterIcons(void)
 {
-  const QString destDir = QString::fromUtf8(SR_HIRES_DIR);
-  QDir().mkpath(destDir);
+  const QString dest_dir = QString::fromUtf8(SR_HIRES_DIR);
+  const QImage background(":/assets/ui/smash_background.png");
+  auto save_to = [&](const QImage &image, const char *file) {
+    const QString dest = dest_dir + "/" + QString::fromUtf8(file);
 
-  auto saveTo = [&](const QImage &img, const char *file) {
-    const QString dest = destDir + "/" + QString::fromUtf8(file);
-    if (!img.save(dest, "PNG"))
+    if (!image.save(dest, "PNG"))
       log(DR_LOG_WARN, qPrintable(QString("failed to write %1").arg(dest)));
   };
 
+  QDir().mkpath(dest_dir);
+
   for (const auto &entry : SR_CHARACTER_ICON_FILES)
   {
-    const QString src = dr_player_icon_32px(m_hostPlatform, entry.character);
-    const QImage art(src);
+    const QImage art(dr_player_icon_32px(m_hostPlatform, entry.character));
+
     if (art.isNull())
     {
-      log(DR_LOG_WARN, qPrintable(QString("no 32px player icon for character %1")
-        .arg(static_cast<int>(entry.character))));
+      log(DR_LOG_WARN,
+        qPrintable(
+          QString("no 32px player icon for character %1").arg(static_cast<int>(entry.character))));
       continue;
     }
-    saveTo(srFitIcon(art, SR_ICON_WIDTH, SR_ICON_HEIGHT), entry.file);
+    save_to(sr_fit_icon(art, SR_ICON_WIDTH, SR_ICON_HEIGHT), entry.file);
   }
 
   /* Series icons all become the Smash symbol */
-  const QImage background(":/assets/ui/smash_background.png");
   if (background.isNull())
   {
     log(DR_LOG_WARN, "no smash background icon");
     return;
   }
   for (const auto &entry : SR_SERIES_ICON_FILES)
-    saveTo(srFitIcon(background, entry.width * SR_SERIES_ICON_SCALE,
-      entry.height * SR_SERIES_ICON_SCALE), entry.file);
+    save_to(sr_fit_icon(
+              background, entry.width * SR_SERIES_ICON_SCALE, entry.height * SR_SERIES_ICON_SCALE),
+      entry.file);
 }
 
 void SmashRemix::onLoad(const DrGameData &data)
 {
   const dr_mp_minigame_t *minigame = data.minigame;
+  const bool team_battle = minigame->type == DR_MINIGAME_2V2 || minigame->type == DR_MINIGAME_1V3;
+  unsigned long random_count;
+  const sr_stage_t *stage;
+  unsigned i;
 
   m_winners = 0;
   m_eliminationCount = 0;
-  for (unsigned i = 0; i < 4; i++)
+  for (i = 0; i < 4; i++)
   {
     m_slotToIndex[i] = -1;
     m_prevStocks[i] = -2;
@@ -1079,24 +1120,24 @@ void SmashRemix::onLoad(const DrGameData &data)
   }
   m_retro->loadState(state());
 
-  /* Use a random selectable stage */
-  unsigned long rc = DrRandom::instance().count();
-  const sr_stage_t *stage = srRandomStage();
+  /* Use a random selectable stage, drawn even in explanation so `DrRandom` stays in step */
+  random_count = DrRandom::instance().count();
+  stage = sr_random_stage();
   log(DR_LOG_INFO, qPrintable(QString("SR stage=%1 (0x%2) randcount=%3")
-                                .arg(stage->name)
-                                .arg(stage->stage, 2, 16, QChar('0'))
-                                .arg(rc)));
+                       .arg(stage->name)
+                       .arg(stage->stage, 2, 16, QChar('0'))
+                       .arg(random_count)));
   m_retro->writeValue(stage->stage, SR_STAGE);
 
-  /* Enable team battle for the 2v2 and 1v3 minigames */
-  bool teamBattle = (minigame->type == DR_MINIGAME_2V2 || minigame->type == DR_MINIGAME_1V3);
-  m_retro->writeValue(teamBattle ? 1 : 0, SR_GAME_TYPE);
+  /* Team battle for the 2v2 and 1v3 mini-games */
+  m_retro->writeValue(team_battle ? 1 : 0, SR_GAME_TYPE);
 
-  /* Remix PKMN spawns Poke Balls and nothing else; every other minigame is
-   * itemless, handing out its start/taunt items directly (see applyPlayers). */
+  /* Remix PKMN spawns Poke Balls and nothing else; every other mini-game is
+   * itemless, handing out start and taunt items per player instead */
   if (minigame->minigame_id == 0x05)
   {
     static const sr_item pkmn_items[] = { SR_ITEM_POKEBALL };
+
     m_retro->writeValue(sr_item_mask(pkmn_items, 1), SR_ITEM_SWITCH);
     m_retro->writeValue(SR_ITEM_FREQUENCY_VERY_HIGH, SR_ITEM_FREQUENCY);
   }
@@ -1110,12 +1151,18 @@ void SmashRemix::onLoad(const DrGameData &data)
   m_retro->writeValue(0, SR_REMIX_ITEM_SWITCH[0]);
   m_retro->writeValue(0, SR_REMIX_ITEM_SWITCH[1]);
 
-  log(DR_LOG_INFO, qPrintable(QString("Smash Remix starting!")));
+  log(DR_LOG_INFO, "Smash Remix starting!");
 
   applyPlayers();
 
-  /* Hold the loading overlay up ~48 frames before starting (see onFrame()), giving the
-   * match time to spin up behind it. The core stays muted until then. */
+  /* Use the How to Play stage and 99 lives on the preview */
+  if (isExplanation())
+  {
+    m_retro->writeValue(SR_STAGE_HOW_TO_PLAY, SR_STAGE);
+    m_retro->writeValue(98, SR_STOCK_RULE);
+  }
+
+  /* Hold the loading overlay up for 48 frames while the match spins up behind it, muted */
   m_startDelay = 48;
 }
 
@@ -1140,39 +1187,46 @@ dr_minigame_result_t SmashRemix::result(unsigned index)
   return result;
 }
 
-void SmashRemix::applyPlayers()
+void SmashRemix::applyPlayers(void)
 {
-  for (unsigned i = 0; i < 4; i++)
+  unsigned active_slots = 0;
+  unsigned expected_players;
+  unsigned i, slot;
+
+  for (i = 0; i < 4; i++)
   {
-    const dr_player_t &p = m_players[i];
+    const dr_player_t &player = m_players[i];
+    const bool is_bot = player.control_type == DR_CONTROL_TYPE_CPU;
+    unsigned difficulty, color, team;
+    unsigned size = 0; /* normal */
+    sr_item start_item = SR_ITEM_NONE;
+    sr_item taunt_item = SR_ITEM_NONE;
 
-    if (p.control_port >= DR_CONTROL_PORT_SIZE)
+    if (player.control_port >= DR_CONTROL_PORT_SIZE)
       continue;
 
-    /* Bystanders (unfilled slots, or duel nonparticipants) don't spawn. */
-    if (p.team_type == DR_TEAM_TYPE_NONPARTICIPANT)
+    /* Bystanders (unfilled slots, or duel nonparticipants) don't spawn */
+    if (player.team_type == DR_TEAM_TYPE_NONPARTICIPANT)
       continue;
 
-    unsigned slot = p.control_port;
+    slot = player.control_port;
     m_slotToIndex[slot] = i;
-    m_slotCharacters[slot] = p.character;
+    m_slotCharacters[slot] = player.character;
 
-    bool isBot = (p.control_type == DR_CONTROL_TYPE_CPU);
-    m_retro->writeValue(isBot ? SR_CONTROL_CPU : SR_CONTROL_HUMAN, SR_CONTROL_TYPE[slot]);
+    m_retro->writeValue(is_bot ? SR_CONTROL_CPU : SR_CONTROL_HUMAN, SR_CONTROL_TYPE[slot]);
 
     for (const auto &entry : SR_CHARACTER_ID)
     {
-      if (entry.character == p.character)
+      if (entry.character == player.character)
       {
         m_retro->writeValue(entry.character_value, SR_CHARACTER[slot]);
         m_retro->writeValue(entry.color_value, SR_COLOR[slot]);
-        m_retro->writeValue(isBot ? 4 : slot, SR_PORT[slot]);
+        m_retro->writeValue(is_bot ? 4 : slot, SR_PORT[slot]);
         break;
       }
     }
 
-    unsigned difficulty;
-    switch (p.difficulty)
+    switch (player.difficulty)
     {
     case DR_DIFFICULTY_VERY_EASY:
       difficulty = 1;
@@ -1195,10 +1249,9 @@ void SmashRemix::applyPlayers()
     }
     m_retro->writeValue(difficulty, SR_DIFFICULTY[slot]);
 
-    unsigned color, team;
     if (m_minigame->type == DR_MINIGAME_1V3 || m_minigame->type == DR_MINIGAME_2V2)
     {
-      switch (p.team_id)
+      switch (player.team_id)
       {
       case 0:
         color = 0x00;
@@ -1217,7 +1270,7 @@ void SmashRemix::applyPlayers()
     else
     {
       /* Free-for-all mini-game; set color based on slot, or gray for CPU */
-      if (p.control_type == DR_CONTROL_TYPE_CPU)
+      if (is_bot)
         color = 0x04;
       else
         color = slot;
@@ -1227,41 +1280,36 @@ void SmashRemix::applyPlayers()
     m_retro->writeValue(team, SR_TEAM_1[slot]);
     m_retro->writeValue(team, SR_TEAM_2[slot]);
 
-    unsigned size = 0; // normal
-    if (m_minigame->minigame_id == 0x02) // Giant Battle: solo is giant
-      size = (p.team_type == DR_TEAM_TYPE_1V3_SOLO) ? 1 : 0;
-    else if (m_minigame->minigame_id == 0x03) // Tiny Battle: group is tiny
-      size = (p.team_type == DR_TEAM_TYPE_1V3_SOLO) ? 0 : 2;
+    if (m_minigame->minigame_id == 0x02) /* Giant Battle: solo is giant */
+      size = (player.team_type == DR_TEAM_TYPE_1V3_SOLO) ? 1 : 0;
+    else if (m_minigame->minigame_id == 0x03) /* Tiny Battle: group is tiny */
+      size = (player.team_type == DR_TEAM_TYPE_1V3_SOLO) ? 0 : 2;
     m_retro->writeValue(size, SR_SIZE_1[slot]);
     m_retro->writeValue(size, SR_SIZE_2[slot]);
 
-    /* Items: none by default. */
-    sr_item startItem = SR_ITEM_NONE;
-    sr_item tauntItem = SR_ITEM_NONE;
-
-    if (m_minigame->minigame_id == 0x04 && p.team_type == DR_TEAM_TYPE_1V3_SOLO)
+    /* Items: none by default */
+    if (m_minigame->minigame_id == 0x04 && player.team_type == DR_TEAM_TYPE_1V3_SOLO)
     {
-      startItem = SR_ITEM_GOLDEN_GUN;
-      tauntItem = SR_ITEM_GOLDEN_GUN;
+      start_item = SR_ITEM_GOLDEN_GUN;
+      taunt_item = SR_ITEM_GOLDEN_GUN;
     }
     else if (m_minigame->minigame_id == 0x05)
-      startItem = SR_ITEM_POKEBALL;
-    else if (m_minigame->minigame_id == 0x06 && p.team_type == DR_TEAM_TYPE_1V3_SOLO)
-      startItem = SR_ITEM_HAMMER;
-      
-    m_retro->writeValue(startItem, SR_START_ITEM[slot]);
-    m_retro->writeValue(tauntItem, SR_TAUNT_ITEM[slot]);
+      start_item = SR_ITEM_POKEBALL;
+    else if (m_minigame->minigame_id == 0x06 && player.team_type == DR_TEAM_TYPE_1V3_SOLO)
+      start_item = SR_ITEM_HAMMER;
+
+    m_retro->writeValue(start_item, SR_START_ITEM[slot]);
+    m_retro->writeValue(taunt_item, SR_TAUNT_ITEM[slot]);
   }
 
-  unsigned activeSlots = 0;
-  for (unsigned slot = 0; slot < 4; slot++)
+  for (slot = 0; slot < 4; slot++)
     if (m_slotToIndex[slot] >= 0)
-      activeSlots++;
+      active_slots++;
 
-  unsigned expectedPlayers = (m_minigame->type == DR_MINIGAME_DUEL) ? 2 : 4;
-  if (activeSlots >= expectedPlayers)
+  expected_players = (m_minigame->type == DR_MINIGAME_DUEL) ? 2 : 4;
+  if (active_slots >= expected_players)
   {
-    for (unsigned slot = 0; slot < 4; slot++)
+    for (slot = 0; slot < 4; slot++)
     {
       if (m_slotToIndex[slot] == -1)
       {
