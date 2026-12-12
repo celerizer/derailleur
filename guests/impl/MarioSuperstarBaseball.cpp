@@ -56,7 +56,7 @@ typedef enum
   MSB_DIFFICULTY_SOLO = 3
 } msb_difficulty;
 
-/* Patch AISetStreamVolLeft/Right to volume 0 */
+/* Patch `AISetStreamVolLeft` and `AISetStreamVolRight` to volume 0 */
 static const dr_value_t MSB_MUSIC_VOL_LEFT = { 0x8007F334, DR_VALUE_TYPE_U32 };
 static const dr_value_t MSB_MUSIC_VOL_RIGHT = { 0x8007F360, DR_VALUE_TYPE_U32 };
 
@@ -211,10 +211,10 @@ typedef enum
   MSB_READY_CHOICE_START = 1
 } msb_ready_choice;
 
-/* MSB_SUBSTEP values, per game status */
+/* `MSB_SUBSTEP` values, per game status */
 typedef enum
 {
-  /* Ready screen: past its first sub-step, which resets MSB_READY_CHOICE */
+  /* Ready screen: past its first sub-step, which resets `MSB_READY_CHOICE` */
   MSB_SUBSTEP_READY_MENU = 1,
 
   /* Character select: final sub-step, which builds the roster */
@@ -345,7 +345,9 @@ static const dr_mp_minigame_t MSB_MINIGAMES[] =
 };
 
 MarioSuperstarBaseball::MarioSuperstarBaseball(QObject *parent)
-  : DrGuestGcn("gcn-msb", (DrPaths::instance().romsDirectory() + "/Mario Superstar Baseball (USA)").toStdString(), parent)
+  : DrGuestGcn("gcn-msb",
+      (DrPaths::instance().romsDirectory() + "/Mario Superstar Baseball (USA)").toStdString(),
+      parent)
 {
 }
 
@@ -358,7 +360,7 @@ const dr_mp_minigame_t *MarioSuperstarBaseball::minigames(void) const
 static bool msb_is_turn_based(int minigame)
 {
   return minigame == MSB_MINIGAME_BOBOMB_DERBY || minigame == MSB_MINIGAME_BARREL_BATTER ||
-    minigame == MSB_MINIGAME_WALLBALL;
+         minigame == MSB_MINIGAME_WALLBALL;
 }
 
 /* Frames to keep showing the result before finishing */
@@ -382,7 +384,7 @@ static int msb_cpu_level_for(dr_difficulty difficulty)
   }
 }
 
-/* Mini-game select cursor position for each msb_minigame */
+/* Mini-game select cursor position for each `msb_minigame` */
 static int msb_cursor_for(int minigame)
 {
   switch (minigame)
@@ -413,10 +415,10 @@ void MarioSuperstarBaseball::onLoad(const DrGameData &data)
   m_minigame = data.minigame ? data.minigame->minigame_id : MSB_MINIGAME_BOBOMB_DERBY;
   m_loaded = false;
   m_started = false;
-  m_ready_seen = false;
-  m_start_chosen = false;
-  m_turn_order_applied = false;
-  m_golf_authority = -1;
+  m_readySeen = false;
+  m_startChosen = false;
+  m_turnOrderApplied = false;
+  m_golfAuthority = -1;
   m_finished = false;
   memset(m_ranks, 0, sizeof(m_ranks));
 }
@@ -424,8 +426,6 @@ void MarioSuperstarBaseball::onLoad(const DrGameData &data)
 /* One-shot writes that replace the mini-game and character select menus */
 void MarioSuperstarBaseball::loadMinigame(void)
 {
-  int64_t level_disable = 0;
-  uint8_t level = 0;
   bool humans_only = false;
   unsigned index;
 
@@ -455,12 +455,12 @@ void MarioSuperstarBaseball::loadMinigame(void)
     if (humans_only && player.control_type == DR_CONTROL_TYPE_CPU)
       continue;
     /* Every slot joins as human: the racing mini-games re-roll the character
-     * of any CPU slot. CPUs are switched to AI later (see applyCpus) */
+     * of any CPU slot. CPUs are switched to AI once the mini-game starts */
     m_retro->writeValue(MSB_SLOT_HUMAN, MSB_SLOT_TYPE[slot]);
     m_retro->writeValue(msb_character_for(player.character), MSB_CHOSEN_CHAR[slot]);
   }
 
-  /* setGameStatus(0x1E), then skip to the character select's final sub-step */
+  /* `setGameStatus(0x1E)`, then skip to the character select's final sub-step */
   m_retro->writeValue(MSB_STATUS_MINIGAME_SELECT, MSB_GAME_STATUS_PREV);
   m_retro->writeValue(MSB_STATUS_CHARACTER_SELECT, MSB_GAME_STATUS);
   m_retro->writeValue(0, MSB_STATUS_FRAMES);
@@ -478,7 +478,7 @@ void MarioSuperstarBaseball::applyCpus(void)
   unsigned turn;
   unsigned index;
 
-  /* MSB_IS_CPU is per turn, MSB_CPU_LEVEL per slot (= control port) */
+  /* `MSB_IS_CPU` is per turn, `MSB_CPU_LEVEL` per slot (= control port) */
   for (turn = 0; turn < 4; turn++)
   {
     int64_t slot = -1;
@@ -503,7 +503,7 @@ void MarioSuperstarBaseball::applyCpus(void)
 }
 
 /* Reorders the turns character select built in slot order so the board
- * leader goes first. Turn-indexed arrays (points, ranks, MSB_IS_CPU) are
+ * leader goes first. Turn-indexed arrays (points, ranks, `MSB_IS_CPU`) are
  * still empty here, so only the slot and character per turn need moving */
 void MarioSuperstarBaseball::applyTurnOrder(void)
 {
@@ -566,7 +566,7 @@ void MarioSuperstarBaseball::onFrame(void)
   if (m_retro->booting())
     return;
 
-  /* Mute music continuously */
+  /* Mute music on explanation */
   if (isExplanation())
   {
     m_retro->writeValue(0.0f, MSB_MUSIC_VOL);
@@ -601,9 +601,9 @@ void MarioSuperstarBaseball::onFrame(void)
         status == MSB_STATUS_MINIGAME_RESULTS)
     {
       m_finished = true;
-      if (m_golf_authority >= 0)
+      if (m_golfAuthority >= 0)
       {
-        m_golf_authority = -1;
+        m_golfAuthority = -1;
         emit golfModeRequested(-1);
       }
       cacheRanks();
@@ -615,30 +615,30 @@ void MarioSuperstarBaseball::onFrame(void)
   /* The character select has built the roster and handed off to the mini-game */
   if (status == MSB_STATUS_MINIGAME_READY)
   {
-    m_ready_seen = true;
+    m_readySeen = true;
 
     /* Turn-based games: leader bats first */
-    if (!m_turn_order_applied && msb_is_turn_based(m_minigame))
+    if (!m_turnOrderApplied && msb_is_turn_based(m_minigame))
     {
-      m_turn_order_applied = true;
+      m_turnOrderApplied = true;
       applyTurnOrder();
     }
   }
 
   /* Choose START GAME on the ready screen once its first sub-step has reset it */
-  if (!m_start_chosen && status == MSB_STATUS_MINIGAME_READY)
+  if (!m_startChosen && status == MSB_STATUS_MINIGAME_READY)
   {
     int64_t substep = 0;
 
     if (m_retro->readValue(&substep, MSB_SUBSTEP) == DR_OK && substep >= MSB_SUBSTEP_READY_MENU)
     {
-      m_start_chosen = true;
+      m_startChosen = true;
       m_retro->writeValue(MSB_READY_CHOICE_START, MSB_READY_CHOICE);
     }
   }
 
   /* Leaving the ready status: the mini-game has picked its characters and begins */
-  if (m_ready_seen && status != MSB_STATUS_MINIGAME_READY)
+  if (m_readySeen && status != MSB_STATUS_MINIGAME_READY)
   {
     m_started = true;
     applyCpus();
@@ -668,15 +668,15 @@ void MarioSuperstarBaseball::updateGolfMode(void)
         m_players[index].control_type != DR_CONTROL_TYPE_CPU)
       authority = static_cast<int>(slot);
 
-  if (authority != m_golf_authority)
+  if (authority != m_golfAuthority)
   {
-    m_golf_authority = authority;
+    m_golfAuthority = authority;
     emit golfModeRequested(authority);
   }
 }
 
 /* Reads each turn's final placement and stores it by that turn's slot
- * (= control port), since applyTurnOrder may have reordered the turns */
+ * (= control port), since the turns may have been reordered by board placement */
 void MarioSuperstarBaseball::cacheRanks(void)
 {
   unsigned turn;
