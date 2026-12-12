@@ -639,8 +639,29 @@ void StarFox64::onLoad(const DrGameData &data)
   start();
 }
 
+static const uint32_t SF64_ACTIVE_SEQUENCES = 0x8014ADA8;
+static const uint32_t SF64_ACTIVE_SEQUENCE_SIZE = 0x258;
+static const uint32_t SF64_MAIN_VOLUME_FADE_MOD = 0x0E;
+static const uint32_t SF64_MAIN_VOLUME_FADE_TIMER = 0x11;
+static const uint32_t SF64_MAIN_VOLUME_FADE_ACTIVE = 0x12;
+
 void StarFox64::onFrame()
 {
+  /* Mute music on explanation: hold the BGM and fanfare players' volume fade at 0 */
+  if (isExplanation())
+  {
+    unsigned player;
+
+    for (player = 0; player < 2; player++)
+    {
+      const uint32_t sequence = SF64_ACTIVE_SEQUENCES + player * SF64_ACTIVE_SEQUENCE_SIZE;
+
+      m_retro->writeu8(0, sequence + SF64_MAIN_VOLUME_FADE_MOD);
+      m_retro->writeu8(1, sequence + SF64_MAIN_VOLUME_FADE_TIMER);
+      m_retro->writeu8(1, sequence + SF64_MAIN_VOLUME_FADE_ACTIVE);
+    }
+  }
+
   if (!m_minigameActive)
     return;
 
