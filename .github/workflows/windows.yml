@@ -51,6 +51,12 @@ jobs:
           Copy-Item "$root\lib\x64\SDL3.dll" "$root\lib\SDL3.dll" -Force
           "SDL3_PATH=$root" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      - name: Fetch Vulkan headers
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch v1.4.371 https://github.com/KhronosGroup/Vulkan-Headers.git vulkan-headers
+          "VULKAN_SDK=$((Resolve-Path vulkan-headers).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: Generate exe icon (.ico from PNG)
         shell: pwsh
         run: |
