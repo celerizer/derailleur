@@ -155,36 +155,46 @@ void FamilyParty30GreatGames::writePortrait(unsigned slot, dr_character characte
 
 }
 
+void FamilyParty30GreatGames::assignSlots(void)
+{
+  const bool versus = m_minigame && m_minigame->type == DR_MINIGAME_1V3;
+  unsigned solo_port = 0;
+  unsigned i;
+
+  /* Bombardment Bridge's solo role is game slot 0 */
+  for (i = 0; i < 4; i++)
+    if (versus && m_players[i].team_type == DR_TEAM_TYPE_1V3_SOLO && m_players[i].control_port < 4)
+      solo_port = m_players[i].control_port;
+
+  /* Everyone plays in their controller port's slot, except the solo player trades
+   * places with whoever holds slot 0 */
+  for (i = 0; i < 4; i++)
+  {
+    unsigned slot = m_players[i].control_port;
+
+    if (slot == solo_port)
+      slot = 0;
+    else if (slot == 0)
+      slot = solo_port;
+    m_indexToSlot[i] = slot;
+  }
+}
+
 void FamilyParty30GreatGames::onLoad(const DrGameData &data)
 {
-  const dr_minigame_type type = m_minigame ? m_minigame->type : DR_MINIGAME_4P;
+  assignSlots();
+  m_controlsApplied = false;
 
   /* write player portraits */
-  for (unsigned i = 0; i < 4; i++) {
-    if (m_players[i].team_type == DR_TEAM_TYPE_1V3_SOLO && m_players[i].control_port < 4)
-      m_soloSlot = static_cast<int>(m_players[i].control_port);
-  }
-  for (unsigned i = 0; i < 4; i++) {
-    if (type == DR_MINIGAME_1V3) {
-      if (static_cast<int>(i) == m_soloSlot) {
-        writePortrait(m_players[0].control_port, data.players[i].character);
-      } else if (static_cast<int>(i) != 0){
-        writePortrait(m_players[i].control_port, data.players[i].character);
-      } else {
-        writePortrait(m_players[m_soloSlot].control_port, data.players[i].character);
-      }
-    } else {
-      writePortrait(m_players[i].control_port, data.players[i].character);
-    }
-  }
+  for (unsigned i = 0; i < 4; i++)
+    writePortrait(m_indexToSlot[i], data.players[i].character);
 
   m_retro->loadState(state());
   m_retro->writeValue(data.minigame->minigame_id, FP30_MINIGAME_TO_LOAD);
 
   for (unsigned i = 0; i < 4; i++)
   {
-    const unsigned slot = m_players[i].control_port;
-    m_soloSlot = -1;
+    const unsigned slot = m_indexToSlot[i];
     int64_t character = 0;
     switch (m_players[i].character)
     {
@@ -249,36 +259,13 @@ void FamilyParty30GreatGames::onLoad(const DrGameData &data)
       character = FP30_CHARACTER_BOY;
       break;
     }
-    if (type == DR_MINIGAME_1V3) {
-      for (unsigned i = 0; i < 4; i++) {
-        if (m_players[i].team_type == DR_TEAM_TYPE_1V3_SOLO && m_players[i].control_port < 4)
-          m_soloSlot = static_cast<int>(m_players[i].control_port);
-      }
-      if (static_cast<int>(i) == m_soloSlot) {
-        m_retro->writeValue(character, FP30_CHARACTER[0]);
-        if (data.players[i].control_type == DR_CONTROL_TYPE_CPU)
-            m_retro->writeValue(0x04, FP30_IS_BOT[0]);
-        else
-          m_retro->writeValue(i, FP30_IS_BOT[0]);
-      } else if (static_cast<int>(i) != 0){
-        m_retro->writeValue(character, FP30_CHARACTER[slot]);
-        if (data.players[i].control_type == DR_CONTROL_TYPE_CPU)
-            m_retro->writeValue(0x04, FP30_IS_BOT[slot]);
-        else
-          m_retro->writeValue(i, FP30_IS_BOT[slot]);
-      } else {
-        m_retro->writeValue(character, FP30_CHARACTER[m_soloSlot]);
-        if (data.players[i].control_type == DR_CONTROL_TYPE_CPU)
-          m_retro->writeValue(0x04, FP30_IS_BOT[m_soloSlot]);
-        else
-          m_retro->writeValue(i, FP30_IS_BOT[m_soloSlot]);
-      }
-    } else {
-        m_retro->writeValue(character, FP30_CHARACTER[slot]);
-        if (data.players[i].control_type == DR_CONTROL_TYPE_CPU)
-          m_retro->writeValue(0x04, FP30_IS_BOT[slot]);
-    }
+    m_retro->writeValue(character, FP30_CHARACTER[slot]);
 
+    /* A slot reads the controller written here, or 4 for a CPU */
+    if (data.players[i].control_type == DR_CONTROL_TYPE_CPU)
+      m_retro->writeValue(0x04, FP30_IS_BOT[slot]);
+    else
+      m_retro->writeValue(m_players[i].control_port, FP30_IS_BOT[slot]);
   }
 
   applyControlProfile(DR_WII_CONTROL_POINTER);
@@ -340,10 +327,11 @@ dr_minigame_result_t FamilyParty30GreatGames::result(unsigned index)
   dr_minigame_result_t result = { 0, 0 };
   int64_t best = 0;
   int64_t score = 0;
-  const unsigned slot = m_players[index].control_port;
+  unsigned slot;
 
   if (index < 4)
   {
+    slot = m_indexToSlot[index];
     for (unsigned i = 0; i < 4; i++)
       if (m_retro->readValue(&score, FP30_SCORE[i]) == DR_OK && score > best)
         best = score;

@@ -27,10 +27,13 @@ private:
   /// Writes `data`'s portrait texture with `player_character`'s face in the
   /// bottom-right quadrant.
   void writePortrait(unsigned slot, dr_character character);
+
+  void assignSlots(void);
+
   bool m_controlsApplied = false;
   bool m_timeSet = false;
   bool memCopied = false;
-  int m_soloSlot = -1;
+  unsigned m_indexToSlot[4] = { 0, 1, 2, 3 }; // board index -> game slot
   int64_t bot = 0x04;
   int64_t started = 0x01;
   int64_t bridgeReady = 0x16842752;
