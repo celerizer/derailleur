@@ -4,8 +4,8 @@
 #include <QFile>
 #include <QString>
 
-static const char *const DERAILLEUR_DATE_STRING = "November 15, 2026";
-static const char *const DERAILLEUR_RELEASE_STRING = "r15";
+static const char *const DERAILLEUR_DATE_STRING = "December 13, 2026";
+static const char *const DERAILLEUR_RELEASE_STRING = "r16";
 
 #define DR_CONTROL_PORT_P1 0
 #define DR_CONTROL_PORT_P2 1
