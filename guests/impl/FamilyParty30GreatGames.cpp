@@ -70,40 +70,41 @@ typedef enum
 } fp30_character;
 
 static const dr_mp_minigame_t FP30_MINIGAMES[] =
-  {
-    { "The 15-Tier Jump", DR_MINIGAME_4P, 0x00, 0, DR_WII_CONTROL(DR_WII_CONTROL_WAGGLE), DR_NO_FLAGS }, /// seems to require more intense waggling
-    { "The Balance Bridge", DR_MINIGAME_4P, 0x01, 0, DR_WII_CONTROL(DR_WII_CONTROL_SIDEWAYS_MOTION), DR_NO_FLAGS }, /// works but awkward on the hands
-    { "The Jumphang", DR_MINIGAME_4P, 0x02, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// fine but short
-    { "The Wall", DR_MINIGAME_4P, 0x03, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
-    { "The Barrel Ride", DR_MINIGAME_4P, 0x04, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
-    { "The Pole Climb", DR_MINIGAME_4P, 0x05, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
-    { "The Bombardment Bridge", DR_MINIGAME_1V3, 0x06, 0, DR_WII_CONTROL_SPLIT(DR_WII_CONTROL_SIDEWAYS_MOTION, DR_WII_CONTROL_SIDEWAYS_BUTTONS), DR_NO_FLAGS }, /// spent hours converting this into a 1v3
-    { "The Double Flag", DR_MINIGAME_4P, 0x07, 0, DR_WII_CONTROL(DR_WII_CONTROL_SIDEWAYS_MOTION), DR_NO_FLAGS }, /// im bad at this but that may just be my reaction time
-    { "The Cushion", DR_MINIGAME_4P, 0x08, 0, DR_WII_CONTROL(DR_WII_CONTROL_SIDEWAYS_MOTION), DR_NO_FLAGS }, /// good
-    { "The Fly Catch", DR_MINIGAME_4P, 0x09, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// good
-    { "The Sky Swing", DR_MINIGAME_4P, 0x0A, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
-    { "The Lift", DR_MINIGAME_4P, 0x0B, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
-    { "The Vaulting Horse", DR_MINIGAME_4P, 0x0C, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
-    { "The Barrel Throw", DR_MINIGAME_4P, 0x0D, 0, DR_WII_CONTROL(DR_WII_CONTROL_SIDEWAYS_MOTION), DR_NO_FLAGS },
-    { "The Inner Clock", DR_MINIGAME_4P, 0x0E, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
-    { "The Obstacle Race", DR_MINIGAME_4P, 0x0F, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// there's one section which is a bit of an issue
-    // { "The Log Cut", DR_MINIGAME_4P, 0x10, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// pretty sure due to how motion controls work here you can just hold a b and zr and the game plays itself
-    { "The Plate Spin", DR_MINIGAME_4P, 0x11, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// similar issue to log cut but you aso have to avoid barrels so it's better
-    { "The Bow and Arrow", DR_MINIGAME_4P, 0x12, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// pointer minigame, shoud be fine
-    { "The Hunt Attack", DR_MINIGAME_4P, 0x13, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// see above
-    { "The Dotted Image", DR_MINIGAME_4P, 0x14, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// see above, i actually like this one
-    { "The UFO Invasion", DR_MINIGAME_4P, 0x15, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// see above
-    { "The Manhole", DR_MINIGAME_4P, 0x16, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// see above, but you also have to shake
-    { "The Light", DR_MINIGAME_4P, 0x17, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// see above, but you also have to shake
-    { "The Hole", DR_MINIGAME_4P, 0x18, 0, DR_WII_CONTROL(DR_WII_CONTROL_SIDEWAYS_MOTION), DR_NO_FLAGS }, /// mostly fine but i think you can get stuck
-    { "The Survival Rope", DR_MINIGAME_4P, 0x19, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
-    { "The Spark Ball", DR_MINIGAME_4P, 0x1A, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// pointer minigame, shoud be fine
-    { "The Handbell", DR_MINIGAME_4P, 0x1B, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// should be fine, but a bit long
-    { "The Revolving Maze", DR_MINIGAME_4P, 0x1C, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// you have to rotate when pointing, not good
-    { "The Bird Friends", DR_MINIGAME_4P, 0x1D, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// the only minigame that doesn't use motion or pointer controls
+{
+  { "The Balance Bridge", DR_MINIGAME_4P, 0x01, 0, DR_WII_CONTROL(DR_WII_CONTROL_SIDEWAYS_MOTION), DR_NO_FLAGS }, /// works but awkward on the hands
+  { "The Jumphang", DR_MINIGAME_4P, 0x02, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// fine but short
+  { "The Wall", DR_MINIGAME_4P, 0x03, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
+  { "The Barrel Ride", DR_MINIGAME_4P, 0x04, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
+  { "The Pole Climb", DR_MINIGAME_4P, 0x05, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
+  { "The Bombardment Bridge", DR_MINIGAME_1V3, 0x06, 0, DR_WII_CONTROL_SPLIT(DR_WII_CONTROL_SIDEWAYS_MOTION, DR_WII_CONTROL_SIDEWAYS_BUTTONS), DR_NO_FLAGS }, /// spent hours converting this into a 1v3
+  { "The Double Flag", DR_MINIGAME_4P, 0x07, 0, DR_WII_CONTROL(DR_WII_CONTROL_SIDEWAYS_MOTION), DR_NO_FLAGS }, /// im bad at this but that may just be my reaction time
+  { "The Cushion", DR_MINIGAME_4P, 0x08, 0, DR_WII_CONTROL(DR_WII_CONTROL_SIDEWAYS_MOTION), DR_NO_FLAGS }, /// good
+  { "The Fly Catch", DR_MINIGAME_4P, 0x09, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// good
+  { "The Sky Swing", DR_MINIGAME_4P, 0x0A, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
+  { "The Lift", DR_MINIGAME_4P, 0x0B, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
+  { "The Vaulting Horse", DR_MINIGAME_4P, 0x0C, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
+  { "The Inner Clock", DR_MINIGAME_4P, 0x0E, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
+  { "The Obstacle Race", DR_MINIGAME_4P, 0x0F, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// there's one section which is a bit of an issue
+  { "The Plate Spin", DR_MINIGAME_4P, 0x11, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// similar issue to log cut but you aso have to avoid barrels so it's better
+  { "The Bow and Arrow", DR_MINIGAME_4P, 0x12, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// pointer minigame, shoud be fine
+  { "The Hunt Attack", DR_MINIGAME_4P, 0x13, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// see above
+  { "The Dotted Image", DR_MINIGAME_4P, 0x14, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// see above, i actually like this one
+  { "The UFO Invasion", DR_MINIGAME_4P, 0x15, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// see above
+  { "The Manhole", DR_MINIGAME_4P, 0x16, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// see above, but you also have to shake
+  { "The Light", DR_MINIGAME_4P, 0x17, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// see above, but you also have to shake
+  { "The Hole", DR_MINIGAME_4P, 0x18, 0, DR_WII_CONTROL(DR_WII_CONTROL_SIDEWAYS_MOTION), DR_NO_FLAGS }, /// mostly fine but i think you can get stuck
+  { "The Survival Rope", DR_MINIGAME_4P, 0x19, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
+  { "The Spark Ball", DR_MINIGAME_4P, 0x1A, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// pointer minigame, shoud be fine
+  { "The Handbell", DR_MINIGAME_4P, 0x1B, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// should be fine, but a bit long
+  { "The Bird Friends", DR_MINIGAME_4P, 0x1D, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// the only minigame that doesn't use motion or pointer controls
 
-    { nullptr, DR_MINIGAME_INVALID, 0xFF, 0, DR_NO_QUIRKS, DR_NO_FLAGS },
-    };
+  { "The 15-Tier Jump", DR_MINIGAME_INVALID, 0x00, 0, DR_WII_CONTROL(DR_WII_CONTROL_WAGGLE), DR_NO_FLAGS }, /// seems to require more intense waggling
+  { "The Barrel Throw", DR_MINIGAME_INVALID, 0x0D, 0, DR_WII_CONTROL(DR_WII_CONTROL_SIDEWAYS_MOTION), DR_NO_FLAGS },
+  { "The Log Cut", DR_MINIGAME_INVALID, 0x10, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// pretty sure due to how motion controls work here you can just hold a b and zr and the game plays itself
+  { "The Revolving Maze", DR_MINIGAME_INVALID, 0x1C, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// you have to rotate when pointing, not good
+
+  { nullptr, DR_MINIGAME_INVALID, 0xFF, 0, DR_NO_QUIRKS, DR_NO_FLAGS },
+};
 
 FamilyParty30GreatGames::FamilyParty30GreatGames(QObject *parent)
   : DrGuestWii("wii-fp30", (DrPaths::instance().romsDirectory() + "/Family Party - 30 Great Games (USA) (En,Fr,Es)").toStdString(), parent)
