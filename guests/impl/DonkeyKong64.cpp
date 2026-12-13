@@ -170,7 +170,7 @@ signed DonkeyKong64::computeWinners() {
 
   for (unsigned i = 0; i < 4; i++) {
     if (m_players[i].team_type == DR_TEAM_TYPE_SOLO) {
-      m_winnerIndex = m_slotToIndex[i];
+      m_winnerIndex = static_cast<int>(i);
       break;
     }
   }
@@ -253,6 +253,11 @@ void DonkeyKong64::onLoad(const DrGameData &data) {
 
   unsigned slot = 0;
 
+  /* Reset ports and reassign them */
+  core()->input()->clearPortRoutes();
+  for (unsigned i = 0; i < 4; i++)
+    core()->input()->setPortRoute(i, -1);
+
   for (unsigned i = 0; i < 4; i++)
   {
     if (m_players[i].control_type == DR_CONTROL_TYPE_HUMAN && m_players[i].team_type != DR_TEAM_TYPE_NONPARTICIPANT)
@@ -301,7 +306,8 @@ void DonkeyKong64::onLoad(const DrGameData &data) {
       break;
     }
 
-    if (m_players[i].team_type == DR_TEAM_TYPE_NONPARTICIPANT)
+    if (m_players[i].team_type == DR_TEAM_TYPE_NONPARTICIPANT ||
+        m_players[i].control_type != DR_CONTROL_TYPE_HUMAN)
       continue;
 
     m_slotToIndex[slot] = static_cast<int>(i);
