@@ -445,10 +445,12 @@ void MarioKartDoubleDash::onLoad(const DrGameData &data)
   for (unsigned i = 0; i < 4; i++)
   {
     const unsigned slot = m_players[i].control_port;
+    const mkdd_char driver = mkddCharFor(m_players[i].character);
+    const mkdd_char partner = driver == MKDD_CHAR_TOAD ? MKDD_CHAR_DIDDY_KONG : MKDD_CHAR_TOAD;
 
-    // Pair every player with Toad
-    m_retro->writeValue(mkddCharFor(m_players[i].character), MKDD_CHAR2[slot]);
-    m_retro->writeValue(MKDD_CHAR_TOAD, MKDD_CHAR1[slot]);
+    // Pair every player with Toad, or Diddy Kong if they are Toad
+    m_retro->writeValue(driver, MKDD_CHAR2[slot]);
+    m_retro->writeValue(partner, MKDD_CHAR1[slot]);
 
     // Each character drives their own kart.
     m_retro->writeValue(mkddKartFor(m_players[i].character), MKDD_KART[slot]);
