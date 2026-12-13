@@ -144,7 +144,10 @@ void DonkeyKong64::onPrepare(const DrGameData &data) {
 
   for (unsigned i = 0; i < 4; i++)
   {
-    m_slotToIndex[i] = i;
+    m_slotToIndex[i] = -1;
+
+    /* Release a Start press left held by a Jetpac run that ended early */
+    core()->input()->joypads()[i].setForcedButton(RETRO_DEVICE_ID_JOYPAD_START, false);
   }
 }
 
@@ -397,6 +400,10 @@ void DonkeyKong64::onFrame(void)
   case 0x14:
     /// Jetpac
     int64_t jetpac_lives, jetpac_levelid, jetpac_state;
+    unsigned jetpac_port;
+
+    /* Game slot 0 reads the solo player's controller port, so force Start there */
+    jetpac_port = m_slotToIndex[0] >= 0 ? m_players[m_slotToIndex[0]].control_port : 0;
     m_retro->readValue(&jetpac_lives, DK64_JETPAC_LIVES);
     m_retro->readValue(&jetpac_levelid, DK64_JETPAC_LEVEL);
     m_retro->readValue(&jetpac_state, DK64_JETPAC_STATE);
@@ -404,11 +411,11 @@ void DonkeyKong64::onFrame(void)
     /* Make a forced "START" press so that the logic doesn't get confused */
     if (jetpac_lives == 0x00  && m_guestState == DR_OK) {
       core()->setBilinearFilter(false);
-      core()->input()->joypads()[0].setForcedButton(RETRO_DEVICE_ID_JOYPAD_START, true);
+      core()->input()->joypads()[jetpac_port].setForcedButton(RETRO_DEVICE_ID_JOYPAD_START, true);
     }
 
     if (jetpac_lives != 0x00 && m_guestState == DR_OK) {
-      core()->input()->joypads()[0].setForcedButton(RETRO_DEVICE_ID_JOYPAD_START, false);
+      core()->input()->joypads()[jetpac_port].setForcedButton(RETRO_DEVICE_ID_JOYPAD_START, false);
 
       m_retro->writeValue(2, DK64_JETPAC_LEVEL);
       m_retro->writeValue(1, DK64_JETPAC_LIVES);
