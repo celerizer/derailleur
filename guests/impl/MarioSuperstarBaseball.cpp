@@ -311,10 +311,13 @@ static msb_character msb_character_for(dr_character character)
   case DR_CHARACTER_BOO:
     return MSB_CHAR_BOO;
   case DR_CHARACTER_KOOPA_KID:
-  case DR_CHARACTER_KOOPA_KID_R:
-  case DR_CHARACTER_KOOPA_KID_G:
-  case DR_CHARACTER_KOOPA_KID_B:
     return MSB_CHAR_BOWSER_JR;
+  case DR_CHARACTER_KOOPA_KID_R:
+    return MSB_CHAR_MAGIKOOPA_RED;
+  case DR_CHARACTER_KOOPA_KID_G:
+    return MSB_CHAR_MAGIKOOPA_GREEN;
+  case DR_CHARACTER_KOOPA_KID_B:
+    return MSB_CHAR_MAGIKOOPA_BLUE;
   case DR_CHARACTER_TOADETTE:
     return MSB_CHAR_TOADETTE;
   case DR_CHARACTER_BIRDO:
