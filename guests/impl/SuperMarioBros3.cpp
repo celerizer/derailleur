@@ -79,6 +79,8 @@ static smb3_player_colors_t smb3_color(dr_character c)
 {
   switch (c)
   {
+  case DR_CHARACTER_MARIO: /* 00 16 36 12 */
+    return { DrRetroNES::NES_COLOR_DARK_GRAY, DrRetroNES::NES_COLOR_MEDIUM_RED, DrRetroNES::NES_COLOR_PALE_RED, DrRetroNES::NES_COLOR_MEDIUM_BLUE };
   case DR_CHARACTER_LUIGI: /* 00 1A 36 0C */
     return { DrRetroNES::NES_COLOR_DARK_GRAY, DrRetroNES::NES_COLOR_MEDIUM_GREEN, DrRetroNES::NES_COLOR_PALE_RED, DrRetroNES::NES_COLOR_DARK_CYAN };
   case DR_CHARACTER_WARIO: /* 00 28 37 04 */
@@ -115,10 +117,9 @@ static smb3_player_colors_t smb3_color(dr_character c)
     return { DrRetroNES::NES_COLOR_DARK_GRAY, DrRetroNES::NES_COLOR_WHITE, DrRetroNES::NES_COLOR_PALE_GRAY, DrRetroNES::NES_COLOR_DARK_BLUE };
   case DR_CHARACTER_HAMMER_BRO: /* 00 20 28 1A */
     return { DrRetroNES::NES_COLOR_DARK_GRAY, DrRetroNES::NES_COLOR_MEDIUM_GREEN, DrRetroNES::NES_COLOR_LIGHT_YELLOW, DrRetroNES::NES_COLOR_WHITE };
-  case DR_CHARACTER_MARIO: /* 00 16 36 12 */
-  default:
-    return { DrRetroNES::NES_COLOR_DARK_GRAY, DrRetroNES::NES_COLOR_MEDIUM_RED, DrRetroNES::NES_COLOR_PALE_RED, DrRetroNES::NES_COLOR_MEDIUM_BLUE };
   }
+
+  return { DrRetroNES::NES_COLOR_DARK_GRAY, DrRetroNES::NES_COLOR_MEDIUM_RED, DrRetroNES::NES_COLOR_PALE_RED, DrRetroNES::NES_COLOR_MEDIUM_BLUE };
 }
 
 void SuperMarioBros3::onLoad(const DrGameData &data)
