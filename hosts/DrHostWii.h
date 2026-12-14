@@ -2,7 +2,7 @@
 #define DR_HOST_WII_H
 
 #include "DrHostDolphin.h"
-#include "../DrRetroWii.h"
+#include "../retro/DrRetroWii.h"
 
 class DrHostWii : public DrHostDolphin
 {

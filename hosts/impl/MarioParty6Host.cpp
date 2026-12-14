@@ -1,5 +1,5 @@
 #include "MarioParty6Host.h"
-#include "DrRetroGcn.h"
+#include "retro/DrRetroGcn.h"
 #include "DrPaths.h"
 
 #include "asm/mp6.h"

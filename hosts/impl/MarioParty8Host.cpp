@@ -1,5 +1,5 @@
 #include "MarioParty8Host.h"
-#include "DrRetroWii.h"
+#include "retro/DrRetroWii.h"
 #include "DrRandom.h"
 #include "DrPaths.h"
 

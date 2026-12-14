@@ -2,7 +2,7 @@
 #define DR_GUEST_WII_H
 
 #include "DrGuestDolphin.h"
-#include "../DrRetroWii.h"
+#include "../retro/DrRetroWii.h"
 
 /// Base for a guest running a Wii game, held in a DrRetroWii
 class DrGuestWii : public DrGuestDolphin

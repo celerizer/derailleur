@@ -2,7 +2,7 @@
 #define DR_GUEST_RETRO_H
 
 #include "../DrGuest.h"
-#include "../DrRetro.h"
+#include "../retro/DrRetro.h"
 
 /// Base for a guest powered by a libretro core, held in a DrRetro.
 class DrGuestRetro : public DrGuest

@@ -2,7 +2,7 @@
 #define DR_GUEST_N64_H
 
 #include "DrGuestRetro.h"
-#include "../DrRetroN64.h"
+#include "../retro/DrRetroN64.h"
 
 /// Base for a guest running a Nintendo 64 game, held in a DrRetroN64.
 class DrGuestN64 : public DrGuestRetro

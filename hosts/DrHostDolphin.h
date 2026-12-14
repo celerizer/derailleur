@@ -2,7 +2,7 @@
 #define DR_HOST_DOLPHIN_H
 
 #include "DrHostRetro.h"
-#include "../DrRetroDolphin.h"
+#include "../retro/DrRetroDolphin.h"
 
 /// Base for a host running in its own Dolphin instance. Use DrHostGcn or
 /// DrHostWii rather than this directly.

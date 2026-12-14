@@ -1,5 +1,5 @@
 #include "MarioParty4Host.h"
-#include "DrRetroGcn.h"
+#include "retro/DrRetroGcn.h"
 #include "DrPaths.h"
 
 #include "asm/mp4.h"

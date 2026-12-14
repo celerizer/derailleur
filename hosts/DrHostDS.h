@@ -2,7 +2,7 @@
 #define DR_HOST_DS_H
 
 #include "DrHostRetro.h"
-#include "../DrRetroDS.h"
+#include "../retro/DrRetroDS.h"
 
 /// Base for a host running a Nintendo DS game, held in a DrRetroDS.
 class DrHostDS : public DrHostRetro

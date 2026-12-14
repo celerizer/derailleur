@@ -2,7 +2,7 @@
 #define DR_HOST_GCN_H
 
 #include "DrHostDolphin.h"
-#include "../DrRetroGcn.h"
+#include "../retro/DrRetroGcn.h"
 
 class DrHostGcn : public DrHostDolphin
 {

@@ -2,7 +2,7 @@
 #define DR_GUEST_GCN_H
 
 #include "DrGuestDolphin.h"
-#include "../DrRetroGcn.h"
+#include "../retro/DrRetroGcn.h"
 
 /// Base for a guest running a GameCube game, held in a DrRetroGcn.
 class DrGuestGcn : public DrGuestDolphin

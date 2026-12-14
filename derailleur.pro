@@ -42,7 +42,7 @@ SOURCES += \
     partystuffer/src/runtime.c \
     partystuffer/src/util.c
 HEADERS += \
-    DrRetroMD.h \
+    retro/DrRetroMD.h \
     guests/DrGuestMD.h \
     partystuffer/include/partystuffer.h
 
@@ -71,8 +71,8 @@ SOURCES += \
     DrStartup.cpp \
     DrLogger.cpp \
     DrDebugCore.cpp \
-    DrRetro.cpp \
-    DrRetroDolphin.cpp \
+    retro/DrRetro.cpp \
+    retro/DrRetroDolphin.cpp \
     QRetroInputBackendShared.cpp \
     hosts/DrHosts.cpp \
     hosts/DrHostDolphin.cpp \
@@ -156,14 +156,14 @@ HEADERS += \
     DrDebugCore.h \
     DrOverlay.h \
     DrToolWindow.h \
-    DrRetro.h \
-    DrRetroDS.h \
-    DrRetroDolphin.h \
-    DrRetroGcn.h \
-    DrRetroN64.h \
-    DrRetroMD.h \
-    DrRetroNES.h \
-    DrRetroWii.h \
+    retro/DrRetro.h \
+    retro/DrRetroDS.h \
+    retro/DrRetroDolphin.h \
+    retro/DrRetroGcn.h \
+    retro/DrRetroN64.h \
+    retro/DrRetroMD.h \
+    retro/DrRetroNES.h \
+    retro/DrRetroWii.h \
     QRetroInputBackendShared.h \
     hosts/DrHosts.h \
     hosts/DrHostDS.h \

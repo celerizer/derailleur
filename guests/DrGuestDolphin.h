@@ -2,7 +2,7 @@
 #define DR_GUEST_DOLPHIN_H
 
 #include "DrGuestRetro.h"
-#include "../DrRetroDolphin.h"
+#include "../retro/DrRetroDolphin.h"
 #include <string>
 
 /// Base for a game running in its own Dolphin instance. Use DrGuestGcn or

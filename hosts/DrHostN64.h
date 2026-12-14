@@ -2,7 +2,7 @@
 #define DR_HOST_N64_H
 
 #include "DrHostRetro.h"
-#include "../DrRetroN64.h"
+#include "../retro/DrRetroN64.h"
 
 /// Base for a host running a Nintendo 64 game, held in a DrRetroN64.
 class DrHostN64 : public DrHostRetro

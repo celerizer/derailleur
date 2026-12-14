@@ -2,7 +2,7 @@
 #define DR_GUEST_NES_H
 
 #include "DrGuestRetro.h"
-#include "../DrRetroNES.h"
+#include "../retro/DrRetroNES.h"
 
 /// Base for a guest running an NES game, held in a DrRetroNES.
 class DrGuestNES : public DrGuestRetro

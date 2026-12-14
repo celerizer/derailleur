@@ -1,6 +1,6 @@
 #include "mainwindow.h"
 #include "DrRandom.h"
-#include "DrRetro.h"
+#include "retro/DrRetro.h"
 
 #include <array>
 #include <cstdlib>

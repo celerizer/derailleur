@@ -1,7 +1,7 @@
 #include "DrSettingsPage.h"
 
 #include "DrCommon.h"
-#include "DrRetro.h"
+#include "retro/DrRetro.h"
 
 #include <QCheckBox>
 #include <QComboBox>

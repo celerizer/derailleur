@@ -1,5 +1,5 @@
 #include "MarioParty7Host.h"
-#include "DrRetroGcn.h"
+#include "retro/DrRetroGcn.h"
 #include "DrPaths.h"
 
 #include "asm/mp7.h"
