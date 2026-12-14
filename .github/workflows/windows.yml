@@ -25,6 +25,7 @@ jobs:
           arch: win64_msvc2022_64
           # qtbase covers core/gui/widgets/network/opengl; multimedia is separate.
           modules: qtmultimedia
+          cache: true
 
       - name: Set up MSVC environment
         uses: ilammy/msvc-dev-cmd@v1

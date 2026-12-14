@@ -38,6 +38,7 @@ jobs:
           arch: linux_gcc_64
           # qtbase covers core/gui/widgets/network/opengl; multimedia is separate.
           modules: qtmultimedia
+          cache: true
 
       - name: Build and install SDL3
         env:
