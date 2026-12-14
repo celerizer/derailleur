@@ -27,6 +27,13 @@ static const dr_value_t MK64_LAPS[4] = {
   { 0x8016439C, DR_VALUE_TYPE_U32 }
 }; // u32
 
+static const dr_value_t MK64_INSTRUCTIONS[4] = {
+  { 0x8005CDDC, DR_VALUE_TYPE_U32 }, // Show Lakitu (2nd Lap)
+  { 0x8005CE38, DR_VALUE_TYPE_U32 }, // Show Lakitu (Final Lap)
+  { 0x8005CDF0, DR_VALUE_TYPE_U32 }, // 2nd Lap SFX
+  { 0x8028F344, DR_VALUE_TYPE_U32 }, // Final Lap SFX
+};
+
 // s16 per-player status; P1 at MK64_PLAYER_STATUS_ADDR, +MK64_PLAYER_STRIDE per slot.
 // ORing MK64_STATUS_BOT marks that racer as a CPU/bot.
 static const size_t MK64_PLAYER_STATUS_ADDR = 0x800F6990;
@@ -38,6 +45,9 @@ static const char MK64_CHEAT_MULTIPLAYER_MUSIC[] =
   "+8128EC9E 0001"
   "+8128F9C4 2409"
   "+8128F9C6 0001";
+
+// u8 load value trigger so that the menu isn't shown
+static const dr_value_t MK64_RACE_LOAD = {0x800DC513, DR_VALUE_TYPE_U8 };
 
 static const dr_mp_minigame_t MK64_MINIGAMES[] = {
   { "MK64: Luigi Raceway", DR_MINIGAME_4P, 0x00, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
@@ -116,6 +126,18 @@ MarioKart64::MarioKart64(QObject *parent)
 
 void MarioKart64::onFrame()
 {
+
+  if (!m_minigameActive && !m_retro->booting()) {
+    int8_t raceloaded = -1;
+    m_retro->readValue(&raceloaded, MK64_RACE_LOAD);
+
+    if (raceloaded == 0)
+      start();
+
+    for (unsigned i = 0; i < 4; i++)
+      m_retro->writeValue(0, MK64_INSTRUCTIONS[i]);
+  }
+
   /* Apply the CPU bot-status flags once the game has populated the status words. */
   if (m_botFlagDelay > 0 && --m_botFlagDelay == 0)
   {
@@ -161,7 +183,6 @@ const dr_mp_minigame_t *MarioKart64::minigames() const
 void MarioKart64::onLoad(const DrGameData &data)
 {
   signed id = data.minigame->minigame_id;
-  start();
   m_retro->loadState(state());
 
   /* Re-armed per race: the cheat lives in the core, not in the savestate. */
@@ -193,6 +214,8 @@ void MarioKart64::onLoad(const DrGameData &data)
 
   for (unsigned i = 0; i < 4; i++)
   {
+    /* Write these instructions in memory as zero so that the game cant process them */
+
     unsigned slot = m_ports[i];
     if (slot >= 4)
       continue;
