@@ -42,8 +42,6 @@ SOURCES += \
     partystuffer/src/runtime.c \
     partystuffer/src/util.c
 HEADERS += \
-    retro/DrRetroMD.h \
-    guests/DrGuestMD.h \
     partystuffer/include/partystuffer.h
 
 # Classics Live memory search + inspector, without the CL web service
@@ -53,52 +51,52 @@ include(classicslive-integration/classicslive-integration.pri)
 SOURCES += \
     DrChallenge.cpp \
     DrDebug.cpp \
-    DrPaths.cpp \
-    DrRandom.cpp \
-    DrSettings.cpp \
-    DrSettingsPage.cpp \
+    DrDebugCore.cpp \
     DrDownloader.cpp \
     DrGuest.cpp \
+    DrGuestList.cpp \
     DrHost.cpp \
+    DrHostPicker.cpp \
     DrInputStore.cpp \
+    DrLogger.cpp \
     DrMinigameFilter.cpp \
     DrNetplay.cpp \
     DrNetplayWidget.cpp \
     DrOverlay.cpp \
-    DrToolWindow.cpp \
-    DrGuestList.cpp \
-    DrHostPicker.cpp \
+    DrPaths.cpp \
+    DrRandom.cpp \
+    DrSettings.cpp \
+    DrSettingsPage.cpp \
     DrStartup.cpp \
-    DrLogger.cpp \
-    DrDebugCore.cpp \
+    DrToolWindow.cpp \
+    QRetroInputBackendShared.cpp \
     retro/DrRetro.cpp \
     retro/DrRetroDolphin.cpp \
-    QRetroInputBackendShared.cpp \
-    hosts/DrHosts.cpp \
     hosts/DrHostDolphin.cpp \
     hosts/DrHostRetro.cpp \
-    hosts/impl/MarioPartyN64Host.cpp \
+    hosts/DrHosts.cpp \
     hosts/impl/MarioParty1Host.cpp \
     hosts/impl/MarioParty2Host.cpp \
     hosts/impl/MarioParty3Host.cpp \
-    hosts/impl/MarioPartyGcnHost.cpp \
     hosts/impl/MarioParty4Host.cpp \
     hosts/impl/MarioParty5Host.cpp \
     hosts/impl/MarioParty6Host.cpp \
     hosts/impl/MarioParty7Host.cpp \
     hosts/impl/MarioParty8Host.cpp \
     hosts/impl/MarioPartyDSHost.cpp \
+    hosts/impl/MarioPartyGcnHost.cpp \
+    hosts/impl/MarioPartyN64Host.cpp \
     hosts/impl/SonicShuffleHand.cpp \
     hosts/impl/SonicShuffleHost.cpp \
-    guests/DrGuests.cpp \
-    guests/DrGuestRetro.cpp \
     guests/DrGuestDolphin.cpp \
     guests/DrGuestGcn.cpp \
+    guests/DrGuestRetro.cpp \
     guests/DrGuestWii.cpp \
+    guests/DrGuests.cpp \
     guests/impl/BanjoTooie.cpp \
     guests/impl/DonkeyKong64.cpp \
-    guests/impl/DrRobotniksMeanBeanMachine.cpp \
     guests/impl/DrMario64.cpp \
+    guests/impl/DrRobotniksMeanBeanMachine.cpp \
     guests/impl/FamilyParty30GreatGames.cpp \
     guests/impl/Kirby64.cpp \
     guests/impl/KirbyAirRide.cpp \
@@ -109,16 +107,16 @@ SOURCES += \
     guests/impl/MarioParty1.cpp \
     guests/impl/MarioParty2.cpp \
     guests/impl/MarioParty3.cpp \
-    guests/impl/MarioPartyAdvance.cpp \
-    guests/impl/MarioPartyE.cpp \
     guests/impl/MarioParty4.cpp \
-    guests/impl/MarioPartyN64.cpp \
     guests/impl/MarioParty5.cpp \
     guests/impl/MarioParty6.cpp \
     guests/impl/MarioParty7.cpp \
     guests/impl/MarioParty8.cpp \
     guests/impl/MarioParty9.cpp \
+    guests/impl/MarioPartyAdvance.cpp \
+    guests/impl/MarioPartyE.cpp \
     guests/impl/MarioPartyGcn.cpp \
+    guests/impl/MarioPartyN64.cpp \
     guests/impl/MarioSuperstarBaseball.cpp \
     guests/impl/MarioTennis.cpp \
     guests/impl/MaryKateAndAshleySweet16LicensedToDrive.cpp \
@@ -138,65 +136,65 @@ HEADERS += \
     DrChallenge.h \
     DrCommon.h \
     DrDebug.h \
+    DrDebugCore.h \
+    DrDownloader.h \
+    DrGuest.h \
+    DrGuestList.h \
+    DrHost.h \
+    DrHostPicker.h \
+    DrInputStore.h \
+    DrLogger.h \
+    DrMinigameFilter.h \
+    DrNetplay.h \
+    DrNetplayWidget.h \
+    DrOverlay.h \
     DrPaths.h \
     DrRandom.h \
     DrSettings.h \
     DrSettingsPage.h \
-    DrDownloader.h \
-    DrGuest.h \
-    DrGuestList.h \
-    DrHostPicker.h \
     DrStartup.h \
-    DrHost.h \
-    DrInputStore.h \
-    DrMinigameFilter.h \
-    DrNetplay.h \
-    DrNetplayWidget.h \
-    DrLogger.h \
-    DrDebugCore.h \
-    DrOverlay.h \
     DrToolWindow.h \
+    QRetroInputBackendShared.h \
     retro/DrRetro.h \
     retro/DrRetroDS.h \
     retro/DrRetroDolphin.h \
     retro/DrRetroGcn.h \
-    retro/DrRetroN64.h \
     retro/DrRetroMD.h \
+    retro/DrRetroN64.h \
     retro/DrRetroNES.h \
     retro/DrRetroWii.h \
-    QRetroInputBackendShared.h \
-    hosts/DrHosts.h \
     hosts/DrHostDS.h \
     hosts/DrHostDolphin.h \
     hosts/DrHostGcn.h \
     hosts/DrHostN64.h \
     hosts/DrHostRetro.h \
     hosts/DrHostWii.h \
-    hosts/impl/MarioPartyN64Host.h \
+    hosts/DrHosts.h \
     hosts/impl/MarioParty1Host.h \
     hosts/impl/MarioParty2Host.h \
     hosts/impl/MarioParty3Host.h \
-    hosts/impl/MarioPartyGcnHost.h \
     hosts/impl/MarioParty4Host.h \
     hosts/impl/MarioParty5Host.h \
     hosts/impl/MarioParty6Host.h \
     hosts/impl/MarioParty7Host.h \
     hosts/impl/MarioParty8Host.h \
     hosts/impl/MarioPartyDSHost.h \
+    hosts/impl/MarioPartyGcnHost.h \
+    hosts/impl/MarioPartyN64Host.h \
     hosts/impl/SonicShuffleHand.h \
     hosts/impl/SonicShuffleHost.h \
-    guests/DrGuests.h \
+    guests/DrGuestDolphin.h \
+    guests/DrGuestGcn.h \
+    guests/DrGuestMD.h \
     guests/DrGuestN64.h \
     guests/DrGuestNES.h \
     guests/DrGuestRetro.h \
-    guests/DrGuestDolphin.h \
-    guests/DrGuestGcn.h \
     guests/DrGuestWii.h \
-    guests/DrGuestMD.h \
+    guests/DrGuests.h \
     guests/impl/BanjoTooie.h \
     guests/impl/DonkeyKong64.h \
-    guests/impl/DrRobotniksMeanBeanMachine.h \
     guests/impl/DrMario64.h \
+    guests/impl/DrRobotniksMeanBeanMachine.h \
     guests/impl/FamilyParty30GreatGames.h \
     guests/impl/Kirby64.h \
     guests/impl/KirbyAirRide.h \
@@ -207,16 +205,16 @@ HEADERS += \
     guests/impl/MarioParty1.h \
     guests/impl/MarioParty2.h \
     guests/impl/MarioParty3.h \
-    guests/impl/MarioPartyAdvance.h \
-    guests/impl/MarioPartyE.h \
     guests/impl/MarioParty4.h \
-    guests/impl/MarioPartyN64.h \
     guests/impl/MarioParty5.h \
     guests/impl/MarioParty6.h \
     guests/impl/MarioParty7.h \
     guests/impl/MarioParty8.h \
     guests/impl/MarioParty9.h \
+    guests/impl/MarioPartyAdvance.h \
+    guests/impl/MarioPartyE.h \
     guests/impl/MarioPartyGcn.h \
+    guests/impl/MarioPartyN64.h \
     guests/impl/MarioSuperstarBaseball.h \
     guests/impl/MarioTennis.h \
     guests/impl/MaryKateAndAshleySweet16LicensedToDrive.h \
