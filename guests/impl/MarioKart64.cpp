@@ -136,12 +136,12 @@ void MarioKart64::onFrame()
     if (raceloaded == 0)
       start();
 
-    /* Apply the CPU bot-status flags once the game has populated the status words. */
+    /* Write these instructions in memory as zero so that the game cant process them */
     for (unsigned i = 0; i < 4; i++)
       m_retro->writeValue(0, MK64_INSTRUCTIONS[i]);
   }
 
-  
+  /* Apply the CPU bot-status flags once the game has populated the status words. */
   if (m_botFlagDelay > 0 && --m_botFlagDelay == 0)
   {
     for (unsigned slot = 0; slot < 4; slot++)
@@ -217,8 +217,6 @@ void MarioKart64::onLoad(const DrGameData &data)
 
   for (unsigned i = 0; i < 4; i++)
   {
-    /* Write these instructions in memory as zero so that the game cant process them */
-
     unsigned slot = m_ports[i];
     if (slot >= 4)
       continue;
