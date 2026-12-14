@@ -5,31 +5,28 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++17
 
+# MSVC build speedups
 win32-msvc*: QMAKE_CFLAGS += -MP
 win32-msvc*: QMAKE_CXXFLAGS += -MP
+win32-msvc*: CONFIG += precompile_header
+win32-msvc*: PRECOMPILED_HEADER = derailleur_pch.h
 
-# Capture the git commit at qmake time so netplay peers can verify they are
-# running the same build. Re-run qmake to refresh it. Passed as a bare token and
-# stringized in code to avoid cross-platform quote-escaping issues.
+# Get git version as string
 GIT_HASH = $$system(git -C $$PWD rev-parse --short HEAD)
 isEmpty(GIT_HASH): GIT_HASH = unknown
 DEFINES += DR_GIT_HASH=$$GIT_HASH
-
 GIT_HASH_FULL = $$system(git -C $$PWD rev-parse HEAD)
 isEmpty(GIT_HASH_FULL): GIT_HASH_FULL = unknown
 DEFINES += DR_GIT_HASH_FULL=$$GIT_HASH_FULL
 
+# QRetro
 DEFINES += QRETRO_INTERNAL
-
 CONFIG += QRETRO_CONFIG_NO_GAMEPAD
 CONFIG += QRETRO_CONFIG_NO_LOCATION
 CONFIG += QRETRO_CONFIG_NO_MIDI
 CONFIG += QRETRO_CONFIG_NO_SENSORS
 CONFIG += QRETRO_CONFIG_NO_SYSTEMINFO
-
 include(QRetro/QRetro.pri)
-
-INCLUDEPATH += $$PWD
 
 # Mario Party 64 unpacker/repacker
 INCLUDEPATH += $$PWD/partystuffer/include
