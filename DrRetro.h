@@ -22,6 +22,11 @@ void dr_apply_global_core_options(QRetro *core, dr_core which);
 /// Reapplies the global core options to every existing core
 void dr_reapply_global_core_options(void);
 
+/// Makes every Dolphin core rebuild its render target, by running a few frames
+/// at a neighbouring internal resolution. Dolphin only picks up a widescreen
+/// change when its render target is rebuilt.
+void dr_rebuild_dolphin_render_targets(void);
+
 class DrRetro : public QObject
 {
   Q_OBJECT

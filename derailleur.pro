@@ -72,6 +72,7 @@ SOURCES += \
     DrRetroDolphin.cpp \
     QRetroInputBackendShared.cpp \
     hosts/DrHosts.cpp \
+    hosts/DrHostDolphin.cpp \
     hosts/DrHostRetro.cpp \
     hosts/impl/MarioPartyN64Host.cpp \
     hosts/impl/MarioParty1Host.cpp \
@@ -163,8 +164,11 @@ HEADERS += \
     QRetroInputBackendShared.h \
     hosts/DrHosts.h \
     hosts/DrHostDS.h \
+    hosts/DrHostDolphin.h \
+    hosts/DrHostGcn.h \
     hosts/DrHostN64.h \
     hosts/DrHostRetro.h \
+    hosts/DrHostWii.h \
     hosts/impl/MarioPartyN64Host.h \
     hosts/impl/MarioParty1Host.h \
     hosts/impl/MarioParty2Host.h \

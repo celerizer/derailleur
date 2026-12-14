@@ -1,4 +1,5 @@
 #include "MarioParty4Host.h"
+#include "DrRetroGcn.h"
 #include "DrPaths.h"
 
 #include "asm/mp4.h"
@@ -170,7 +171,6 @@ static DrGcnHostConfig makeConfig(const std::string &game)
 {
   DrGcnHostConfig config = {};
 
-  config.core = DrPaths::instance().corePath(DR_CORE_DOLPHIN).toStdString();
   config.game = (DrPaths::instance().romsDirectory() + "/Mario Party 4 (USA) (Rev 1).rvz").toStdString();
   if (!game.empty())
     config.game = game;
@@ -254,7 +254,7 @@ static DrGcnHostConfig makeConfig(const std::string &game)
 }
 
 MarioParty4Host::MarioParty4Host(QObject *parent, const std::string &game)
-  : MarioPartyGcnHost(makeConfig(game), parent)
+  : MarioPartyGcnHost(new DrRetroGcn("host-mp4"), makeConfig(game), parent)
 {
 }
 

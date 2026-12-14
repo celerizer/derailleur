@@ -1,4 +1,5 @@
 #include "MarioParty6Host.h"
+#include "DrRetroGcn.h"
 #include "DrPaths.h"
 
 #include "asm/mp6.h"
@@ -180,7 +181,6 @@ static DrGcnHostConfig makeConfig(const std::string &game)
 {
   DrGcnHostConfig config = {};
 
-  config.core = DrPaths::instance().corePath(DR_CORE_DOLPHIN).toStdString();
   config.game = (DrPaths::instance().romsDirectory() + "/Mario Party 6 (USA).rvz").toStdString();
   if (!game.empty())
     config.game = game;
@@ -264,6 +264,6 @@ static DrGcnHostConfig makeConfig(const std::string &game)
 }
 
 MarioParty6Host::MarioParty6Host(QObject *parent, const std::string &game)
-  : MarioPartyGcnHost(makeConfig(game), parent)
+  : MarioPartyGcnHost(new DrRetroGcn("host-mp6"), makeConfig(game), parent)
 {
 }

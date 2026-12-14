@@ -69,9 +69,6 @@ bool DrRetroDolphin::loadCore(void)
   const QString loadPath = patchedPath.isEmpty() ? basePath : patchedPath;
   bool ok;
 
-  /* Temporary: have the core's auto renderer pick OpenGL instead of Vulkan */
-  if (m_core)
-    m_core->setPreferredRenderer(RETRO_HW_CONTEXT_OPENGL);
   ok = m_core && m_core->loadCore(loadPath.toUtf8().constData());
 
   if (!ok)

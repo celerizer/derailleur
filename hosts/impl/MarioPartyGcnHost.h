@@ -1,7 +1,7 @@
 #ifndef DR_MARIO_PARTY_GCN_HOST_H
 #define DR_MARIO_PARTY_GCN_HOST_H
 
-#include "../DrHostRetro.h"
+#include "../DrHostDolphin.h"
 #include <atomic>
 #include <string>
 #include <vector>
@@ -21,7 +21,6 @@ typedef enum
 
 struct DrGcnHostConfig
 {
-  std::string core;
   std::string game;
 
   struct
@@ -145,12 +144,14 @@ struct DrGcnHostConfig
   std::vector<std::string> save_files;
 };
 
-class MarioPartyGcnHost : public DrHostRetro
+class MarioPartyGcnHost : public DrHostDolphin
 {
   Q_OBJECT
 
 public:
-  explicit MarioPartyGcnHost(const DrGcnHostConfig &config, QObject *parent = nullptr);
+  /// Takes ownership of `retro`, a DrRetroGcn or DrRetroWii for the board.
+  MarioPartyGcnHost(
+    DrRetroDolphin *retro, const DrGcnHostConfig &config, QObject *parent = nullptr);
 
   /// MP4 keeps no pot global -- TakeCoins() only ever sums it into a local -- so
   /// rebuild it from what each player actually handed over.
@@ -189,8 +190,6 @@ public:
   void writeResults(DrGuest *guest) override;
   void clearResults(void) override;
   QStringList saveFilePatterns(void) const override;
-
-  dr_host_platform platform(void) const override { return DR_HOST_PLATFORM_GCWII; }
 
   void run(void);
 

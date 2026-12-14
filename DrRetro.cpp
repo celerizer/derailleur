@@ -8,6 +8,7 @@
 #include <QWidget>
 
 #include <cstring>
+#include <memory>
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -105,13 +106,17 @@ void dr_apply_global_core_options(QRetro *core, dr_core which)
 
     core->options()->setOptionValue("mupen64plus-EnableNativeResFactor", scale.constData());
     core->options()->setOptionValue("mupen64plus-43screensize", size.constData());
+
     break;
   }
   case DR_CORE_DOLPHIN:
   {
     const QByteArray scale = QByteArray::number(DrSettings::instance().resScaleGcn());
 
+    /** @todo Enforce OpenGL because Dolphin Vulkan is bugged */
+    core->setPreferredRenderer(RETRO_HW_CONTEXT_OPENGL);
     core->options()->setOptionValue("dolphin_efb_scale", scale.constData());
+
     break;
   }
   case DR_CORE_MELONDSDS:

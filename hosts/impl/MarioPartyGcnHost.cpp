@@ -87,35 +87,18 @@ static QImage mpgcBattleIcon(
   return image;
 }
 
-MarioPartyGcnHost::MarioPartyGcnHost(const DrGcnHostConfig &config, QObject *parent)
-  : DrHostRetro(parent)
+MarioPartyGcnHost::MarioPartyGcnHost(
+  DrRetroDolphin *retro, const DrGcnHostConfig &config, QObject *parent)
+  : DrHostDolphin(retro, parent)
   , m_config(config)
 {
-  setRetro(new DrRetro(this));
-  m_retro->setCore(new QRetro());
-  dr_apply_global_core_options(core(), DR_CORE_DOLPHIN);
-
-  /* Pretend to not support gyro/accel so we can use the sticks */
-  core()->setEnvironmentCallbackSupported(RETRO_ENVIRONMENT_GET_SENSOR_INTERFACE, false);
-
+  setOptions(config.options);
   m_retro->setGamePath(config.game);
-  if (!core()->loadCore(config.core.c_str()))
-  {
-    log(DR_LOG_ERROR, qPrintable(QString("failed to load core: %1").arg(config.core.c_str())));
+  if (!m_retro->loadCore())
     m_valid = false;
-  }
 
   core()->directories()->set(
     QRetroDirectories::Save, DrPaths::instance().saveDirectory().toUtf8().constData());
-
-  /* Forced core options go in before the content does, while the core is still
-   * reading its settings. */
-  for (const dr_core_option_t *option = config.options; option && option->key; option++)
-  {
-    core()->options()->setOptionValue(option->key, option->value);
-    log(DR_LOG_INFO,
-      qPrintable(QString("core option: %1 = %2").arg(option->key).arg(option->value)));
-  }
 
   if (!core()->loadContent(config.game.c_str()))
   {

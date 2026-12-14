@@ -1,4 +1,5 @@
 #include "MarioParty8Host.h"
+#include "DrRetroWii.h"
 #include "DrRandom.h"
 #include "DrPaths.h"
 
@@ -231,7 +232,6 @@ static DrGcnHostConfig makeConfig(const std::string &game)
 {
   DrGcnHostConfig config = {};
 
-  config.core = DrPaths::instance().corePath(DR_CORE_DOLPHIN).toStdString();
   config.game = (DrPaths::instance().romsDirectory() + "/Mario Party 8 (USA, Asia) (Rev 2).rvz").toStdString();
   if (!game.empty())
     config.game = game;
@@ -321,7 +321,7 @@ static DrGcnHostConfig makeConfig(const std::string &game)
 }
 
 MarioParty8Host::MarioParty8Host(QObject *parent, const std::string &game)
-  : MarioPartyGcnHost(makeConfig(game), parent)
+  : MarioPartyGcnHost(new DrRetroWii("host-mp8"), makeConfig(game), parent)
 {
   /* Use pointer controls on the board */
   m_retro->applyWiiControls(DR_WII_CONTROL_POINTER);
