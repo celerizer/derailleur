@@ -27,12 +27,13 @@ static const dr_value_t MK64_LAPS[4] = {
   { 0x8016439C, DR_VALUE_TYPE_U32 }
 }; // u32
 
+
 static const dr_value_t MK64_INSTRUCTIONS[4] = {
   { 0x8005CDDC, DR_VALUE_TYPE_U32 }, // Show Lakitu (2nd Lap)
   { 0x8005CE38, DR_VALUE_TYPE_U32 }, // Show Lakitu (Final Lap)
   { 0x8005CDF0, DR_VALUE_TYPE_U32 }, // 2nd Lap SFX
   { 0x8028F344, DR_VALUE_TYPE_U32 }, // Final Lap SFX
-};
+}; // 4 byte instructions for MIPS
 
 // s16 per-player status; P1 at MK64_PLAYER_STATUS_ADDR, +MK64_PLAYER_STRIDE per slot.
 // ORing MK64_STATUS_BOT marks that racer as a CPU/bot.
