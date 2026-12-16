@@ -26,7 +26,6 @@ private:
   void applyPlayers();
 
   int m_minigameFrames = 0;
-  bool m_finishPending = false;
 };
 
 #endif

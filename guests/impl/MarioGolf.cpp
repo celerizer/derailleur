@@ -290,7 +290,6 @@ void MarioGolf::onLoad(const DrGameData &data)
   m_minigameFrames = 0;
   m_lastTurn = -1;
   m_winners = 0;
-  m_finishPending = false;
   for (unsigned i = 0; i < 4; i++)
   {
     m_slotToIndex[i] = -1;
@@ -438,9 +437,6 @@ void MarioGolf::onFrame()
       emit golfModeRequested(static_cast<int>(turn));
   }
 
-  if (m_finishPending)
-    return;
-
   /* Read the hole state: strokes taken and whether each active player has sunk it. */
   int64_t par = 0;
   if (m_retro->readValue(&par, MG_PAR) != DR_OK)
@@ -556,7 +552,6 @@ void MarioGolf::onFrame()
     log(DR_LOG_INFO, qPrintable(QString("Mario Golf: hole decided (par %1, anyValidSink %2, "
       "best %3, winners 0x%4) -- finishing")
       .arg(par).arg(anyValidSink ? 1 : 0).arg(best).arg(m_winners, 0, 16)));
-    m_finishPending = true;
     emit golfModeRequested(-1); // done -- don't leave golf priority set on the board
     finish(240);
   }

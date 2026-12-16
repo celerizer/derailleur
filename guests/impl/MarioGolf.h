@@ -31,7 +31,6 @@ private:
   int m_lastTurn = -1;                       // last-seen "whose turn" value; drives golf mode
   int m_slotToIndex[4] = { -1, -1, -1, -1 }; // in-game player slot -> board player index
   unsigned m_winners = 0;                    // bitmask of winning board player indices
-  bool m_finishPending = false;
   uint32_t m_prevShots[4] = {};              // last-frame strokes per slot (for logging)
   bool m_prevSunk[4] = {};                   // last-frame sunk flag per slot (for logging)
   bool m_prevInFlight = false;               // last-frame ball-in-flight flag

@@ -120,7 +120,7 @@ void KirbyAirRide::onFrame()
   m_minigameFrames++;
 
   int64_t state;
-  if (m_finishPending || m_minigameFrames < 60 ||
+  if (m_minigameFrames < 60 ||
       m_retro->readValue(&state, KAR_STADIUM_STATE) != DR_OK)
     return;
 
@@ -131,7 +131,6 @@ void KirbyAirRide::onFrame()
   {
     log(DR_LOG_INFO, qPrintable(QString("%1 stadium finished").arg(name())));
     // Results land a bit after the state changes; wait before reading them.
-    m_finishPending = true;
     finish(240);
   }
 }
@@ -148,7 +147,6 @@ void KirbyAirRide::onLoad(const DrGameData &data)
   m_retro->loadState(state());
 
   m_minigameFrames = 0;
-  m_finishPending = false;
   uint8_t stadium;
 
   switch (minigame->minigame_id)

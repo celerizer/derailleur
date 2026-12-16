@@ -347,17 +347,13 @@ void MarioKartDoubleDash::onFrame()
     }
   }
 
-  if (!m_finishPending)
+  for (unsigned i = 0; i < 4; i++)
   {
-    for (unsigned i = 0; i < 4; i++)
+    int64_t laps = 0;
+    if (m_retro->readValue(&laps, MKDD_LAPS[i]) == DR_OK && laps == m_laps)
     {
-      int64_t laps = 0;
-      if (m_retro->readValue(&laps, MKDD_LAPS[i]) == DR_OK && laps == m_laps)
-      {
-        m_finishPending = true;
-        finish(450);
-        break;
-      }
+      finish(450);
+      break;
     }
   }
 }
@@ -429,7 +425,6 @@ void MarioKartDoubleDash::onLoad(const DrGameData &data)
   m_retro->loadState(state());
 
   m_minigameFrames = 0;
-  m_finishPending = false;
   m_botsApplied = false;
   m_aReleaseDelay = 0;
 

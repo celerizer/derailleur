@@ -31,7 +31,6 @@ private:
   size_t kartStatusAddr(unsigned kart);
 
   int m_minigameFrames = 0;
-  bool m_finishPending = false;
   bool m_botsApplied = false;
 
   /* Post-load menu sequence (see onLoad/advanceSetup). */

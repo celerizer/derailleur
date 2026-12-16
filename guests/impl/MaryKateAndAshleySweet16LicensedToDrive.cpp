@@ -364,7 +364,6 @@ void MaryKateAndAshleySweet16LicensedToDrive::onLoad(const DrGameData &data)
 
   m_retro->loadState(state());
   m_minigameFrames = 0;
-  m_finishPending = false;
 
   m_retro->writeValueForFrames(game, MKA_GAME_ID, 120);
   m_retro->writeValueForFrames(mode, MKA_GAME_MODE, 120);
@@ -446,12 +445,11 @@ void MaryKateAndAshleySweet16LicensedToDrive::onFrame(void)
     if (auto *audio = core()->audio())
       audio->setMute(m_minigameFrames < MKA_MUTE_FRAMES);
 
-  if (m_finishPending || m_minigameFrames < 120 ||
+  if (m_minigameFrames < 120 ||
       m_retro->readValue(&winner, MKA_RESULT_WINNER[0]) != DR_OK || winner < 0)
     return;
 
   log(DR_LOG_INFO, qPrintable(QString("mini-game finished, winner is in slot %1").arg(winner)));
-  m_finishPending = true;
   finish(180);
 }
 

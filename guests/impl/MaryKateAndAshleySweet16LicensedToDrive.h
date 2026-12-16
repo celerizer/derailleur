@@ -51,7 +51,6 @@ private:
   int m_setupFrames = 0;
   bool m_setupActive = false;
   int m_minigameFrames = 0;
-  bool m_finishPending = false;
 };
 
 #endif
