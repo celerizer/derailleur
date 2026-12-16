@@ -125,9 +125,10 @@ void DrGuest::load(const DrGameData &in)
 
 void DrGuest::tick()
 {
-  if (m_finishCountdown > 0 && --m_finishCountdown == 0)
+  if (m_finishCountdown > 0)
   {
-    finish();
+    if (--m_finishCountdown == 0)
+      finish();
     return;
   }
   onFrame();

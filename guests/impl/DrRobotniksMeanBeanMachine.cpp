@@ -296,7 +296,7 @@ void DrRobotniksMeanBeanMachine::onFrame(void)
   }
 
 
-  if (results == 0x56 && !finishPending()) {
+  if (results == 0x56) {
     int64_t score[2] = {};
     int16_t best = -1;
 

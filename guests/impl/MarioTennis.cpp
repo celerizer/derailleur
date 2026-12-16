@@ -378,9 +378,6 @@ void MarioTennis::onFrame(void)
   if (!m_minigame || !m_minigameActive)
     return;
 
-  if (finishPending())
-    return;
-
   /* Free-for-all: each player has their own court slot and score */
   if (m_minigame->minigame_id == MT_MINIGAME_RING_SHOT)
   {

@@ -197,9 +197,6 @@ void BanjoTooie::onFrame(void)
   else if (m_aReleaseDelay > 0 && --m_aReleaseDelay == 0)
     core()->input()->joypads()[0].setForcedButton(RETRO_DEVICE_ID_JOYPAD_A, false);
 
-  if (finishPending())
-    return;
-
   /* Wait for things to be allocated on heap that signify the mini is ready */
   ok = m_retro->readValue(&heap_ptr[0], BT_HEAP_PTR[0]) == DR_OK
     && m_retro->readValue(&heap_ptr[1], BT_HEAP_PTR[1]) == DR_OK;

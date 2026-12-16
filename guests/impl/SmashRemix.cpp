@@ -818,7 +818,7 @@ void SmashRemix::onFrame(void)
       return;
   }
 
-  if (!m_winners && !finishPending())
+  if (!m_winners)
   {
     if (m_minigame->type == DR_MINIGAME_DUEL)
     {

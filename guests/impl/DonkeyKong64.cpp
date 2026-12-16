@@ -339,10 +339,6 @@ void DonkeyKong64::onLoad(const DrGameData &data) {
 
 void DonkeyKong64::onFrame(void)
 {
-  if (finishPending()) {
-    return;
-  }
-
   int64_t mapstate, currentmap;
 
   m_retro->readValue(&currentmap, DK64_CURRENT_MAP);
@@ -383,10 +379,6 @@ void DonkeyKong64::onFrame(void)
       m_retro->writeValue(1, DK64_ARCADE_TOTAL_LIVES);
       m_retro->writeValue(arcade_levelid, DK64_ARCADE_LEVEL_ID);
       m_guestState++;
-    }
-
-    if (finishPending()) {
-      return;
     }
 
     int64_t arcade_currentlevel;
@@ -434,7 +426,7 @@ void DonkeyKong64::onFrame(void)
       m_guestState++;
     }
 
-    if ((m_guestState == 2 || jetpac_lives == 0xFF) && !finishPending()) {
+    if (m_guestState == 2 || jetpac_lives == 0xFF) {
 
       if (!m_minigameState)
         m_minigameState = 2;

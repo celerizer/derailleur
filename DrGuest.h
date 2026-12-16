@@ -106,8 +106,6 @@ protected:
   void finish(void);
   /// Finishes after `frames` more frames.
   void finish(int frames) { m_finishCountdown = frames; }
-  /// Whether a finish() countdown is running.
-  bool finishPending(void) const { return m_finishCountdown > 0; }
 
   /**
    * Returns whether the current context is being used for the live preview on
