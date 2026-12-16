@@ -300,9 +300,6 @@ static mt_character_t mt_character(dr_character character)
     return { MT_CHARACTER_SHY_GUY, 0x01 }; /* blue Shy Guy */
   case DR_CHARACTER_HAMMER_BRO:
     return { MT_CHARACTER_PARATROOPA, 0x01 }; /* green Paratroopa */
-  case DR_CHARACTER_INVALID:
-  case DR_CHARACTER_SIZE:
-    break;
   }
 
   /* No character */

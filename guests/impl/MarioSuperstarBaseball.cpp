@@ -328,9 +328,6 @@ static msb_character msb_character_for(dr_character character)
     return MSB_CHAR_NOKI_BLUE;
   case DR_CHARACTER_HAMMER_BRO:
     return MSB_CHAR_HAMMER_BRO;
-  case DR_CHARACTER_INVALID:
-  case DR_CHARACTER_SIZE:
-    return MSB_CHAR_GOOMBA;
   }
 
   return MSB_CHAR_GOOMBA;

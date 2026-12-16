@@ -25,9 +25,7 @@ static const char *const DERAILLEUR_RELEASE_STRING = "r16";
  */
 typedef enum
 {
-  DR_CHARACTER_INVALID = 0,
-
-  DR_CHARACTER_MARIO,
+  DR_CHARACTER_MARIO = 1,
   DR_CHARACTER_LUIGI,
   DR_CHARACTER_PEACH,
   DR_CHARACTER_YOSHI,
@@ -72,11 +70,12 @@ typedef enum
   DR_CHARACTER_PAULINE,
   DR_CHARACTER_NINJI,
 */
-  DR_CHARACTER_SIZE
 } dr_character;
-// add a static assert here to make sure DR_CHARACTER_LAST is equal to size-1
 
-static inline const char *dr_character_name(dr_character c)
+#define DR_CHARACTER_INVALID ((dr_character)0)
+#define DR_CHARACTER_SIZE (DR_CHARACTER_HAMMER_BRO + 1)
+
+static constexpr const char *dr_character_name(dr_character c)
 {
   switch (c)
   {
@@ -146,9 +145,9 @@ static inline const char *dr_character_name(dr_character c)
   case DR_CHARACTER_NINJI:
     return "Ninji";
 */
-  default:
-    return "Unknown";
   }
+
+  return "Unknown";
 }
 
 typedef enum
