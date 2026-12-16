@@ -563,9 +563,6 @@ void MarioSuperstarBaseball::onFrame(void)
 {
   int64_t status = 0;
 
-  if (m_retro->booting())
-    return;
-
   /* Mute music on explanation */
   if (isExplanation())
   {

@@ -31,9 +31,6 @@ void DrGuestRetro::frameBegin(void)
 {
   QRetroAudio *audio = core()->audio();
 
-  if (!m_retro->booting())
-    m_retro->tickFrameWrites();
-
   /* Handle muteForFrames */
   if (audio)
   {
@@ -43,6 +40,11 @@ void DrGuestRetro::frameBegin(void)
       (!m_minigameActive && DrSettings::instance().muteWhileLoading()));
   }
 
+  /* Don't process frames until booted */
+  if (m_retro->booting())
+    return;
+
+  m_retro->tickFrameWrites();
   tick();
 }
 

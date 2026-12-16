@@ -8,10 +8,6 @@ MarioPartyGcn::MarioPartyGcn(const MpGcnConfig &config, const QString &subdir, Q
 
 void MarioPartyGcn::onFrame()
 {
-  /* Nothing to drive until the state is loaded */
-  if (m_retro->booting())
-    return;
-
   if (m_minigameActive)
     m_minigameFrames++;
 

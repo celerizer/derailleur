@@ -445,10 +445,6 @@ MarioParty8::MarioParty8(QObject *parent)
 
 void MarioParty8::onFrame()
 {
-  /* Nothing to drive until the state is loaded */
-  if (m_retro->booting())
-    return;
-
   if (m_minigameActive)
     m_minigameFrames++;
 

@@ -114,10 +114,6 @@ KirbyAirRide::KirbyAirRide(QObject *parent)
 
 void KirbyAirRide::onFrame()
 {
-  /* Nothing to drive until the state is loaded */
-  if (m_retro->booting())
-    return;
-
   if (!m_minigameActive)
     return;
 

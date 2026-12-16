@@ -311,10 +311,6 @@ MarioKartDoubleDash::MarioKartDoubleDash(QObject *parent)
 
 void MarioKartDoubleDash::onFrame()
 {
-  /* Nothing to drive until the state is loaded */
-  if (m_retro->booting())
-    return;
-
   /* Release a forced A press shortly after it starts so it reads as a press */
   if (m_aReleaseDelay > 0 && --m_aReleaseDelay == 0)
     core()->input()->joypads()[0].setForcedButton(RETRO_DEVICE_ID_JOYPAD_A, false);

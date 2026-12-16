@@ -326,10 +326,6 @@ void MarioParty9::disableBackButton()
 
 void MarioParty9::onFrame()
 {
-  /* Nothing to drive until the state is loaded */
-  if (m_retro->booting())
-    return;
-
   disableBackButton();
 
   if (!m_minigameActive)

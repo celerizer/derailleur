@@ -587,10 +587,6 @@ MarioKartWii::MarioKartWii(QObject *parent)
 
 void MarioKartWii::onFrame()
 {
-  /* Nothing to drive until the state is loaded */
-  if (m_retro->booting())
-    return;
-
   /* The savestate sits on the menu's "OK"; start once the race scene exists */
   if (!m_minigameActive)
   {

@@ -259,10 +259,6 @@ void DrRobotniksMeanBeanMachine::onLoad(const DrGameData &data)
 
 void DrRobotniksMeanBeanMachine::onFrame(void)
 {
-  /* Don't read the values until the game is loaded, so it reads the values properly */
-  if (m_retro->booting())
-    return;
-
   int64_t state, results, levelselect_val;
 
   m_retro->readValue(&state, DRMBM_STATE);

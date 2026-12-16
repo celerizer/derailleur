@@ -415,9 +415,6 @@ void MaryKateAndAshleySweet16LicensedToDrive::onFrame(void)
 {
   int64_t winner;
 
-  if (m_retro->booting())
-    return;
-
   if (m_setupActive)
   {
     /* A, 120 frames, players, A, 30 frames, start */

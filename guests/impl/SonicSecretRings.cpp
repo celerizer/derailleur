@@ -221,9 +221,6 @@ void SonicSecretRings::onFrame()
   unsigned winners = 0;
   unsigned i;
 
-  if (m_retro->booting())
-    return;
-
   if (!m_minigameActive)
   {
     if (++m_minigameFrames >= 48)
