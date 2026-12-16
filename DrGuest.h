@@ -90,7 +90,7 @@ public:
   /// The filename of the savestate this guest loads, if any
   virtual const char *state(void) const { return ""; }
 
-  void cancelMinigame(void) { m_minigameActive = false; }
+  void cancelMinigame(void);
   bool minigameActive(void) const { return m_minigameActive; }
 
   void load(const DrGameData &data);

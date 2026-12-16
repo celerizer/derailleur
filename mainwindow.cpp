@@ -506,12 +506,13 @@ void MainWindow::launchMinigame(
   if (!m_Guests->activateGuest(guest))
     return;
 
+  /* Kill any active mini-games */
   for (DrGuest *g : m_Guests->guests())
+  {
     if (g->minigameActive())
-    {
       m_Logger->message(DR_LOG_INFO, QString("cancelling running mini-game on %1").arg(g->name()));
-      g->cancelMinigame();
-    }
+    g->cancelMinigame();
+  }
 
   if (DrOverlay *ov = overlay())
   {
@@ -572,12 +573,10 @@ void MainWindow::cancelActiveMinigame()
   DrGuest *guest = m_Guests->currentGuest();
 
   m_Challenge->clearPending();
-  if (guest && guest->minigameActive())
-  {
+  if (guest && guest->minigameActive() && m_Host)
+    m_Host->clearResults();
+  if (guest)
     guest->cancelMinigame();
-    if (m_Host)
-      m_Host->clearResults();
-  }
   showBoard();
 }
 

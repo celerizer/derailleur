@@ -5,6 +5,9 @@
 #include <QIODevice>
 #include <QRetro.h>
 
+/* Maximum speed ratio to run at in the transition from load to start */
+#define DR_GUEST_FF_RATIO 8.0f
+
 /* Key layout: [63:56] game, [55:48] type, [47:32] scene_id, [31:0] minigame_id. */
 dr_minigame_key_t dr_minigame_key_make(
   dr_guest game, dr_minigame_type type, signed minigame_id, signed scene_id)
@@ -110,6 +113,13 @@ void DrGuest::load(const DrGameData &in)
     m_players[i] = data.players[i];
   m_hostPlatform = data.host_platform;
 
+  /* Run in fastforward until the mini-game starts */
+  if (core())
+  {
+    core()->setFastForwardingRatio(DR_GUEST_FF_RATIO);
+    core()->setFastForwarding(true);
+  }
+
   boot(data);
 }
 
@@ -123,14 +133,26 @@ void DrGuest::tick()
   onFrame();
 }
 
+void DrGuest::cancelMinigame(void)
+{
+  m_minigameActive = false;
+
+  /* Forget fastforward state for next load */
+  if (core())
+    core()->setFastForwarding(false);
+}
+
 void DrGuest::start()
 {
   m_finishCountdown = 0;
   m_minigameActive = true;
 
-  /* Hold on this frame until the launcher makes it the netplay context */
+  /* Return to normal speed, wait for sync to become netplay context */
   if (core())
+  {
+    core()->setFastForwarding(false);
     core()->pause();
+  }
 
   emit minigameStarted();
 }
