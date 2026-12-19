@@ -48,7 +48,12 @@ static const dr_value_t MKW_RR_TRACK_ALT = { 0x804F4414, DR_VALUE_TYPE_U8 };
 static const dr_value_t MKW_RACE_MANAGER_PTR = { 0x809B8F70, DR_VALUE_TYPE_POINTER };
 
 /* RaceManager fields */
+#define MKW_RACE_MANAGER_RANDOM  0x04 /* Util::Random*, seeded from RaceConfig */
 #define MKW_RACE_MANAGER_PLAYERS 0x0C /* RaceManagerPlayer*[] indexed by player */
+#define MKW_RACE_MANAGER_TIMER   0x20 /* u32 frames since the countdown began, 0 during the intro */
+
+/* Util::Random field; high word of the u64 LCG state, which is what each draw returns */
+#define MKW_RANDOM_STATE 0x08
 
 /* RaceManagerPlayer fields */
 #define MKW_RACE_PLAYER_FLAGS    0x38 /* u32 */
@@ -683,6 +688,32 @@ void MarioKartWii::bindClassicControllers(void)
     m_retro->readu32(&id, pad);
     id = (id & ~MKW_SECTION_PAD_MASK) | ((i + 1) << 8) | MKW_SECTION_PAD_CLASSIC;
     m_retro->writeu32(id, pad);
+  }
+}
+
+dr_sync_validator_t MarioKartWii::syncValidator(void)
+{
+  dr_sync_validator_t sync = { 0, 0 };
+  int64_t pointer = 0;
+  size_t manager = 0;
+  uint32_t object = 0;
+  uint32_t value = 0;
+
+  /* Both only exist while a race does */
+  if (m_retro->readValue(&pointer, MKW_RACE_MANAGER_PTR) != DR_OK || !pointer)
+    return sync;
+  else
+  {
+    manager = static_cast<size_t>(pointer);
+
+    if (m_retro->readu32(&object, manager + MKW_RACE_MANAGER_RANDOM) == DR_OK && object &&
+        m_retro->readu32(&value, object + MKW_RANDOM_STATE) == DR_OK)
+      sync.rng = value;
+
+    if (m_retro->readu32(&value, manager + MKW_RACE_MANAGER_TIMER) == DR_OK)
+      sync.timer = value;
+
+    return sync;
   }
 }
 
