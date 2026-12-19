@@ -7,21 +7,40 @@
 #include <QPainter>
 #include <QRetro.h>
 
+// u32 timer
+static const dr_value_t K64_TIMER = { 0x8003DCA4, DR_VALUE_TYPE_U32 };
+
+// u16 RNG access count
+static const dr_value_t K64_RNG_COUNT = { 0x8003E320, DR_VALUE_TYPE_U16 };
+
+// u32 RNG seed
+static const dr_value_t K64_RNG_SEED = { 0x8003E324, DR_VALUE_TYPE_U32 };
+
+typedef enum
+{
+  K64_MINIGAME_100_YARD_HOP = 0x1d,
+  K64_MINIGAME_BUMPER_CROP_BUMP = 0x1f,
+  K64_MINIGAME_CHECKERBOARD_CHASE = 0x1e,
+} k64_minigame_id;
+
+// Currently selected minigame
+static const dr_value_t K64_MINIGAME_ID = { 0x800D71BC, DR_VALUE_TYPE_S32 };
+
+// u32 wins for each player
+static const dr_value_t K64_WINS[4] =
+{
+  { 0x800D71C0, DR_VALUE_TYPE_U32 },
+  { 0x800D71C4, DR_VALUE_TYPE_U32 },
+  { 0x800D71C8, DR_VALUE_TYPE_U32 },
+  { 0x800D71CC, DR_VALUE_TYPE_U32 }
+};
+
 // u32: stage selection when every player is human (0-3); randomized then
 static const dr_value_t K64_HUMAN_STAGE = { 0x8018ED0C, DR_VALUE_TYPE_U32 };
 
 // u32: single shared CPU difficulty (0/1/2/3 = easy/normal/hard/very hard),
 // which also picks the stage when there are CPUs. Use the highest CPU difficulty.
 static const dr_value_t K64_CPU_DIFFICULTY = { 0x8018ED10, DR_VALUE_TYPE_U32 };
-
-// u32 per-player character
-// 0 = Kirby, 1 = King Dedede, 2 = Waddle Dee, 3 = Ado
-static const dr_value_t K64_CHARACTER[4] = {
-  { 0x8018ED18, DR_VALUE_TYPE_U32 },
-  { 0x8018ED1C, DR_VALUE_TYPE_U32 },
-  { 0x8018ED20, DR_VALUE_TYPE_U32 },
-  { 0x8018ED24, DR_VALUE_TYPE_U32 }
-};
 
 typedef enum
 {
@@ -31,89 +50,109 @@ typedef enum
   K64_CHARACTER_ADO = 3,
 } k64_character;
 
-// u32 per-player costume/color
-static const dr_value_t K64_COLOR[4] = {
+// The character index of each player
+static const dr_value_t K64_CHARACTER[4] =
+{
+  { 0x8018ED18, DR_VALUE_TYPE_U32 },
+  { 0x8018ED1C, DR_VALUE_TYPE_U32 },
+  { 0x8018ED20, DR_VALUE_TYPE_U32 },
+  { 0x8018ED24, DR_VALUE_TYPE_U32 }
+};
+
+// The palette index of each player
+static const dr_value_t K64_COLOR[4] =
+{
   { 0x8018ED28, DR_VALUE_TYPE_U32 },
   { 0x8018ED2C, DR_VALUE_TYPE_U32 },
   { 0x8018ED30, DR_VALUE_TYPE_U32 },
   { 0x8018ED34, DR_VALUE_TYPE_U32 }
 };
 
-/*
- * Character color indices:
- *
- * Kirby:
- * 0 = Pink
- * 1 = Yellow
- * 2 = Green
- * 3 = Blue
- *
- * King Dedede:
- * 0 = Red
- * 1 = Pink
- * 2 = Orange
- * 3 = Blue
- *
- * Waddle Dee:
- * 0 = Orange
- * 1 = Pink
- * 2 = Green
- * 3 = Blue
- *
- * Ado:
- * 0 = Green
- * 1 = Pink
- * 2 = Yellow
- * 3 = Blue
- *
- * Mario Party character mappings:
- *
- * Mario    = Pink Kirby
- * Luigi    = Green Kirby
- * Peach    = Pink Ado
- * Daisy    = Yellow Ado
- * Wario    = Yellow Kirby
- * Waluigi  = Blue Kirby
- * Donkey   = Yellow Dedede
- * Yoshi    = Green Waddle Dee
- */
-
-// u8 per-player: 0 = human, 1 = CPU
-static const dr_value_t K64_IS_BOT[4] = {
+// bool, Whether each player is a bot
+static const dr_value_t K64_IS_BOT[4] =
+{
   { 0x8018ED38, DR_VALUE_TYPE_U8 },
   { 0x8018ED39, DR_VALUE_TYPE_U8 },
   { 0x8018ED3A, DR_VALUE_TYPE_U8 },
   { 0x8018ED3B, DR_VALUE_TYPE_U8 }
 };
 
-// u32 currently selected minigame
-static const dr_value_t K64_MINIGAME_ID = { 0x800D71BC, DR_VALUE_TYPE_S32 };
-
-typedef enum
+typedef struct
 {
-  K64_MINIGAME_100_YARD_HOP = 0x1d,
-  K64_MINIGAME_BUMPER_CROP_BUMP = 0x1f,
-  K64_MINIGAME_CHECKERBOARD_CHASE = 0x1e,
-} k64_minigame_id;
+  k64_character character;
+  unsigned color;
+} k64_character_mapping;
 
-// u16 RNG access count
-static const dr_value_t K64_RNG_COUNT = { 0x8003E320, DR_VALUE_TYPE_U16 };
+#define K64_KIRBY_PINK { K64_CHARACTER_KIRBY, 0 }
+#define K64_KIRBY_YELLOW { K64_CHARACTER_KIRBY, 1 }
+#define K64_KIRBY_GREEN { K64_CHARACTER_KIRBY, 2 }
+#define K64_KIRBY_BLUE { K64_CHARACTER_KIRBY, 3 }
 
-// u32 RNG seed
-static const dr_value_t K64_RNG_SEED = { 0x8003E324, DR_VALUE_TYPE_U32 };
+#define K64_DEDEDE_RED { K64_CHARACTER_DEDEDE, 0 }
+#define K64_DEDEDE_PINK { K64_CHARACTER_DEDEDE, 1 }
+#define K64_DEDEDE_ORANGE { K64_CHARACTER_DEDEDE, 2 }
+#define K64_DEDEDE_BLUE { K64_CHARACTER_DEDEDE, 3 }
 
-// u32 timer
-static const dr_value_t K64_TIMER = { 0x8003DCA4, DR_VALUE_TYPE_U32 };
+#define K64_WADDLEDEE_ORANGE { K64_CHARACTER_WADDLEDEE, 0 }
+#define K64_WADDLEDEE_PINK { K64_CHARACTER_WADDLEDEE, 1 }
+#define K64_WADDLEDEE_GREEN { K64_CHARACTER_WADDLEDEE, 2 }
+#define K64_WADDLEDEE_BLUE { K64_CHARACTER_WADDLEDEE, 3 }
 
-// u32 wins for each player
-static const dr_value_t K64_WINS[4] = {
-  { 0x800D71C0, DR_VALUE_TYPE_U32 },
-  { 0x800D71C4, DR_VALUE_TYPE_U32 },
-  { 0x800D71C8, DR_VALUE_TYPE_U32 },
-  { 0x800D71CC, DR_VALUE_TYPE_U32 }
-};
+#define K64_ADO_GREEN { K64_CHARACTER_ADO, 0 }
+#define K64_ADO_PINK { K64_CHARACTER_ADO, 1 }
+#define K64_ADO_YELLOW { K64_CHARACTER_ADO, 2 }
+#define K64_ADO_BLUE { K64_CHARACTER_ADO, 3 }
 
-static uint32_t k64Difficulty(dr_difficulty d)
+static k64_character_mapping dr_character_to_k64(dr_character character)
+{
+  switch (character)
+  {
+  case DR_CHARACTER_MARIO:
+    return K64_KIRBY_PINK;
+  case DR_CHARACTER_LUIGI:
+    return K64_KIRBY_GREEN;
+  case DR_CHARACTER_PEACH:
+    return K64_ADO_PINK;
+  case DR_CHARACTER_YOSHI:
+    return K64_WADDLEDEE_GREEN;
+  case DR_CHARACTER_WARIO:
+    return K64_KIRBY_YELLOW;
+  case DR_CHARACTER_DONKEY_KONG:
+    return K64_DEDEDE_ORANGE;
+  case DR_CHARACTER_WALUIGI:
+    return K64_KIRBY_BLUE;
+  case DR_CHARACTER_DAISY:
+    return K64_ADO_YELLOW;
+
+  case DR_CHARACTER_TOAD:
+    return K64_WADDLEDEE_ORANGE;
+  case DR_CHARACTER_BOO:
+    return K64_DEDEDE_PINK;
+  case DR_CHARACTER_KOOPA_KID:
+    return K64_DEDEDE_RED;
+  case DR_CHARACTER_TOADETTE:
+    return K64_WADDLEDEE_PINK;
+  case DR_CHARACTER_BIRDO:
+    return K64_DEDEDE_PINK;
+  case DR_CHARACTER_DRY_BONES:
+    return K64_DEDEDE_BLUE;
+  case DR_CHARACTER_BLOOPER:
+    return K64_ADO_BLUE;
+  case DR_CHARACTER_HAMMER_BRO:
+    return K64_DEDEDE_ORANGE;
+
+  case DR_CHARACTER_KOOPA_KID_R:
+    return K64_WADDLEDEE_ORANGE;
+  case DR_CHARACTER_KOOPA_KID_G:
+    return K64_WADDLEDEE_GREEN;
+  case DR_CHARACTER_KOOPA_KID_B:
+    return K64_WADDLEDEE_BLUE;
+  }
+
+  return K64_WADDLEDEE_ORANGE;
+}
+
+static uint32_t dr_difficulty_to_k64(dr_difficulty d)
 {
   switch (d)
   {
@@ -131,19 +170,177 @@ static uint32_t k64Difficulty(dr_difficulty d)
   }
 }
 
-static const dr_mp_minigame_t K64_MINIGAMES[] = {
+static const dr_mp_minigame_t K64_MINIGAMES[] =
+{
   { "100-Yard Hop", DR_MINIGAME_4P, K64_MINIGAME_100_YARD_HOP, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
   { "Bumper Crop Bump", DR_MINIGAME_4P, K64_MINIGAME_BUMPER_CROP_BUMP, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
   { "Checkerboard Chase", DR_MINIGAME_4P, K64_MINIGAME_CHECKERBOARD_CHASE, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
+
   { nullptr, DR_MINIGAME_INVALID, 0xFF, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
 };
 
-static const char *K64_HIRES_DIR =
-  "system/Mupen64plus/hires_texture/Kirby64/GLideNHQ";
+Kirby64::Kirby64(QObject *parent)
+  : DrGuestN64(parent)
+{
+  m_retro->init(coreId(), rom());
 
-/* Player icons are injected at this integer multiple of each texture's native
- * size. GLideN64 requires an exact integer upscale, and 4x keeps these tiny HUD
- * elements legible. */
+  /* Let stick act as +Control Pad */
+  for (unsigned port = 0; port < 4; port++)
+    core()->input()->joypads()[port].setAnalogStickToDigitalPad(true);
+}
+
+const dr_mp_minigame_t *Kirby64::minigames(void) const
+{
+  return K64_MINIGAMES;
+}
+
+void Kirby64::onPrepare(const DrGameData &data)
+{
+  /* Crop flashing garbage */
+  core()->options()->setOptionValue("mupen64plus-OverscanLeft", "8");
+  core()->options()->setOptionValue("mupen64plus-OverscanRight", "8");
+  core()->options()->setOptionValue("mupen64plus-OverscanTop", "8");
+  core()->options()->setOptionValue("mupen64plus-OverscanBottom", "8");
+
+  writePlayerIcons(data);
+}
+
+void Kirby64::onLoad(const DrGameData &data)
+{
+  (void)data;
+
+  m_winnerIndex = -1;
+  m_aPressDelay = 0;
+  m_aReleaseDelay = 0;
+
+  for (unsigned i = 0; i < 4; i++)
+    m_slotToIndex[m_players[i].control_port] = i;
+
+  m_retro->loadState(state());
+
+  /* Reseed RNG */
+  const uint32_t seed = (static_cast<uint32_t>(DrRandom::instance().next() & 0xFFFF) << 16) |
+    static_cast<uint32_t>(DrRandom::instance().next() & 0xFFFF);
+  const uint16_t count = static_cast<uint16_t>(DrRandom::instance().next());
+  m_retro->writeValue(seed, K64_RNG_SEED);
+  m_retro->writeValue(count, K64_RNG_COUNT);
+  log(DR_LOG_INFO, qPrintable(QString("RNG seed: 0x%1, count: %2")
+    .arg(seed, 8, 16, QChar('0')).arg(count)));
+
+  /* Write minigame */
+  m_retro->writeValueForFrames(m_minigame->minigame_id, K64_MINIGAME_ID, 120);
+
+  uint32_t difficulty = 0;
+  bool hasCpu = false;
+  for (unsigned i = 0; i < 4; i++)
+  {
+    if (m_players[i].control_type == DR_CONTROL_TYPE_CPU)
+    {
+      difficulty = qMax(difficulty, dr_difficulty_to_k64(m_players[i].difficulty));
+      hasCpu = true;
+    }
+
+    /* Write each player into the in-game slot matching their controller port. */
+    const unsigned slot = m_players[i].control_port;
+    const k64_character_mapping mapping = dr_character_to_k64(m_players[i].character);
+    const uint32_t character = static_cast<uint32_t>(mapping.character);
+    const uint32_t color = static_cast<uint32_t>(mapping.color);
+
+    m_retro->writeValueForFrames(character, K64_CHARACTER[slot], 120);
+    m_retro->writeValueForFrames(color, K64_COLOR[slot], 120);
+
+    uint8_t bot = (m_players[i].control_type == DR_CONTROL_TYPE_CPU) ? 1 : 0;
+    m_retro->writeValueForFrames(bot, K64_IS_BOT[slot], 120);
+  }
+
+  /* Determine map/difficulty */
+  m_retro->writeValueForFrames(difficulty, K64_CPU_DIFFICULTY, 120);
+  if (hasCpu)
+    log(DR_LOG_INFO, qPrintable(QString("stage (CPU difficulty): %1").arg(difficulty)));
+  else
+  {
+    /* No CPUs: the game takes the stage from its own selection, so randomize it */
+    const uint32_t stage = static_cast<uint32_t>(DrRandom::instance().next() % 4);
+    m_retro->writeValueForFrames(stage, K64_HUMAN_STAGE, 120);
+    log(DR_LOG_INFO, qPrintable(QString("stage (random, no CPUs): %1").arg(stage)));
+  }
+
+  /* Ready the A press */
+  m_aPressDelay = 16;
+}
+
+void Kirby64::onFrame(void)
+{
+  /* Forced A press to proceed in the menu */
+  if (m_aPressDelay > 0 && --m_aPressDelay == 0)
+  {
+    /* Press A */
+    core()->input()->joypads()[0].setForcedButton(RETRO_DEVICE_ID_JOYPAD_A, true);
+    m_aReleaseDelay = 40;
+  }
+  else if (m_aReleaseDelay > 0 && --m_aReleaseDelay == 0)
+  {
+    /* Release A and start */
+    core()->input()->joypads()[0].setForcedButton(RETRO_DEVICE_ID_JOYPAD_A, false);
+    start();
+  }
+
+  /* Detect winner by whoever gets the star on the win screen */
+  if (m_winnerIndex < 0)
+  {
+    unsigned wins[4] = { 0, 0, 0, 0 };
+    unsigned i;
+
+    for (i = 0; i < 4; i++)
+      m_retro->readValue(&wins[i], K64_WINS[i]);
+
+    /* Translate player to MP index */
+    for (i = 0; i < 4; i++)
+    {
+      if (wins[i] == 1)
+      {
+        m_winnerIndex = m_slotToIndex[i];
+        break;
+      }
+    }
+
+    if (m_winnerIndex >= 0)
+      finish(150);
+  }
+}
+
+dr_minigame_result_t Kirby64::result(unsigned index)
+{
+  dr_minigame_result_t result = { 0, 0 };
+
+  if ((int)index == m_winnerIndex)
+    result.coins = 10;
+
+  return result;
+}
+
+dr_sync_validator_t Kirby64::syncValidator(void)
+{
+  dr_sync_validator_t sync = { 0, 0 };
+  int64_t value = 0;
+
+  if (m_retro->readValue(&value, K64_RNG_COUNT) == DR_OK)
+    sync.rng = static_cast<uint32_t>(value);
+  if (m_retro->readValue(&value, K64_TIMER) == DR_OK)
+    sync.timer = static_cast<uint32_t>(value);
+
+  return sync;
+}
+
+/**
+ * ============================================================================
+ * Asset replacement stuff follows
+ * ============================================================================
+ */
+
+static const char *K64_HIRES_DIR = "system/Mupen64plus/hires_texture/Kirby64/GLideNHQ";
+
+/* Scale textures by this factor */
 static const int K64_HIRES_SCALE = 4;
 
 /* 288x18 status bar which has every player's face icon */
@@ -171,222 +368,13 @@ static const char *K64_CHASE_MIRROR_FILES[4] = {
   "Kirby64#F046A365#3#0_all.png"
 };
 
-Kirby64::Kirby64(QObject *parent)
-  : DrGuestN64(parent)
-{
-  m_retro->init(coreId(), rom());
-
-  /* Drive the d-pad from each player's analog stick, since the minigames read the
-   * digital pad. */
-  for (unsigned port = 0; port < 4; port++)
-    core()->input()->joypads()[port].setAnalogStickToDigitalPad(true);
-}
-
-void Kirby64::onFrame()
-{
-  /* Forced P1 A press: hold briefly so it registers as a press, then release and
-   * start the minigame (which drops the loading overlay). */
-  if (m_aPressDelay > 0 && --m_aPressDelay == 0)
-  {
-    core()->input()->joypads()[0].setForcedButton(RETRO_DEVICE_ID_JOYPAD_A, true);
-    m_aReleaseDelay = 40;
-  }
-  else if (m_aReleaseDelay > 0 && --m_aReleaseDelay == 0)
-  {
-    core()->input()->joypads()[0].setForcedButton(RETRO_DEVICE_ID_JOYPAD_A, false);
-
-    /* Read back what the game's RNG holds now, to check our seed stuck */
-    int64_t seed = 0, count = 0;
-    m_retro->readValue(&seed, K64_RNG_SEED);
-    m_retro->readValue(&count, K64_RNG_COUNT);
-    log(DR_LOG_INFO, qPrintable(QString("RNG at start: seed 0x%1, count %2")
-      .arg(static_cast<uint32_t>(seed), 8, 16, QChar('0')).arg(count)));
-
-    start();
-  }
-
-  if (!m_minigame || !m_minigameActive)
-    return;
-
-  m_minigameFrames++;
-
-  /*
-   * Kirby 64 keeps a running win counter rather than a live score table.
-   * Once a player's counter changes from the value at the start of the
-   * minigame, they are considered the winner.
-   */
-  if (m_winnerIndex < 0)
-  {
-    int64_t wins[4] = {};
-    for (unsigned i = 0; i < 4; i++)
-      m_retro->readValue(&wins[i], K64_WINS[i]);
-
-    /* Wins are indexed by in-game slot; map back to the board player index. */
-    for (unsigned slot = 0; slot < 4; slot++)
-    {
-      if (wins[slot] == 1)
-      {
-        m_winnerIndex = m_slotToIndex[slot];
-        break;
-      }
-    }
-
-    if (m_winnerIndex >= 0)
-      finish(150);
-  }
-}
-
-dr_sync_validator_t Kirby64::syncValidator(void)
-{
-  dr_sync_validator_t sync = { 0, 0 };
-  int64_t value = 0;
-
-  if (m_retro->readValue(&value, K64_RNG_COUNT) == DR_OK)
-    sync.rng = static_cast<uint32_t>(value);
-  if (m_retro->readValue(&value, K64_TIMER) == DR_OK)
-    sync.timer = static_cast<uint32_t>(value);
-  return sync;
-}
-
-const dr_mp_minigame_t *Kirby64::minigames() const
-{
-  return K64_MINIGAMES;
-}
-
-/* Pre-boot (every launch): reset per-game state, cache players, and lay down the
- * dynamic hires icon textures before the core (re)scans them. */
-void Kirby64::onPrepare(const DrGameData &data)
-{
-  m_minigameFrames = 0;
-  m_winnerIndex = -1;
-  m_aPressDelay = 0;
-  m_aReleaseDelay = 0;
-
-  for (unsigned i = 0; i < 4; i++)
-  {
-    m_slotToIndex[i] = i;
-  }
-  /* Order players in-game by controller port (Mario Party ports vary). */
-  for (unsigned i = 0; i < 4; i++)
-    m_slotToIndex[m_players[i].control_port] = i;
-  writePlayerIcons(data);
-}
-
-/* Post-boot (bootFrames after the first launch): load the state and force game
- * variables; start() fires later in onFrame() after the P1 A-press nudge. */
-void Kirby64::onLoad(const DrGameData &data)
-{
-  (void)data; /* players cached in onPrepare; m_minigame set by base */
-
-  m_retro->loadState(state());
-
-  /* Seed the game's RNG from the shared DrRandom sequence so peers match */
-  const uint32_t seed = (static_cast<uint32_t>(DrRandom::instance().next() & 0xFFFF) << 16) |
-    static_cast<uint32_t>(DrRandom::instance().next() & 0xFFFF);
-  const uint16_t count = static_cast<uint16_t>(DrRandom::instance().next());
-  m_retro->writeValue(seed, K64_RNG_SEED);
-  m_retro->writeValue(count, K64_RNG_COUNT);
-  log(DR_LOG_INFO, qPrintable(QString("RNG seed: 0x%1, count: %2")
-    .arg(seed, 8, 16, QChar('0')).arg(count)));
-
-  int32_t id = static_cast<int32_t>(m_minigame ? m_minigame->minigame_id : -1);
-  m_retro->writeValueForFrames(id, K64_MINIGAME_ID, 120);
-
-  uint32_t difficulty = 0;
-  bool hasCpu = false;
-  for (unsigned i = 0; i < 4; i++)
-  {
-    if (m_players[i].control_type == DR_CONTROL_TYPE_CPU)
-    {
-      difficulty = qMax(difficulty, k64Difficulty(m_players[i].difficulty));
-      hasCpu = true;
-    }
-
-    /* Write each player into the in-game slot matching their controller port. */
-    const unsigned slot = m_players[i].control_port;
-
-    uint32_t character = 0;
-    uint32_t color = 0;
-
-    switch (m_players[i].character)
-    {
-    case DR_CHARACTER_MARIO:
-      character = K64_CHARACTER_KIRBY;
-      color = 0;
-      break;
-    case DR_CHARACTER_LUIGI:
-      character = K64_CHARACTER_KIRBY;
-      color = 2;
-      break;
-    case DR_CHARACTER_PEACH:
-      character = K64_CHARACTER_ADO;
-      color = 1;
-      break;
-    case DR_CHARACTER_YOSHI:
-      character = K64_CHARACTER_WADDLEDEE;
-      color = 2;
-      break;
-    case DR_CHARACTER_WARIO:
-      character = K64_CHARACTER_KIRBY;
-      color = 1;
-      break;
-    case DR_CHARACTER_DONKEY_KONG:
-      character = K64_CHARACTER_DEDEDE;
-      color = 2;
-      break;
-    case DR_CHARACTER_WALUIGI:
-      character = K64_CHARACTER_KIRBY;
-      color = 3;
-      break;
-    case DR_CHARACTER_DAISY:
-      character = K64_CHARACTER_ADO;
-      color = 2;
-      break;
-    default:
-      character = K64_CHARACTER_WADDLEDEE;
-      color = 0;
-      break;
-    }
-
-    m_retro->writeValueForFrames(character, K64_CHARACTER[slot], 120);
-    m_retro->writeValueForFrames(color, K64_COLOR[slot], 120);
-
-    uint8_t bot = (m_players[i].control_type == DR_CONTROL_TYPE_CPU) ? 1 : 0;
-    m_retro->writeValueForFrames(bot, K64_IS_BOT[slot], 120);
-  }
-
-  m_retro->writeValueForFrames(difficulty, K64_CPU_DIFFICULTY, 120);
-  if (hasCpu)
-    log(DR_LOG_INFO, qPrintable(QString("stage (CPU difficulty): %1").arg(difficulty)));
-  else
-  {
-    /* No CPUs: the game takes the stage from its own selection, so randomize it */
-    const uint32_t stage = static_cast<uint32_t>(DrRandom::instance().next() % 4);
-    m_retro->writeValueForFrames(stage, K64_HUMAN_STAGE, 120);
-    log(DR_LOG_INFO, qPrintable(QString("stage (random, no CPUs): %1").arg(stage)));
-  }
-
-  /* Press A shortly after loading to advance past the ready prompt. The overlay
-   * stays up (we don't start yet) until the press completes. */
-  m_aPressDelay = 16;
-}
-
-dr_minigame_result_t Kirby64::result(unsigned index)
-{
-  dr_minigame_result_t result = { 0, 0 };
-
-  if ((int)index == m_winnerIndex)
-    result.coins = 10;
-
-  return result;
-}
-
 void Kirby64::writePlayerIcons(const DrGameData &data)
 {
   const QString destDir = QString::fromUtf8(K64_HIRES_DIR);
   QDir().mkpath(destDir);
 
-  auto saveImage = [&](const QImage &img, const QString &filename) {
+  auto saveImage = [&](const QImage &img, const QString &filename)
+  {
     if (img.isNull())
       return;
     const QString fullPath = destDir + "/" + filename;
@@ -395,9 +383,6 @@ void Kirby64::writePlayerIcons(const DrGameData &data)
       log(DR_LOG_WARN, qPrintable(QString("failed to write %1").arg(fullPath)));
       return;
     }
-    /* GLideN64 only accepts a replacement whose w/h are the same integer multiple
-     * of the original texture's w/h. Log the size we wrote so it can be checked
-     * against a GLideN64 texture dump. */
     log(DR_LOG_INFO,
       qPrintable(QString("wrote hires %1 (%2x%3)").arg(filename).arg(img.width()).arg(img.height())));
   };
