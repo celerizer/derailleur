@@ -1100,7 +1100,7 @@ typedef struct
 #define DR_VALUE_MAX_DEPTH 4
 
 /// A typed location in emulated memory
-typedef struct
+typedef struct dr_value_t
 {
   size_t address;
 
