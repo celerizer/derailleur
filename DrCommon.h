@@ -837,6 +837,8 @@ typedef union
 
     /// mupen64plus-EnableN64DepthCompare=Compatible
     unsigned needs_depth_compare : 1;
+
+    unsigned no_widescreen : 1;
   } mupen64plus;
 } dr_emulation_quirk_t;
 
@@ -852,6 +854,7 @@ static_assert(DR_WII_CONTROL_SIZE < 8,
 
 #define DR_QUIRK_BITS_NATIVE_BOUNDARIES 0x1u // mupen64plus.needs_native_boundaries
 #define DR_QUIRK_BITS_DEPTH_COMPARE 0x2u // mupen64plus.needs_depth_compare
+#define DR_QUIRK_BITS_NO_WIDESCREEN 0x4u // mupen64plus.no_widescreen
 
 #define DR_NO_QUIRKS { 0u }
 #define DR_QUIRK_EFB_TO_TEXTURE { DR_QUIRK_BITS_EFB_TO_TEXTURE }
@@ -859,6 +862,7 @@ static_assert(DR_WII_CONTROL_SIZE < 8,
 #define DR_QUIRK_NATIVE_RESOLUTION { DR_QUIRK_BITS_NATIVE_RESOLUTION }
 #define DR_QUIRK_NATIVE_BOUNDARIES { DR_QUIRK_BITS_NATIVE_BOUNDARIES }
 #define DR_QUIRK_DEPTH_COMPARE { DR_QUIRK_BITS_DEPTH_COMPARE }
+#define DR_QUIRK_NO_WIDESCREEN { DR_QUIRK_BITS_NO_WIDESCREEN }
 #define DR_WII_CONTROL(primary) { DR_WII_CONTROL_BITS(primary) }
 #define DR_WII_CONTROL_SPLIT(primary, team) { DR_WII_CONTROL_SPLIT_BITS(primary, team) }
 

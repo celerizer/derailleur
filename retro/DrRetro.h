@@ -84,7 +84,7 @@ public:
   bool loadState(const char *name);
 
   /// Applies a mini-game's emulation quirks to the core's options
-  void applyQuirks(const dr_mp_minigame_t *minigame);
+  virtual void applyQuirks(const dr_mp_minigame_t *minigame);
 
   /// A window container around the core, focusable without a click
   QWidget *createWidget(QWidget *parent);
