@@ -91,10 +91,12 @@ SOURCES += \
     guests/DrGuestWii.cpp \
     guests/DrGuests.cpp \
     guests/impl/BanjoTooie.cpp \
+    guests/impl/ConkersBadFurDay.cpp \
     guests/impl/DonkeyKong64.cpp \
     guests/impl/DrMario64.cpp \
     guests/impl/DrRobotniksMeanBeanMachine.cpp \
     guests/impl/FamilyParty30GreatGames.cpp \
+    guests/impl/ImaginePartyBabyz.cpp \
     guests/impl/Kirby64.cpp \
     guests/impl/KirbyAirRide.cpp \
     guests/impl/MarioGolf.cpp \
@@ -189,10 +191,12 @@ HEADERS += \
     guests/DrGuestWii.h \
     guests/DrGuests.h \
     guests/impl/BanjoTooie.h \
+    guests/impl/ConkersBadFurDay.h \
     guests/impl/DonkeyKong64.h \
     guests/impl/DrMario64.h \
     guests/impl/DrRobotniksMeanBeanMachine.h \
     guests/impl/FamilyParty30GreatGames.h \
+    guests/impl/ImaginePartyBabyz.h \
     guests/impl/Kirby64.h \
     guests/impl/KirbyAirRide.h \
     guests/impl/MarioGolf.h \
