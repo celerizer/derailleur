@@ -731,14 +731,39 @@ void DrRetro::writeForFrames(
     { addr, QByteArray(static_cast<const char *>(value), bytes), endianness, frames });
 }
 
+dr_error DrRetro::resolveValue(size_t *out, const dr_value_t &value, dr_endianness endianness)
+{
+  size_t address = value.address;
+  unsigned link;
+
+  if (value.depth > DR_VALUE_MAX_DEPTH)
+    return DR_ERR_INVALID_PARAMETER;
+  for (link = 0; link < value.depth; link++)
+  {
+    uint32_t pointer = 0;
+    dr_error err = readu32(&pointer, address, endianness);
+
+    if (err != DR_OK)
+      return err;
+    else if (!pointer)
+      return DR_ERR_MEMORY_ACCESS_CORE;
+    address = static_cast<size_t>(static_cast<int64_t>(pointer) + value.offsets[link]);
+  }
+  *out = address;
+
+  return DR_OK;
+}
+
 void DrRetro::writeValueForFrames(int64_t val, const dr_value_t &value, unsigned frames,
   dr_endianness endianness)
 {
   uint64_t raw = static_cast<uint64_t>(val);
   unsigned bytes = dr_value_type_size(value.type);
+  size_t address = 0;
 
-  if (bytes)
-    writeForFrames(value.address, &raw, bytes, frames, endianness);
+  /* The chain is followed once here; later frames keep writing the same address */
+  if (bytes && resolveValue(&address, value, endianness) == DR_OK)
+    writeForFrames(address, &raw, bytes, frames, endianness);
 }
 
 void DrRetro::clearFrameWrites(void)

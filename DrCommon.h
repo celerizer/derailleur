@@ -1094,10 +1094,21 @@ typedef struct
   uint32_t timer;
 } dr_sync_validator_t;
 
+/// The most pointers a `dr_value_t` can follow
+#define DR_VALUE_MAX_DEPTH 4
+
+/// A typed location in emulated memory
 typedef struct
 {
   size_t address;
+
   dr_value_type type;
+  
+  /// Number of times to follow a pointer, or 0 if a static address
+  unsigned depth = 0;
+  
+  /// Offsets to use after each step of `depth`
+  int32_t offsets[DR_VALUE_MAX_DEPTH] = { 0, 0, 0, 0 };
 } dr_value_t;
 
 /// The dynamic library extension for the current platform (".dll" or ".so").

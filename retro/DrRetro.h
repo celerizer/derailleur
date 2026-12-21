@@ -134,6 +134,15 @@ public:
   dr_error writef64(double val, size_t addr, dr_endianness endianness = DR_ENDIANNESS_INVALID);
 
   /**
+   * Follows the pointer chain of a value to the address it finally accesses
+   * @param out The resolved address
+   * @param value The value whose `depth` pointers are followed from its `address`
+   * @param endianness The endianness of each pointer, if different from the core's default
+   */
+  dr_error resolveValue(
+    size_t *out, const dr_value_t &value, dr_endianness endianness = DR_ENDIANNESS_INVALID);
+
+  /**
    * Reads a value from emulated memory into a sized buffer
    * @param out A pointer to the buffer, which should match the `dr_value_type` of `value`,
    *   ie. a `uint32_t` for `DR_VALUE_TYPE_U32`
@@ -145,42 +154,46 @@ public:
     T *out, const dr_value_t &value, dr_endianness endianness = DR_ENDIANNESS_INVALID)
   {
     static_assert(std::is_arithmetic<T>::value, "Invalid type to read into");
-    dr_error err = DR_OK;
+    size_t address = 0;
+    dr_error err = resolveValue(&address, value, endianness);
+
+    if (err != DR_OK)
+      return err;
 
     switch (value.type)
     {
     case DR_VALUE_TYPE_S8:
     {
       int8_t result = 0;
-      err = reads8(&result, value.address, endianness);
+      err = reads8(&result, address, endianness);
       *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_U8:
     {
       uint8_t result = 0;
-      err = readu8(&result, value.address, endianness);
+      err = readu8(&result, address, endianness);
       *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_S16:
     {
       int16_t result = 0;
-      err = reads16(&result, value.address, endianness);
+      err = reads16(&result, address, endianness);
       *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_U16:
     {
       uint16_t result = 0;
-      err = readu16(&result, value.address, endianness);
+      err = readu16(&result, address, endianness);
       *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_S32:
     {
       int32_t result = 0;
-      err = reads32(&result, value.address, endianness);
+      err = reads32(&result, address, endianness);
       *out = static_cast<T>(result);
       break;
     }
@@ -188,35 +201,35 @@ public:
     case DR_VALUE_TYPE_POINTER:
     {
       uint32_t result = 0;
-      err = readu32(&result, value.address, endianness);
+      err = readu32(&result, address, endianness);
       *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_S64:
     {
       int64_t result = 0;
-      err = reads64(&result, value.address, endianness);
+      err = reads64(&result, address, endianness);
       *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_U64:
     {
       uint64_t result = 0;
-      err = readu64(&result, value.address, endianness);
+      err = readu64(&result, address, endianness);
       *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_FLOAT:
     {
       float result = 0;
-      err = readf32(&result, value.address, endianness);
+      err = readf32(&result, address, endianness);
       *out = static_cast<T>(result);
       break;
     }
     case DR_VALUE_TYPE_DOUBLE:
     {
       double result = 0;
-      err = readf64(&result, value.address, endianness);
+      err = readf64(&result, address, endianness);
       *out = static_cast<T>(result);
       break;
     }
@@ -242,30 +255,35 @@ public:
     else
     {
       static_assert(std::is_arithmetic<T>::value, "Invalid type to write");
+      size_t address = 0;
+      dr_error err = resolveValue(&address, value, endianness);
+
+      if (err != DR_OK)
+        return err;
 
       switch (value.type)
       {
       case DR_VALUE_TYPE_S8:
-        return writes8(static_cast<int8_t>(val), value.address, endianness);
+        return writes8(static_cast<int8_t>(val), address, endianness);
       case DR_VALUE_TYPE_U8:
-        return writeu8(static_cast<uint8_t>(val), value.address, endianness);
+        return writeu8(static_cast<uint8_t>(val), address, endianness);
       case DR_VALUE_TYPE_S16:
-        return writes16(static_cast<int16_t>(val), value.address, endianness);
+        return writes16(static_cast<int16_t>(val), address, endianness);
       case DR_VALUE_TYPE_U16:
-        return writeu16(static_cast<uint16_t>(val), value.address, endianness);
+        return writeu16(static_cast<uint16_t>(val), address, endianness);
       case DR_VALUE_TYPE_S32:
-        return writes32(static_cast<int32_t>(val), value.address, endianness);
+        return writes32(static_cast<int32_t>(val), address, endianness);
       case DR_VALUE_TYPE_U32:
       case DR_VALUE_TYPE_POINTER:
-        return writeu32(static_cast<uint32_t>(val), value.address, endianness);
+        return writeu32(static_cast<uint32_t>(val), address, endianness);
       case DR_VALUE_TYPE_S64:
-        return writes64(static_cast<int64_t>(val), value.address, endianness);
+        return writes64(static_cast<int64_t>(val), address, endianness);
       case DR_VALUE_TYPE_U64:
-        return writeu64(static_cast<uint64_t>(val), value.address, endianness);
+        return writeu64(static_cast<uint64_t>(val), address, endianness);
       case DR_VALUE_TYPE_FLOAT:
-        return writef32(static_cast<float>(val), value.address, endianness);
+        return writef32(static_cast<float>(val), address, endianness);
       case DR_VALUE_TYPE_DOUBLE:
-        return writef64(static_cast<double>(val), value.address, endianness);
+        return writef64(static_cast<double>(val), address, endianness);
       default:
         return DR_ERR_INVALID_PARAMETER;
       }
