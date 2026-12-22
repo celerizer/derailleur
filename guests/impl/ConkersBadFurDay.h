@@ -23,7 +23,12 @@ private:
   void onFrame(void) override;
   void onLoad(const DrGameData &data) override;
 
+  /* Writes the teams and the lives and time settings the game type plays under */
+  void writeRules(void);
+
   int m_slotToIndex[4] = { 0, 1, 2, 3 };
+  uint8_t m_teams[4] = { 0, 1, 2, 3 };
+  unsigned m_records = 0;
   int m_minigameFrames = 0;
 };
 

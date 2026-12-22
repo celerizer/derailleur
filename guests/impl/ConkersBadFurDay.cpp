@@ -51,7 +51,7 @@ typedef enum
 } cbfd_scoring;
 
 /* Frames given to each points mini-game */
-static const int32_t CBFD_MINIGAME_TIME_LIMIT = 3600;
+static const int32_t CBFD_MINIGAME_TIME_LIMIT = (60 * 60 * 1.5);
 
 typedef enum
 {
@@ -70,6 +70,10 @@ static const dr_value_t CBFD_MENU_LIVES = { 0x8008FE56, DR_VALUE_TYPE_U8 };
 
 /* Time setting, 2-10; under 3 skips the time limit */
 static const dr_value_t CBFD_MENU_TIME = { 0x8008FE57, DR_VALUE_TYPE_U8 };
+
+/* Round copies of the lives and time settings, copied from the menu copies and read by the round itself */
+static const dr_value_t CBFD_ROUND_LIVES = { 0x800E0BE2, DR_VALUE_TYPE_U8 };
+static const dr_value_t CBFD_ROUND_TIME = { 0x800E0BE3, DR_VALUE_TYPE_U8 };
 
 /* Lives given in survival, so a single death eliminates */
 static const uint8_t CBFD_SURVIVAL_LIVES = 1;
@@ -205,6 +209,19 @@ static const dr_value_t CBFD_TEAM[12] =
   { 0x800CE6DC, DR_VALUE_TYPE_U8 }
 };
 
+/* Team each lobby slot picked on character select, given to its record's player object at spawn */
+static const dr_value_t CBFD_TEAM_SELECT[4] =
+{
+  { 0x800E0C00, DR_VALUE_TYPE_S8 },
+  { 0x800E0C01, DR_VALUE_TYPE_S8 },
+  { 0x800E0C02, DR_VALUE_TYPE_S8 },
+  { 0x800E0C03, DR_VALUE_TYPE_S8 }
+};
+
+/* Teams in Raptor and Beach: cavemen or Frenchies, and the raptor or Tediz */
+static const uint8_t CBFD_TEAM_GROUP = 0;
+static const uint8_t CBFD_TEAM_SOLO = 1;
+
 /* Non-zero if player is a bot; reads 0 for bots in Raptor, so not reliable in every game type */
 static const dr_value_t CBFD_IS_BOT[12] =
 {
@@ -308,13 +325,13 @@ static const dr_mp_minigame_t CBFD_MINIGAMES[] =
 {
   { "Heist", DR_MINIGAME_4P, CBFD_GAME_HEIST, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
   { "Tank", DR_MINIGAME_4P, CBFD_GAME_TANK, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Raptor", DR_MINIGAME_2V2, CBFD_GAME_RAPTOR, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
+  { "Raptor", DR_MINIGAME_1V3, CBFD_GAME_RAPTOR, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
   { "Deathmatch: Total War", DR_MINIGAME_4P, CBFD_GAME_DEATHMATCH_TOTAL_WAR, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
   { "Deathmatch: Bunker", DR_MINIGAME_4P, CBFD_GAME_DEATHMATCH_BUNKER, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
   { "Deathmatch: Colors", DR_MINIGAME_4P, CBFD_GAME_DEATHMATCH_COLORS, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
   { "Deathmatch: The Vault", DR_MINIGAME_4P, CBFD_GAME_DEATHMATCH_THE_VAULT, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
   { "Deathmatch: Temple", DR_MINIGAME_4P, CBFD_GAME_DEATHMATCH_TEMPLE, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Beach", DR_MINIGAME_2V2, CBFD_GAME_BEACH, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
+  { "Beach", DR_MINIGAME_1V3, CBFD_GAME_BEACH, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
   { "War: Total War", DR_MINIGAME_2V2, CBFD_GAME_WAR_TOTAL_WAR, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
   { "War: Colors", DR_MINIGAME_2V2, CBFD_GAME_WAR_COLORS, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
   { "Race A", DR_MINIGAME_4P, CBFD_GAME_RACE_A, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
@@ -354,6 +371,7 @@ void ConkersBadFurDay::onLoad(const DrGameData &data)
   unsigned humans = 0;
   unsigned pass, port, i;
   const bool teams = m_minigame && m_minigame->type == DR_MINIGAME_2V2;
+  const bool one_vs_three = m_minigame && m_minigame->type == DR_MINIGAME_1V3;
   bool any_bot = false;
   cbfd_difficulty bot_difficulty = CBFD_DIFFICULTY_INBRED;
 
@@ -377,15 +395,6 @@ void ConkersBadFurDay::onLoad(const DrGameData &data)
   if (any_bot)
     m_retro->writeValueForFrames(static_cast<uint8_t>(bot_difficulty), CBFD_MENU_BOT_DIFFICULTY, 60);
 
-  /* Survival runs on one life */
-  if (m_minigame && cbfd_game_scoring(m_minigame->minigame_id) == CBFD_SCORING_SURVIVAL)
-    m_retro->writeValueForFrames(CBFD_SURVIVAL_LIVES, CBFD_MENU_LIVES, 60);
-
-  /* Infinite time skips the win check's time-up test, which would otherwise end untimed games at once */
-  if (m_minigame && (cbfd_game_scoring(m_minigame->minigame_id) == CBFD_SCORING_SURVIVAL ||
-                     !cbfd_game_timed(m_minigame->minigame_id)))
-    m_retro->writeValueForFrames(CBFD_MENU_TIME_INFINITE, CBFD_MENU_TIME, 60);
-
   /* The game packs humans into the first records in port order, then bots */
   for (pass = 0; pass < 2; pass++)
   {
@@ -395,12 +404,21 @@ void ConkersBadFurDay::onLoad(const DrGameData &data)
       {
         const dr_player_t &player = m_players[i];
         const bool is_bot = player.control_type == DR_CONTROL_TYPE_CPU;
-        const uint8_t team = teams ? (player.team_id < 2 ? player.team_id : 0) : port;
+        const bool is_solo = player.team_type == DR_TEAM_TYPE_1V3_SOLO;
+        uint8_t team;
         uint32_t character;
 
         /* Humans on the first pass, bots on the second */
         if (player.control_port != port || is_bot != (pass == 1))
           continue;
+
+        /* The solo player is the raptor or Tediz, on team 1 against the rest on team 0 */
+        if (one_vs_three)
+          team = is_solo ? CBFD_TEAM_SOLO : CBFD_TEAM_GROUP;
+        else if (teams)
+          team = player.team_id < 2 ? player.team_id : 0;
+        else
+          team = port;
 
         /* Setup game-specific characters */
         switch (m_minigame->minigame_id)
@@ -409,15 +427,20 @@ void ConkersBadFurDay::onLoad(const DrGameData &data)
           character = CBFD_CHARACTER_TANK;
           break;
         case CBFD_GAME_RAPTOR:
-          character = player.team_type == DR_TEAM_TYPE_1V3_SOLO ?
-            CBFD_CHARACTER_RAPTOR : dr_char_to_cbfd(player.character);
+          character = is_solo ? CBFD_CHARACTER_RAPTOR : CBFD_CHARACTER_CAVEMAN;
+          break;
+        case CBFD_GAME_BEACH:
+          /* Beach picks each player's character from their team */
+          character = CBFD_CHARACTER_INVALID;
           break;
         default:
           character = dr_char_to_cbfd(player.character);
         }
 
         m_slotToIndex[record] = i;
-        m_retro->writeValueForFrames(character, CBFD_CHARACTER[record], 60);
+        m_teams[record] = team;
+        if (character != CBFD_CHARACTER_INVALID)
+          m_retro->writeValueForFrames(character, CBFD_CHARACTER[record], 60);
         m_retro->writeValueForFrames(team, CBFD_TEAM[record], 60);
         m_retro->writeValueForFrames(static_cast<uint8_t>(is_bot), CBFD_IS_BOT[record], 60);
         m_retro->writeValueForFrames(is_bot ? CBFD_LOBBY_BOT : static_cast<uint8_t>(port), CBFD_LOBBY_ENTRY[record], 60);
@@ -428,12 +451,41 @@ void ConkersBadFurDay::onLoad(const DrGameData &data)
     }
   }
 
+  m_records = record;
+  writeRules();
+
   for (i = record; i < 4; i++)
     m_retro->writeValueForFrames(CBFD_LOBBY_EMPTY, CBFD_LOBBY_ENTRY[i], 60);
   m_retro->writeValueForFrames(static_cast<int8_t>(humans), CBFD_LOBBY_HUMANS, 60);
   m_retro->writeValueForFrames(static_cast<int8_t>(record), CBFD_PLAYER_COUNT, 60);
   m_retro->writeValueForFrames(static_cast<uint16_t>((1u << record) - 1), CBFD_ACTIVE_RECORDS, 60);
   m_retro->writeValue(static_cast<uint8_t>(m_minigame->minigame_id), CBFD_GAME_TYPE);
+}
+
+void ConkersBadFurDay::writeRules(void)
+{
+  unsigned record;
+
+  if (!m_minigame)
+    return;
+
+  for (record = 0; record < m_records; record++)
+    m_retro->writeValue(static_cast<int8_t>(m_teams[record]), CBFD_TEAM_SELECT[record]);
+
+  /* Survival runs on one life */
+  if (cbfd_game_scoring(m_minigame->minigame_id) == CBFD_SCORING_SURVIVAL)
+  {
+    m_retro->writeValue(CBFD_SURVIVAL_LIVES, CBFD_MENU_LIVES);
+    m_retro->writeValue(CBFD_SURVIVAL_LIVES, CBFD_ROUND_LIVES);
+  }
+
+  /* Infinite time skips the win check's time-up test, which would otherwise end untimed games at once */
+  if (cbfd_game_scoring(m_minigame->minigame_id) == CBFD_SCORING_SURVIVAL ||
+      !cbfd_game_timed(m_minigame->minigame_id))
+  {
+    m_retro->writeValue(CBFD_MENU_TIME_INFINITE, CBFD_MENU_TIME);
+    m_retro->writeValue(CBFD_MENU_TIME_INFINITE, CBFD_ROUND_TIME);
+  }
 }
 
 void ConkersBadFurDay::onFrame(void)
@@ -447,6 +499,8 @@ void ConkersBadFurDay::onFrame(void)
   /* Start on the first frame of the match scene */
   if (!m_minigameActive)
   {
+    /* The menu can copy its settings into the round and spawn players at any point before the match, so hold them */
+    writeRules();
     if (m_retro->readValue(&uptime, CBFD_UPTIME) != DR_OK || uptime != CBFD_UPTIME_STARTED)
       return;
 
