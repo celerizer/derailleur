@@ -204,6 +204,16 @@ MarioParty4::MarioParty4(QObject *parent)
 
 static const dr_value_t MP4_BOARD = { 0x8018FD00, DR_VALUE_TYPE_U8 };
 
+static const dr_value_t MP4_ASM_PATCH_LOC = { 0x80033550, DR_VALUE_TYPE_U32 };
+
+/* Assembly patches to a unused memory location on 0x810BD8F0 */
+static const int64_t MP4_ASMS[] = {
+  0x38600030, // li r3, 0x30
+  0x4AF75FF9, // bl HuAudSndCharGrpSet (-0x108A008)
+  0xA80D8920, // lha r0, -0x76E0 (r13)
+  0x4AF75C58 // b HuAudSndGrpSetSet (-0x108A3A8)
+};
+
 #define MP4_BOARD_COUNT 6
 
 void MarioParty4::onLoad(const DrGameData &data)
@@ -215,6 +225,17 @@ void MarioParty4::onLoad(const DrGameData &data)
 
   m_retro->writeValue(board, MP4_BOARD);
   log(DR_LOG_INFO, qPrintable(QString("board: %1").arg(board)));
+
+  for (unsigned i = 0; i <= 4; i++) {
+    int8_t offset = 0 + (i * 4);
+    dr_value_t patch_loc = {0x810BD8F0 + offset, DR_VALUE_TYPE_U32};
+
+    m_retro->writeValue(MP4_ASMS[i], patch_loc);
+  }
+
+  // Branch to the injected assembly
+  m_retro->writeValue(0x4908A3A0, MP4_ASM_PATCH_LOC);
+
 }
 
 dr_minigame_result_t MarioParty4::result(unsigned index)
