@@ -937,11 +937,23 @@ typedef enum
   DR_PLACEMENT_SIZE
 } dr_placement;
 
-typedef struct
+typedef struct dr_minigame_result_t
 {
-  signed coins;
-  signed bonus_coins;
-  /// @todo use dr_placement here
+  /// A raw number of coins to give the player
+  signed coins = 0;
+
+  /// A raw number of "bonus" coins to give the player, think the pink bubble in MP2
+  signed bonus_coins = 0;
+
+  /// The placement of the character in Battle Mini-Games, ie. `DR_PLACEMENT_1ST`
+  /// @see `dr_placement`
+  dr_placement placement = DR_PLACEMENT_INVALID;
+
+  /// A generic score value, for tracking high scores
+  int64_t score = 0;
+
+  /// A generic time value, for tracking highest/lowest times
+  double time = 0.0;
 } dr_minigame_result_t;
 
 typedef struct
