@@ -220,9 +220,15 @@ void MarioPartyAdvance::onLoad(const DrGameData &data)
 
 void MarioPartyAdvance::run4pPinball()
 {
-  static const size_t MPA_4PP_PLAYER_OUT = 0x03006688;
+  static const dr_value_t MPA_4PP_PLAYER_OUT[4] = 
+  {
+    { 0x03006688, DR_VALUE_TYPE_U8 },
+    { 0x03006689, DR_VALUE_TYPE_U8 },
+    { 0x0300668A, DR_VALUE_TYPE_U8 },
+    { 0x0300668B, DR_VALUE_TYPE_U8 }
+  };
   static const dr_value_t MPA_4PP_PLAYER_OUT_COUNT = { 0x0300668C, DR_VALUE_TYPE_U32 };
-  int64_t out_count = 0;
+  unsigned out_count = 0;
 
   if (m_retro->readValue(&out_count, MPA_4PP_PLAYER_OUT_COUNT) != DR_OK)
     return;
@@ -234,7 +240,7 @@ void MarioPartyAdvance::run4pPinball()
       for (unsigned i = 0; i < 4; i++)
       {
         uint8_t out = 0;
-        m_retro->readu8(&out, MPA_4PP_PLAYER_OUT + i);
+        m_retro->readValue(&out, MPA_4PP_PLAYER_OUT[i]);
         if (!out)
           m_winners |= (1u << i);
       }
