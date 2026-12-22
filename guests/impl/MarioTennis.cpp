@@ -11,7 +11,7 @@ static const char *MT_HIRES_DIR = "system/Mupen64plus/hires_texture/MarioTennis/
 static const dr_value_t MT_RING_SHOT_TIME = { 0x800650F0, DR_VALUE_TYPE_U32 };
 
 /* The game's default Ring Shot target */
-static const uint32_t MT_RING_SHOT_POINTS = 50;
+static const uint32_t MT_RING_SHOT_POINTS = 20;
 static const dr_value_t MT_RING_SHOT_TARGET = { 0x800650F4, DR_VALUE_TYPE_U32 };
 
 typedef enum
