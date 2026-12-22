@@ -206,7 +206,7 @@ static const dr_value_t MP4_BOARD = { 0x8018FD00, DR_VALUE_TYPE_U8 };
 
 static const dr_value_t MP4_ASM_PATCH_LOC = { 0x80033550, DR_VALUE_TYPE_U32 };
 
-/* Assembly patches to a unused memory location on 0x810BD8F0 */
+/* Assembly patches to a unused memory location on 0x810BD8F0 to bubblegum fix the mini-game start FX */
 static const int64_t MP4_ASMS[] = {
   0x38600030, // li r3, 0x30
   0x4AF75FF9, // bl HuAudSndCharGrpSet (-0x108A008)

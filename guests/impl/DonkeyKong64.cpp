@@ -88,7 +88,8 @@ const dr_value_t DK64_SWIMMING_MOVE[3] = {
   {0x807ED260, DR_VALUE_TYPE_U8},
 };
 
-// layed out from Hard to Easy
+
+// u8 map IDs layed out from Hard to Easy
 /* there are duplicate values, because some of them need a specifc kong or can last a bit too long */
 static const int16_t DK64_MAPS_AND_DIFFICULTIES[][4] = {
   {0x42, 0x42, 0x45, 0x44}, // Mad Maze Maul
