@@ -341,7 +341,8 @@ dr_minigame_result_t ImaginePartyBabyz::result(unsigned index)
 
   /* Top score wins, ties included; nobody wins if nobody scored */
   if (best > 0 && mine == best)
-    result.coins = 10;
+    result.coins = DR_MINIGAME_RESULT_SUCCESS;
+  result.score = mine;
 
   return result;
 }
