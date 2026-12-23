@@ -271,8 +271,8 @@ void MarioGolf::writePlayerHeads(const DrGameData &data)
       continue;
     }
 
-    /* Full canvas height, aspect kept; nearest-neighbour since 32 -> 96 is exact */
-    const QImage head = art.scaledToHeight(canvasH, Qt::FastTransformation);
+    /* Full canvas height, aspect kept; filtered */
+    const QImage head = art.scaledToHeight(canvasH, Qt::SmoothTransformation);
     QImage canvas(canvasW, canvasH, QImage::Format_ARGB32);
     canvas.fill(Qt::transparent);
     QPainter painter(&canvas);
