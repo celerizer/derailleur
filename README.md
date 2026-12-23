@@ -14,13 +14,13 @@ This program was created as a novel use of my [QRetro](https://github.com/classi
 
 derailleur is built using open-source software and technology:
 
-| Component | License |
-| --- | --- |
-| [classicslive-integration](https://github.com/classicslive/classicslive-integration) | MIT |
-| [libretro-common](https://github.com/libretro/libretro-common) | MIT |
-| [QRetro](https://github.com/classicslive/QRetro) | MIT |
-| [Qt 6](https://www.qt.io/) | LGPL-3.0 |
-| [SDL3](https://github.com/libsdl-org/SDL) | zlib |
+| Component | License | Purpose |
+| --- | --- | --- |
+| [classicslive-integration](https://github.com/classicslive/classicslive-integration) | MIT | Memory inspection tool |
+| [libretro-common](https://github.com/libretro/libretro-common) | MIT | libretro API reference |
+| [QRetro](https://github.com/classicslive/QRetro) | MIT | libretro API frontend |
+| [Qt 6](https://www.qt.io/) | LGPL-3.0 | Audio/video/composition handling |
+| [SDL3](https://github.com/libsdl-org/SDL) | zlib | Controller input backend |
 
 The following emulator binaries are distributed with the program with no edits to source code (or edits committed upstream):
 
