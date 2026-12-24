@@ -394,9 +394,9 @@ void DonkeyKong64::onFrame(void)
     int64_t arcadescene, arcade_gameover;
     uint8_t arcade_levelid;
 
-    arcade_levelid = 0x10;
+    arcade_levelid = m_minigame->minigame_id;
 
-    for (unsigned i = 0; i <= soloplayer.placement_canonical; i++) {
+    for (unsigned i = 0; i < soloplayer.placement_canonical; i++) {
       arcade_levelid -= 0x04;
     }
 
