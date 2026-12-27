@@ -88,30 +88,51 @@ const dr_value_t DK64_SWIMMING_MOVE[3] = {
   {0x807ED260, DR_VALUE_TYPE_U8},
 };
 
+
+// u8 map IDs layed out from Hard to Easy
+/* there are duplicate values, because some of them need a specifc kong or can last a bit too long */
+static const int16_t DK64_MAPS_AND_DIFFICULTIES[][4] = {
+  {0x42, 0x42, 0x45, 0x44}, // Mad Maze Maul
+  {0x87, 0x87, 0x63, 0x63}, // Speedy Swing Sortie
+  {0x84, 0x60, 0x60, 0x85}, // Splish-Splash Salvage
+  {0x82, 0x81, 0x81, 0x4D}, // Minecart Mayhem
+  {0x41, 0x41, 0x7F, 0x7E}, // Stealthy Snoop
+  {0x96, 0x95, 0x94, 0x66}, // Big Bug Bash
+  {0x78, 0x77, 0x76, 0x12}, // Teetering Turtle Trouble
+  {0x75, 0x74, 0x73, 0x0A}, // Kremling Kosh
+  {0x83, 0x4F, 0x4F, 0x4E}, // Busy Barrel Barrage
+  {0x89, 0x88, 0x68, 0x68}, // Beaver Bother
+  {0x93, 0x92, 0x91, 0x90}, // Peril Path Panic
+  {0x7B, 0x7A, 0x7A, 0x79}, // Batty Barrel Bandit
+  {0x7D, 0x4B, 0x43, 0x4A}, // Stash Snatch
+  {0x8C, 0x8B, 0x8B, 0x8A}, // Searchlight Seek
+  {0x8F, 0x8E, 0x8D, 0x65}, // Krazy Kong Klamour
+};
+
 static const dr_mp_minigame_t DK64_MINIGAMES[] = {
-  { "Mad Maze Maul", DR_MINIGAME_1P, 0x01, 0x45, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Speedy Swing Sortie", DR_MINIGAME_1P, 0x02, 0x87, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Splish-Splash Salvage", DR_MINIGAME_1P, 0x03, 0x60, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Minecart Mayhem", DR_MINIGAME_1P, 0x04, 0x81, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Stealthy Snoop", DR_MINIGAME_1P, 0x05, 0x7F, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Mad Maze Maul", DR_MINIGAME_1P, 0x01, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Speedy Swing Sortie", DR_MINIGAME_1P, 0x02, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Splish-Splash Salvage", DR_MINIGAME_1P, 0x03, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Minecart Mayhem", DR_MINIGAME_1P, 0x04, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Stealthy Snoop", DR_MINIGAME_1P, 0x05, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
   { "Big Bug Bash", DR_MINIGAME_1P, 0x06, 0x95, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Teetering Turtle Trouble", DR_MINIGAME_1P, 0x07, 0x78, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Kremling Kosh", DR_MINIGAME_1P, 0x08, 0x75, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Busy Barrel Barrage", DR_MINIGAME_1P, 0x09, 0x4F, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Beaver Bother", DR_MINIGAME_1P, 0x0A, 0x88, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Peril Path Panic", DR_MINIGAME_1P, 0x0B, 0x92, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Batty Barrel Bandit", DR_MINIGAME_1P, 0x0C, 0x7A, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Stash Snatch", DR_MINIGAME_1P, 0x0D, 0x43, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Searchlight Seek", DR_MINIGAME_1P, 0x0E, 0x8B, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Krazy Kong Klamour", DR_MINIGAME_1P, 0x0F, 0x65, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Teetering Turtle Trouble", DR_MINIGAME_1P, 0x07, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Kremling Kosh", DR_MINIGAME_1P, 0x08, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Busy Barrel Barrage", DR_MINIGAME_1P, 0x09, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Beaver Bother", DR_MINIGAME_1P, 0x0A, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Peril Path Panic", DR_MINIGAME_1P, 0x0B, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Batty Barrel Bandit", DR_MINIGAME_1P, 0x0C, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Stash Snatch", DR_MINIGAME_1P, 0x0D, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Searchlight Seek", DR_MINIGAME_1P, 0x0E, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Krazy Kong Klamour", DR_MINIGAME_1P, 0x0F, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
   { "DONKEY KONG: 25m", DR_MINIGAME_1P, 0x10, 0x02, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
   { "DONKEY KONG: 50m", DR_MINIGAME_1P, 0x11, 0x02, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
   { "DONKEY KONG: 75m", DR_MINIGAME_1P, 0x12, 0x02, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
   { "DONKEY KONG: 100m", DR_MINIGAME_1P, 0x13, 0x02, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
   { "Jetpac", DR_MINIGAME_1P, 0x14, 0x09, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Monkey Smash: Time", DR_MINIGAME_4P, 0x15, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Monkey Smash: Time", DR_MINIGAME_4P, 0x15, 0xAA, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
   { "Battle Arena: Time", DR_MINIGAME_4P, 0x16, 0x6B, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
-  { "Monkey Smash: Survival", DR_MINIGAME_DUEL, 0x15, 0xFF, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
+  { "Monkey Smash: Survival", DR_MINIGAME_DUEL, 0x15, 0xAA, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
   { "Battle Arena: Survival", DR_MINIGAME_DUEL, 0x16, 0x6B, DR_NO_QUIRKS, DR_FLAG_NO_BOTS },
 
   { nullptr, DR_MINIGAME_INVALID, 0xFF, 0xFF, DR_NO_QUIRKS, DR_NO_FLAGS },
@@ -128,8 +149,6 @@ DonkeyKong64::DonkeyKong64(QObject *parent)
 
   /* Disable the weird blurry textures on the characters that is dependant on how far the camera is away from the player */
   m_retro->core()->options()->setOptionValue("mupen64plus-EnableLODEmulation", "False");
-
-  m_retro->core()->input()->clearPortRoutes();
 }
 
 const dr_mp_minigame_t *DonkeyKong64::minigames(void) const
@@ -140,7 +159,7 @@ const dr_mp_minigame_t *DonkeyKong64::minigames(void) const
 void DonkeyKong64::onPrepare(const DrGameData &data) {
   m_guestState = -1;
   m_winnerIndex = -1;
-  m_minigameState = 0;
+  m_soloState = 0;
 
   for (unsigned i = 0; i < 4; i++)
   {
@@ -175,7 +194,7 @@ signed DonkeyKong64::computeWinners() {
     }
   }
 
-  if (m_minigameState == 1)
+  if (m_soloState == 1)
     winners = 10;
   else
     winners = -5;
@@ -189,7 +208,7 @@ void DonkeyKong64::setupMultiplayer(const int8_t playerCount) {
 
   uint8_t arena = DK64_ARENA_1;
 
-  if (m_minigame->scene_id == 0xFF) {
+  if (m_minigame->scene_id == 0xAA) {
     /* If it's a duel, then set it to survival */
     if (m_minigame->type == DR_MINIGAME_DUEL) {
       m_retro->writeValue(DK64_KONGBATTLE_SURVIVAL, DK64_KONGBATTLE_GAMETYPE);
@@ -315,7 +334,7 @@ void DonkeyKong64::onLoad(const DrGameData &data) {
     /* Route the ports to their respective character from the board context's turn order, this also works for singleplayer */
     core()->input()->setPortRoute(slot, static_cast<int>(m_players[i].control_port));
 
-    log(DR_LOG_WARN, qPrintable(QString("[DK64] Port %1 routed to Port %2").arg(m_players[i].control_port).arg(slot)));
+    log(DR_LOG_INFO, qPrintable(QString("[DK64] Port %1 routed to Port %2").arg(m_players[i].control_port).arg(slot)));
 
     m_retro->writeValue(character, DK64_CHARACTER[slot]);
     m_retro->writeValue(color, DK64_COLOR[slot]);
@@ -330,7 +349,13 @@ void DonkeyKong64::onLoad(const DrGameData &data) {
       m_retro->writeValueForFrames(0x2C, DK64_SWIMMING_MOVE[i], 70);
     }
 
-    m_retro->writeValue(data.minigame->scene_id, DK64_LOAD_TO_MAP);
+    dr_player_t soloplayer = m_players[m_slotToIndex[0]];
+
+    if (m_minigame->minigame_id <= 0x0F)
+       m_retro->writeValue(DK64_MAPS_AND_DIFFICULTIES[m_minigame->minigame_id][soloplayer.placement_canonical-1], DK64_LOAD_TO_MAP);
+    else
+      m_retro->writeValue(m_minigame->scene_id, DK64_LOAD_TO_MAP);
+
   } else {
     setupMultiplayer(playercount);
   }
@@ -345,9 +370,9 @@ void DonkeyKong64::onFrame(void)
   m_retro->readValue(&mapstate, DK64_MAP_STATE);
 
   /* If the map is loading start it right away */
-  if (mapstate == 0x0D && !m_minigameActive && (currentmap == m_minigame->scene_id || m_minigame->minigame_id >= 0x15)) {
+  if (mapstate == 0x0D && !m_minigameActive) {
     log(DR_LOG_INFO, qPrintable(QString("[DK64] Loaded map: %1").arg(currentmap)));
-    muteForFrames(25); // Silence you transition!
+    muteForFrames(25); // Mute so that the transition sound isn't heard
     start();
     m_guestState = 0;
   }
@@ -356,18 +381,23 @@ void DonkeyKong64::onFrame(void)
     return;
   }
 
+  dr_player_t soloplayer;
+
+  soloplayer = m_players[m_slotToIndex[0]];
+
   switch (m_minigame->minigame_id) {
   case 0x10:
   case 0x11:
   case 0x12:
   case 0x13:
     /// DONKEY KONG
-    int64_t arcadescene, arcade_gameover, arcade_levelid;
+    int64_t arcadescene, arcade_gameover;
+    uint8_t arcade_levelid;
 
-    arcade_levelid = 0x04;
+    arcade_levelid = m_minigame->minigame_id;
 
-    for (int8_t i = 0x10; i < m_minigame->minigame_id; i++) {
-      arcade_levelid++;
+    for (unsigned i = 0; i < soloplayer.placement_canonical; i++) {
+      arcade_levelid -= 0x04;
     }
 
     m_retro->readValue(&arcadescene, DK64_ARCADE_SCENE);
@@ -387,23 +417,28 @@ void DonkeyKong64::onFrame(void)
 
     if (arcade_gameover == 0x01) {
       /* Give the game over text a bit to breath on screen before ending it */
-      m_minigameState = 2;
+      m_soloState = 2;
       finish(60);
     } else if ((arcade_currentlevel > 3 && arcade_levelid != arcade_currentlevel)) {
-      m_minigameState = 1;
+      m_soloState = 1;
       finish();
     }
 
     break;
   case 0x14:
     /// Jetpac
-    int64_t jetpac_lives, jetpac_levelid, jetpac_state;
+    int64_t jetpac_lives, jetpac_state;
+    uint8_t jetpac_level;
     unsigned jetpac_port;
+
+    jetpac_level = 3;
+
+    for (unsigned i = 0; i < soloplayer.placement_canonical; i++)
+      jetpac_level--;
 
     /* Game slot 0 reads the solo player's controller port, so force Start there */
     jetpac_port = m_slotToIndex[0] >= 0 ? m_players[m_slotToIndex[0]].control_port : 0;
     m_retro->readValue(&jetpac_lives, DK64_JETPAC_LIVES);
-    m_retro->readValue(&jetpac_levelid, DK64_JETPAC_LEVEL);
     m_retro->readValue(&jetpac_state, DK64_JETPAC_STATE);
 
     /* Make a forced "START" press so that the logic doesn't get confused */
@@ -415,23 +450,24 @@ void DonkeyKong64::onFrame(void)
     if (jetpac_lives != 0x00 && m_guestState == DR_OK) {
       core()->input()->joypads()[jetpac_port].setForcedButton(RETRO_DEVICE_ID_JOYPAD_START, false);
 
-      m_retro->writeValue(2, DK64_JETPAC_LEVEL);
+      m_retro->writeValue(jetpac_level, DK64_JETPAC_LEVEL);
       m_retro->writeValue(1, DK64_JETPAC_LIVES);
 
       m_guestState++;
     }
 
     if ((jetpac_state == 1 && m_guestState == 1) ) {
-      m_minigameState = 1;
+      m_soloState = 1;
       m_guestState++;
     }
 
     if (m_guestState == 2 || jetpac_lives == 0xFF) {
 
-      if (!m_minigameState)
-        m_minigameState = 2;
+      if (!m_soloState)
+        m_soloState = 2;
 
       finish(80);
+      core()->setBilinearFilter(true);
     }
 
     break;
@@ -469,14 +505,14 @@ void DonkeyKong64::onFrame(void)
 
       // TRY [AGAI]N?
       if (val == 0x41474149) {
-        m_minigameState = 2;
+        m_soloState = 2;
       }
     }
 
     /** If the first pointer doesn't exist anymore or the Try Again shows up, end the minigame */
-    if ((!ptr[0] && mapstate == 0x0C) || m_minigameState == 2) {
-      if (!m_minigameState) {
-        m_minigameState = 1;
+    if ((!ptr[0] && mapstate == 0x0C) || m_soloState == 2) {
+      if (!m_soloState) {
+        m_soloState = 1;
       }
       finish();
     }
@@ -494,10 +530,6 @@ dr_minigame_result_t DonkeyKong64::result(unsigned index)
   if ((int)index == m_winnerIndex) {
     result.coins = winners;
   }
-
-  // Reset options
-  core()->options()->setOptionValue("mupen64plus-CountPerOp", "0");
-  core()->options()->setOptionValue("mupen64plus-EnableLODEmulation", "True");
 
   return result;
 }

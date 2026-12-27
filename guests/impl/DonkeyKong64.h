@@ -32,7 +32,10 @@ private:
   int m_slotToIndex[4] = { -1, -1, -1, -1 }; // in-game slot -> board index, -1 if unused
   int m_winnerIndex = -1;
   int m_guestState = -1; // Custom state to keep everything in track
-  int m_minigameState = 0;
+
+  int m_soloState = 0;
+  // 1 = Player won the minigame
+  // 2 = Player lost the minigame
 };
 
 #endif
