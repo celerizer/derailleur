@@ -245,6 +245,7 @@ void ImaginePartyBabyz::onPrepare(const DrGameData &data)
 void ImaginePartyBabyz::onLoad(const DrGameData &data)
 {
   unsigned slot;
+  unsigned player;
 
   m_retro->loadState(state());
 
@@ -254,10 +255,20 @@ void ImaginePartyBabyz::onLoad(const DrGameData &data)
   /* Set the minigame to play */
   m_retro->writeValue(m_minigame->minigame_id, IPB_SCENE_NEXT);
 
+  /* Humans take the lowest slots in board order, as the game only reads
+   * controllers for those, then CPUs fill the rest */
+  slot = 0;
+  for (player = 0; player < 4; player++)
+    if (m_players[player].control_type != DR_CONTROL_TYPE_CPU)
+      m_slotToPlayer[slot++] = player;
+  for (player = 0; player < 4; player++)
+    if (m_players[player].control_type == DR_CONTROL_TYPE_CPU)
+      m_slotToPlayer[slot++] = player;
+
   /* Copy character names into baby names */
   for (slot = 0; slot < 4; slot++)
   {
-    const char *name = dr_character_name(m_players[slot].character);
+    const char *name = dr_character_name(m_players[m_slotToPlayer[slot]].character);
     size_t i;
 
     /* Clear to NULL, cap name length to size-1 */
@@ -274,7 +285,7 @@ void ImaginePartyBabyz::onLoad(const DrGameData &data)
   /* Copy character outfits to babies */
   for (slot = 0; slot < 4; slot++)
   {
-    const ipb_baby_t baby = dr_char_to_baby(m_players[slot].character);
+    const ipb_baby_t baby = dr_char_to_baby(m_players[m_slotToPlayer[slot]].character);
 
     m_retro->writeValueForFrames(baby.hair, IPB_PLAYER_HAIR[slot], IPB_WRITE_FRAMES);
     m_retro->writeValueForFrames(baby.shoes, IPB_PLAYER_SHOES[slot], IPB_WRITE_FRAMES);
@@ -283,9 +294,20 @@ void ImaginePartyBabyz::onLoad(const DrGameData &data)
     m_retro->writeValueForFrames(baby.skin, IPB_PLAYER_SKIN[slot], IPB_WRITE_FRAMES);
   }
 
-  /* CPU flags by board player, slots following ports like the names */
+  /* CPU flags, and each human slot reads its player's controller port */
+  core()->input()->clearPortRoutes();
   for (slot = 0; slot < 4; slot++)
-    m_retro->writeValue(m_players[slot].control_type == DR_CONTROL_TYPE_CPU ? 1 : 0, IPB_PLAYER_IS_BOT[slot]);
+  {
+    const dr_player_t &p = m_players[m_slotToPlayer[slot]];
+    const bool cpu = p.control_type == DR_CONTROL_TYPE_CPU;
+
+    m_retro->writeValue(cpu ? 1 : 0, IPB_PLAYER_IS_BOT[slot]);
+    core()->input()->setPortRoute(slot,
+      !cpu && p.control_port < DR_CONTROL_PORT_SIZE ? static_cast<int>(p.control_port) : -1);
+    log(DR_LOG_INFO, qPrintable(QString("slot %1: P%2 %3, port %4")
+      .arg(slot + 1).arg(m_slotToPlayer[slot] + 1).arg(cpu ? "CPU" : "human")
+      .arg(cpu ? QString("none") : QString::number(p.control_port + 1))));
+  }
 
   /* Mini-game's control layout */
   applyControlRemap(data.minigame->quirks, data.players);
@@ -325,7 +347,6 @@ dr_minigame_result_t ImaginePartyBabyz::result(unsigned index)
   uint32_t mine = 0;
   unsigned slot;
 
-  /* Slots follow controller ports, as the guest doesn't reorder babies yet */
   if (index >= 4)
     return result;
 
@@ -337,7 +358,10 @@ dr_minigame_result_t ImaginePartyBabyz::result(unsigned index)
     if (score > best)
       best = score;
   }
-  m_retro->readValue(&mine, IPB_PLAYER_SCORE[index]);
+  /* Board player's score from whichever slot they were packed into */
+  for (slot = 0; slot < 4; slot++)
+    if (m_slotToPlayer[slot] == index)
+      m_retro->readValue(&mine, IPB_PLAYER_SCORE[slot]);
 
   /* Top score wins, ties included; nobody wins if nobody scored */
   if (best > 0 && mine == best)

@@ -25,6 +25,8 @@ protected:
 private:
   /// Writes each playing character's outfit texture, with the host's art on the shirt front
   void writeOutfitTextures(void);
+
+  unsigned m_slotToPlayer[4] = { 0, 1, 2, 3 };
 };
 
 #endif
