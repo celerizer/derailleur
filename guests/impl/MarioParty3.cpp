@@ -111,7 +111,7 @@ static const dr_mp_minigame_t MP3_MINIGAMES[] =
   { "Curtain Call", DR_MINIGAME_4P, 0x22, 0x22, DR_QUIRK_DEPTH_COMPARE, DR_NO_FLAGS },
   { "Water Whirled", DR_MINIGAME_4P, 0x23, 0x23, DR_NO_QUIRKS, DR_NO_FLAGS },
   { "Frigid Bridges", DR_MINIGAME_4P, 0x24, 0x24, DR_NO_QUIRKS, DR_NO_FLAGS },
-  { "Awful Tower", DR_MINIGAME_4P, 0x25, 0x25, DR_NO_QUIRKS, DR_NO_FLAGS },
+  { "Awful Tower", DR_MINIGAME_4P, 0x25, 0x25, DR_QUIRK_NO_WIDESCREEN, DR_NO_FLAGS },
   { "Cheep Cheep Chase", DR_MINIGAME_4P, 0x26, 0x26, DR_NO_QUIRKS, DR_NO_FLAGS },
   { "Pipe Cleaners", DR_MINIGAME_4P, 0x27, 0x27, DR_NO_QUIRKS, DR_NO_FLAGS },
   { "Snowball Summit", DR_MINIGAME_4P, 0x28, 0x28, DR_NO_QUIRKS, DR_NO_FLAGS },
