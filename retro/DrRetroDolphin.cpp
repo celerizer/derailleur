@@ -79,7 +79,7 @@ void DrRetroDolphin::setCore(QRetro *core)
     return;
 
   connect(m_core, &QRetro::onCoreStart, this, [this]() {
-    for (const char *function : dr_dolphin_functions)
+    for (const char *function : DRRETRO_DOLPHIN_PROCADDRESS)
     {
       if (m_core->procAddress()->get(function))
         log(DR_LOG_INFO, qPrintable(QString("Dolphin found our procaddress hook: %1")
