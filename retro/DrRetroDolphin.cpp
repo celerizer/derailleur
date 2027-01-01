@@ -6,6 +6,16 @@
 #include <QRetro.h>
 #include <QUuid>
 
+/* Extra functions the derailleur Dolphin core provides for development/debugging */
+static const char *const DRRETRO_DOLPHIN_PROCADDRESS[] =
+{
+  // Enable texture dumping
+  "derailleur_dolphin_enable_texdump",
+
+  // Disable texture dumping
+  "derailleur_dolphin_disable_texdump",
+};
+
 /* Unique memory-arena name for the instance */
 static QByteArray dr_dolphin_arena_tag(const QString &subdir)
 {
@@ -60,6 +70,25 @@ static QString dr_dolphin_patch_core(const QString &originalPath, const QString 
   destFile.close();
 
   return destPath;
+}
+
+void DrRetroDolphin::setCore(QRetro *core)
+{
+  DrRetro::setCore(core);
+  if (!m_core)
+    return;
+
+  connect(m_core, &QRetro::onCoreStart, this, [this]() {
+    for (const char *function : dr_dolphin_functions)
+    {
+      if (m_core->procAddress()->get(function))
+        log(DR_LOG_INFO, qPrintable(QString("Dolphin found our procaddress hook: %1")
+          .arg(function)));
+      else
+        log(DR_LOG_ERROR, qPrintable(QString("Dolphin couldn't find our procaddress hook: %1")
+          .arg(function)));
+    }
+  });
 }
 
 bool DrRetroDolphin::loadCore(void)
