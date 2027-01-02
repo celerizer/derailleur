@@ -226,7 +226,7 @@ void MarioParty4::onLoad(const DrGameData &data)
   m_retro->writeValue(board, MP4_BOARD);
   log(DR_LOG_INFO, qPrintable(QString("board: %1").arg(board)));
 
-  for (unsigned i = 0; i <= 4; i++) {
+  for (unsigned i = 0; i < sizeof(MP4_ASMS) / sizeof(MP4_ASMS[0]); i++) {
     int8_t offset = 0 + (i * 4);
     dr_value_t patch_loc = {0x810BD8F0 + offset, DR_VALUE_TYPE_U32};
 
